@@ -1,0 +1,51 @@
+name: 배포
+# 저장소 변수 DEPLOY_ENABLED를 true로 바꾸기 전에는 main에 합쳐도 배포하지 않는다.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 올리지 않고 바뀔 파일만 확인
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency: deploy
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.DEPLOY_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    env:
+      DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      FTP_URL: ${{ secrets.FTP_URL }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_DIR: ${{ vars.FTP_DIR }}
+      LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 설정과 문법 확인
+        run: |
+          for name in SITE_URL FTP_URL FTP_USER FTP_DIR LFTP_PASSWORD CRON_TOKEN; do
+            [ -n "${!name}" ] || { echo "::error::$name 설정이 없습니다."; exit 1; }
+          done
+          git ls-files -z '*.php' | xargs -0 -n1 php -l
+          sudo apt-get install -y -qq lftp
+      # 서버에만 있는 파일은 지우지 않는다. 고객 파일(uploads)과 점검용 파일은 올리지 않는다.
+      - name: 업로드
+        run: |
+          lftp --env-password -u "$FTP_USER" "$FTP_URL" -e "
+            set cmd:fail-exit yes; set net:max-retries 3; set net:timeout 30;
+            mirror -R --verbose $DRY_RUN --ignore-time --no-perms \
+              -X .git/ -X .github/ -X .gitignore -X .env -X .env.example -X README.md -X uploads/ -X sql -X sqlq \
+              -X 'debug-*.php' -X test123.php -X gen-hash.php . '$FTP_DIR';
+            bye"
+      - name: DB 마이그레이션
+        if: ${{ !inputs.dry_run }}
+        run: |
+          curl -fsS --max-time 300 -X POST -H "X-Cron-Token: $CRON_TOKEN" "$SITE_URL/cron/run.php?job=migrate"
+      - name: 첫 화면 확인
+        if: ${{ !inputs.dry_run }}
+        run: curl -fsS --max-time 30 -o /dev/null "$SITE_URL/landing.php"

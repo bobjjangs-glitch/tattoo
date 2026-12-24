@@ -1,0 +1,20 @@
+name: 정기결제
+# 서버에 크론이 있으면 이 파일 대신 서버 크론을 쓴다. 둘 다 돌아도 이중 결제는 되지 않는다.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: billing
+jobs:
+  run:
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
+    steps:
+      - run: |
+          for job in charge expire; do
+            curl -fsS --max-time 900 -X POST -H "X-Cron-Token: $CRON_TOKEN" "$SITE_URL/cron/run.php?job=$job"
+          done

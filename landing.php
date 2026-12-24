@@ -155,7 +155,7 @@ require_once __DIR__ . '/includes/landing_header.php';
       </div>
       <div class="faq-item">
         <button type="button" class="faq-question" aria-expanded="false"><span>결제는 어떻게 진행되나요?</span><span class="faq-toggle"><span></span><span></span></span></button>
-        <div class="faq-answer-wrap"><div class="faq-answer">무료체험 종료 안내를 받은 뒤 결제 관리 화면에서 결제를 진행하면 계속 이용할 수 있습니다. 결제하지 않으면 별도 위약금 없이 서비스 이용만 일시 중지되며, 해지 관련 문의는 고객센터로 접수해 주세요.</div></div>
+        <div class="faq-answer-wrap"><div class="faq-answer">결제 관리 화면에서 카드를 등록하면 무료체험이 끝나는 날부터 매월 자동으로 결제됩니다. 등록하지 않으면 요금 없이 서비스 이용만 일시 중지됩니다. 해지는 결제 관리 화면에서 언제든 할 수 있고, 결제한 기간까지는 계속 이용할 수 있습니다.</div></div>
       </div>
     </div>
   </div>
