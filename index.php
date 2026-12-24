@@ -7,10 +7,12 @@ ini_set('log_errors', '1');
 require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/api/config/database.php';
 require_once __DIR__ . '/includes/login_throttle.php';
+require_once __DIR__ . '/includes/social_login.php';
 
 redirectIfLoggedIn();
 
-$errorMsg = '';
+$errorMsg = $_SESSION['login_error'] ?? '';
+unset($_SESSION['login_error']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
@@ -39,15 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     recordOwnerLoginAttempt($pdo, $email, $ip, true);
 
-                    $pdo->prepare('UPDATE ss_users SET last_login_at = NOW() WHERE id = ?')->execute([$user['id']]);
-
-                    // ⚠ 핵심 수정: 이전에 남아있을 수 있는 직원(staff) 세션 값을 반드시 제거
-                    unset($_SESSION['staff_id'], $_SESSION['staff_store_id'], $_SESSION['staff_name']);
-
-                    session_regenerate_id(true);
-                    $_SESSION['user_id'] = $user['id'];
-                    $_SESSION['user_email'] = $user['email'];
-                    $_SESSION['user_name'] = $user['name'];
+                    loginOwner($pdo, $user);
+                    linkPendingSocialAccount($pdo, $user);
 
                     header('Location: dashboard.php');
                     exit;
@@ -83,6 +78,7 @@ include __DIR__ . '/includes/layout_head.php';
       </div>
       <button type="submit" class="btn-primary">로그인</button>
     </form>
+    <?php include __DIR__ . '/includes/social_buttons.php'; ?>
 
     <div class="auth-links">
       아직 계정이 없으신가요? <a href="signup.php">회원가입</a>

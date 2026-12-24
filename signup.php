@@ -111,6 +111,7 @@ include __DIR__ . '/includes/layout_head.php';
       </div>
       <button type="submit" class="btn-primary">회원가입</button>
     </form>
+    <?php include __DIR__ . '/includes/social_buttons.php'; ?>
 
     <div class="auth-links">
       이미 계정이 있으신가요? <a href="index.php">로그인</a>

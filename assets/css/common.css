@@ -74,6 +74,17 @@ ul, ol { list-style: none; }
 .auth-links { text-align: center; margin-top: 20px; font-size: 13px; color: var(--text-sub); }
 .auth-links a { color: var(--primary); font-weight: 600; }
 
+.social-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--text-sub); font-size: 13px; }
+.social-divider::before, .social-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.social-buttons { display: grid; gap: 8px; }
+.social-button { display: block; padding: 13px 20px; border: 1px solid transparent; border-radius: 8px; text-align: center; font-size: 15px; font-weight: 600; transition: filter .2s; }
+.social-button:hover { filter: brightness(.96); }
+.social-button.kakao { background: #fee500; color: #191919; }
+.social-button.naver { background: #03c75a; color: #fff; }
+.social-button.google { background: #fff; border-color: #747775; color: #1f1f1f; }
+.social-agree { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 16px; font-size: 13px; }
+.social-agree a { text-decoration: underline; }
+
 .alert-error {
   background: var(--danger-light); color: var(--danger); border: 1px solid #fecaca;
   border-radius: 8px; padding: 12px 14px; font-size: 13px; margin-bottom: 16px;
