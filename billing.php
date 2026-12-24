@@ -159,7 +159,7 @@ require_once __DIR__ . '/includes/layout_head.php';
                   <td style="padding:10px 8px;"><?php echo htmlspecialchars($h['plan_name']); ?></td>
                   <td style="padding:10px 8px;"><?php echo number_format($h['amount']); ?>원</td>
                   <td style="padding:10px 8px;">
-                    <?php echo $h['status'] === 'paid' ? '결제완료' : ($h['status'] === 'failed' ? '결제실패' : htmlspecialchars($h['status'])); ?>
+                    <?php echo $h['status'] === 'paid' ? '결제완료' : (['failed' => '결제실패', 'refunded' => '환불'][$h['status']] ?? htmlspecialchars($h['status'])); ?>
                   </td>
                   <td style="padding:10px 8px;color:#888;"><?php echo htmlspecialchars($h['memo'] ?? '-'); ?></td>
                 </tr>

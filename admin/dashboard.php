@@ -23,8 +23,8 @@ $estimatedMrr = $activeStores * $monthlyFee;
 
 // ss_billing_history가 있으면 이번달 실제 결제 완료 금액을 우선 사용한다.
 $actualMonthRevenue = safeCountA($pdo,
-    "SELECT COALESCE(SUM(amount),0) FROM ss_billing_history
-     WHERE status = 'paid' AND paid_at >= DATE_FORMAT(NOW(), '%Y-%m-01')");
+    "SELECT COALESCE(SUM(CASE status WHEN 'paid' THEN amount WHEN 'refunded' THEN -CAST(amount AS SIGNED) ELSE 0 END),0) FROM ss_billing_history
+     WHERE paid_at >= DATE_FORMAT(NOW(), '%Y-%m-01')");
 
 $recentStores = [];
 try {
@@ -83,7 +83,7 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
         <div class="stat-card">
           <div class="stat-label">💰 이번달 실제 매출</div>
           <div class="stat-value"><?php echo number_format($actualMonthRevenue); ?>원</div>
-          <div class="stat-sub">ss_billing_history 결제완료 금액 합계 (실측치)</div>
+          <div class="stat-sub">ss_billing_history 결제 금액에서 환불을 뺀 금액</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">📐 유료매장 기준 추정 MRR</div>

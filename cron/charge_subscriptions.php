@@ -1,15 +1,15 @@
 <?php
 /**
- * 결제일이 된 정기결제를 승인하고, 결과를 모르는 주문을 확인한다. 한 시간마다 실행한다.
+ * 결제일이 된 정기결제를 승인하고, 결과를 모르는 주문과 환불을 확인한다. 한 시간마다 실행한다.
  *   0 * * * * php /경로/tattoo/cron/charge_subscriptions.php
  */
-if (php_sapi_name() !== 'cli') {
+if (php_sapi_name() !== 'cli' && !defined('CRON_WEB')) {
     http_response_code(403);
     exit('CLI에서만 실행 가능합니다.');
 }
 
 require_once __DIR__ . '/../api/config/database.php';
-require_once __DIR__ . '/../includes/subscription.php';
+require_once __DIR__ . '/../includes/refund.php';
 require_once __DIR__ . '/../includes/mailer.php';
 
 if (!tossConfigured()) exit("TOSS_CLIENT_KEY, TOSS_SECRET_KEY가 .env에 없습니다.\n");
@@ -36,6 +36,13 @@ foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $storeId) {
     } catch (Throwable $e) {
         $counts['unknown']++;
         error_log("[charge_subscriptions] store=$storeId " . $e->getMessage());
+    }
+}
+foreach ($pdo->query("SELECT order_id FROM ss_billing_refunds WHERE status = 'pending'")->fetchAll(PDO::FETCH_COLUMN) as $orderId) {
+    try {
+        resumeRefund($pdo, $orderId);
+    } catch (Throwable $e) {
+        error_log("[charge_subscriptions] refund order=$orderId " . $e->getMessage());
     }
 }
 echo date('[Y-m-d H:i:s] ') . "승인 {$counts['paid']}, 실패 {$counts['failed']}, 확인 필요 {$counts['unknown']}, 건너뜀 {$counts['skipped']}\n";

@@ -1,5 +1,5 @@
 <?php
-if (php_sapi_name() !== 'cli') {
+if (php_sapi_name() !== 'cli' && !defined('CRON_WEB')) {
     http_response_code(403);
     exit('CLI에서만 실행 가능합니다.');
 }
@@ -33,5 +33,6 @@ try {
 } catch (Throwable $e) {
     error_log('[expire_trials] 배치 실행 중 오류: ' . $e->getMessage());
     echo '오류 발생: ' . $e->getMessage() . PHP_EOL;
+    http_response_code(500);
     exit(1);
 }

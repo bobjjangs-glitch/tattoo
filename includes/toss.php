@@ -37,3 +37,9 @@ function tossRequest(string $method, string $path, ?array $body = null, ?string 
     }
     return [$status, json_decode((string)$response, true) ?: []];
 }
+
+/** 토스가 확실히 거절했는지. 응답 유실, 처리 중, 연동 설정 오류는 결과를 알 수 없으므로 false다. */
+function tossRejected(int $status, string $code): bool {
+    return $status >= 400 && $status < 500 && !in_array($status, [401, 408, 409, 429], true) && $code !== ''
+        && !in_array($code, ['INVALID_API_KEY', 'UNAUTHORIZED_KEY', 'FORBIDDEN_REQUEST', 'NOT_SUPPORTED_METHOD', 'DUPLICATED_ORDER_ID', 'ALREADY_PROCESSED_PAYMENT'], true);
+}

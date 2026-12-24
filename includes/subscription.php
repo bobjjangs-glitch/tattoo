@@ -206,12 +206,10 @@ function finishOrder(PDO $pdo, array $store, array $subscription, array $order, 
         return ['result' => 'paid', 'message' => '결제가 완료되었습니다.'];
     }
 
-    // 연동 설정 오류는 고객 카드 문제가 아니므로 실패로 세지 않는다.
     $code = $payment['code'] ?? '';
-    $isOurFault = $status === 401 || in_array($code, ['INVALID_API_KEY', 'UNAUTHORIZED_KEY', 'FORBIDDEN_REQUEST', 'NOT_SUPPORTED_METHOD', 'DUPLICATED_ORDER_ID', 'ALREADY_PROCESSED_PAYMENT'], true);
     $rejected = $isLookup
         ? $status === 200 && in_array($payment['status'] ?? '', ['ABORTED', 'EXPIRED', 'CANCELED'], true)
-        : $status >= 400 && $status < 500 && !in_array($status, [408, 409, 429], true) && $code !== '' && !$isOurFault;
+        : tossRejected($status, $code);
     if (!$rejected) {
         error_log("[subscription] 결제 확인 필요: order={$order['order_id']} HTTP $status $code");
         return ['result' => 'unknown', 'message' => '결제 결과를 확인하고 있습니다. 잠시 후 결제 관리 화면에서 확인해주세요.'];
