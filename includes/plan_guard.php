@@ -11,12 +11,15 @@
  *   "누군가 실제로 페이지에 접속했을 때만" 실행된다.
  */
 
+require_once __DIR__ . '/subscription.php';
+
 function syncStorePlanStatus(PDO $pdo, array &$store): void {
     $status = $store['plan_status'] ?? 'trial';
 
     if ($status === 'trial') {
         if (empty($store['trial_ends_at'])) return;
         if (strtotime($store['trial_ends_at']) >= time()) return;
+        if (isInBillingGrace($pdo, $store['id'])) return;
         try {
             $pdo->prepare("UPDATE ss_stores SET plan_status = 'suspended' WHERE id = ? AND plan_status = 'trial'")
                 ->execute([$store['id']]);
@@ -31,6 +34,7 @@ function syncStorePlanStatus(PDO $pdo, array &$store): void {
     if ($status === 'active') {
         if (empty($store['plan_expires_at'])) return;
         if (strtotime($store['plan_expires_at']) >= time()) return;
+        if (isInBillingGrace($pdo, $store['id'])) return;
         try {
             $pdo->prepare("UPDATE ss_stores SET plan_status = 'suspended' WHERE id = ? AND plan_status = 'active'")
                 ->execute([$store['id']]);
@@ -60,7 +64,10 @@ function maybeSendTrialEndingNotice(PDO $pdo, array &$store): void {
         if (!$owner || empty($owner['email'])) return;
 
         require_once __DIR__ . '/mailer.php';
-        $sent = sendTrialEndingMail($owner['email'], $store['name'], $daysLeft, $store['id']);
+        $subscription = findSubscription($pdo, $store['id']);
+        $sent = $subscription && $subscription['status'] === 'active'
+            ? sendAutoBillingMail($owner['email'], $store['name'], $subscription, $store['id'])
+            : sendTrialEndingMail($owner['email'], $store['name'], $daysLeft, $store['id']);
 
         $pdo->prepare('UPDATE ss_stores SET trial_notice_sent = 1 WHERE id = ?')->execute([$store['id']]);
         $store['trial_notice_sent'] = 1;
@@ -97,7 +104,10 @@ function maybeSendRenewalNotice(PDO $pdo, array &$store): void {
         if (!$owner || empty($owner['email'])) return;
 
         require_once __DIR__ . '/mailer.php';
-        $sent = sendRenewalEndingMail($owner['email'], $store['name'], $daysLeft, $store['id'], $monthlyFee);
+        $subscription = findSubscription($pdo, $store['id']);
+        $sent = $subscription && $subscription['status'] === 'active'
+            ? sendAutoBillingMail($owner['email'], $store['name'], $subscription, $store['id'])
+            : sendRenewalEndingMail($owner['email'], $store['name'], $daysLeft, $store['id'], $monthlyFee);
 
         $pdo->prepare('UPDATE ss_stores SET renewal_notice_sent = 1 WHERE id = ?')->execute([$store['id']]);
         $store['renewal_notice_sent'] = 1;
@@ -116,8 +126,7 @@ function isStorePlanExpired(array $store): bool {
     if ($status === 'active') return false;
     if ($status === 'suspended' || $status === 'canceled') return true;
     if ($status === 'trial') {
-        if (empty($store['trial_ends_at'])) return false;
-        return strtotime($store['trial_ends_at']) < time();
+        return false; // 만료됐으면 syncStorePlanStatus가 suspended로 바꾼다. 여기까지 trial이면 체험 중이거나 결제 유예 중이다.
     }
     return false;
 }

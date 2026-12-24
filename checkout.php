@@ -1,22 +1,16 @@
 <?php
 /**
- * 결제 전용 화면.
- * 대시보드 사이드바/메뉴 없이 오직 결제 처리만을 위한 독립 페이지.
- *
- * ⚠ PG(결제대행사) 연동 전 임시 처리다. 실제 카드 승인 절차 없이
- * 형식 검증만 통과하면 결제 완료로 간주한다. 실 서비스 전환 시
- * 이 블록을 PG API 승인/웹훅 처리로 반드시 교체해야 한다.
+ * 정기결제 카드 등록 화면. 카드 정보는 토스 등록창에서만 입력하고 우리 서버를 거치지 않는다.
  */
 require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/api/config/database.php';
-require_once __DIR__ . '/includes/platform_settings.php';
 require_once __DIR__ . '/includes/plan_guard.php';
-require_once __DIR__ . '/includes/billing_history.php';
+require_once __DIR__ . '/includes/subscription.php';
 
 $user = requireLogin();
 $pdo = getDbConnection();
 
-$storeId = $_GET['id'] ?? ($_POST['id'] ?? '');
+$storeId = $_GET['id'] ?? '';
 $stmt = $pdo->prepare('SELECT * FROM ss_stores WHERE id = ? AND owner_id = ?');
 $stmt->execute([$storeId, $user['id']]);
 $store = $stmt->fetch();
@@ -25,61 +19,22 @@ if (!$store) { http_response_code(404); die('매장을 찾을 수 없거나 접�
 syncStorePlanStatus($pdo, $store);
 
 $planName = getPlatformSetting($pdo, 'plan_name', '스탠다드 플랜');
-$monthlyFee = (int)getPlatformSetting($pdo, 'monthly_fee', 5900);
+$subscription = prepareSubscription($pdo, $storeId, (int)getPlatformSetting($pdo, 'monthly_fee', 5900));
+$isChange = $subscription['status'] === 'active';
+$billingAt = $isChange ? $subscription['next_billing_at'] : firstBillingAt($store);
+$billsNow = strtotime($billingAt) <= time();
+$fee = number_format($subscription['amount']);
 
-$resultMsg = '';
-$resultType = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $cardNumber = preg_replace('/\D/', '', $_POST['card_number'] ?? '');
-    $cardExpiry = trim($_POST['card_expiry'] ?? '');
-    $cardBirth = preg_replace('/\D/', '', $_POST['card_birth'] ?? '');
-
-    if (strlen($cardNumber) < 14 || strlen($cardNumber) > 16) {
-        $resultMsg = '카드번호를 정확히 입력해주세요.';
-        $resultType = 'error';
-    } elseif ($cardExpiry === '') {
-        $resultMsg = '유효기간을 입력해주세요.';
-        $resultType = 'error';
-    } elseif (strlen($cardBirth) < 6) {
-        $resultMsg = '생년월일(또는 사업자번호)을 정확히 입력해주세요.';
-        $resultType = 'error';
-    } else {
-        try {
-            $expiresAt = date('Y-m-d H:i:s', strtotime('+1 month'));
-
-            // plan_status/plan 갱신과 동시에 renewal_notice_sent를 반드시 0으로 초기화한다.
-            // 초기화하지 않으면 다음 재결제 임박 시점에 알림이 다시 나가지 않는다.
-            $pdo->prepare(
-                "UPDATE ss_stores
-                 SET plan = 'basic', plan_status = 'active',
-                     plan_expires_at = ?, renewal_notice_sent = 0
-                 WHERE id = ?"
-            )->execute([$expiresAt, $store['id']]);
-
-            $store['plan'] = 'basic';
-            $store['plan_status'] = 'active';
-            $store['plan_expires_at'] = $expiresAt;
-            $store['renewal_notice_sent'] = 0;
-
-            recordBillingHistory($pdo, $store['id'], $planName, $monthlyFee, 'paid', 'PG 연동 전 테스트 결제');
-
-            $resultMsg = '결제가 완료되었습니다. 이제 서비스를 계속 이용하실 수 있습니다.';
-            $resultType = 'success';
-        } catch (Throwable $e) {
-            error_log('[checkout] ' . $e->getMessage());
-            $resultMsg = '결제 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.';
-            $resultType = 'error';
-        }
-    }
-}
+$_SESSION['checkout_store_id'] = $storeId; // 등록에 실패하고 돌아올 매장
+$flash = $_SESSION['billing_flash'] ?? null;
+unset($_SESSION['billing_flash']);
 ?>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>결제하기 - CareForm</title>
+<title>정기결제 - CareForm</title>
 <link rel="stylesheet" href="/tattoo/assets/css/common.css">
 <link rel="stylesheet" href="/tattoo/assets/css/theme-brand.css">
 <style>
@@ -91,66 +46,86 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   .checkout-plan-box { background:#f6f7f5; border-radius:12px; padding:16px 18px; margin-bottom:22px; }
   .checkout-plan-box .row { display:flex; justify-content:space-between; font-size:14px; color:#555; margin-bottom:6px; }
   .checkout-plan-box .row:last-child { margin-bottom:0; font-weight:700; color:#222; font-size:16px; }
-  .checkout-form .form-group { margin-bottom:14px; }
-  .checkout-form label { display:block; font-size:13px; color:#555; margin-bottom:6px; }
-  .checkout-form input { width:100%; box-sizing:border-box; padding:11px 12px; border:1px solid #dcdfda; border-radius:8px; font-size:14px; }
-  .checkout-row-2 { display:flex; gap:10px; }
-  .checkout-row-2 .form-group { flex:1; }
-  .pay-submit-btn { width:100%; padding:14px; border:none; border-radius:10px; background:#3E5544; color:#fff; font-size:15px; font-weight:700; cursor:pointer; margin-top:8px; }
+  .checkout-agree { display:flex; gap:10px; align-items:flex-start; font-size:13px; line-height:1.6; color:#444; margin:0 0 14px; cursor:pointer; }
+  .checkout-agree input { width:20px; height:20px; margin:0; flex:none; accent-color:#3E5544; }
+  .pay-submit-btn { width:100%; padding:14px; border:none; border-radius:10px; background:#3E5544; color:#fff; font-size:15px; font-weight:700; cursor:pointer; margin-top:8px; transition:background .15s, transform .12s, opacity .15s; }
+  .pay-submit-btn:active { transform:scale(.98); }
+  .pay-submit-btn:disabled { opacity:.45; cursor:default; }
+  .pay-submit-btn:focus-visible, .checkout-back:focus-visible { outline:2px solid #3E5544; outline-offset:2px; }
   .pay-submit-btn:hover { background:#2e4033; }
   .checkout-alert { padding:12px 14px; border-radius:8px; font-size:13px; margin-bottom:16px; }
   .checkout-alert.error { background:#fdecec; color:#c0392b; }
   .checkout-alert.success { background:#eaf6ec; color:#2c7a3f; }
-  .checkout-back { display:block; text-align:center; margin-top:16px; font-size:12px; color:#999; text-decoration:none; }
-  .checkout-note { font-size:11px; color:#aaa; margin-top:18px; line-height:1.6; text-align:center; }
+  .checkout-back { display:block; text-align:center; margin-top:16px; font-size:12px; color:#666; text-decoration:none; }
+  .checkout-note { font-size:12px; color:#666; margin-top:18px; line-height:1.6; text-align:center; }
+  .checkout-badge { display:inline-block; margin-left:6px; padding:2px 8px; border-radius:999px; background:#F2E9DA; color:#76561F; font-size:12px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .checkout-card { animation:checkout-in .3s cubic-bezier(.2,0,0,1) backwards; }
+    @keyframes checkout-in { from { opacity:0; transform:translateY(12px); } }
+  }
 </style>
 </head>
 <body>
 <div class="checkout-page">
-  <div class="checkout-card">
-    <div class="checkout-logo">CareForm</div>
-    <div class="checkout-title">결제하기</div>
+  <main class="checkout-card">
+    <div class="checkout-logo">CareForm<?php if (tossTestMode()): ?><span class="checkout-badge">테스트 모드</span><?php endif; ?></div>
+    <h1 class="checkout-title"><?php echo $isChange ? '결제 카드 변경' : '정기결제 시작'; ?></h1>
 
     <div class="checkout-plan-box">
       <div class="row"><span>매장명</span><span><?php echo htmlspecialchars($store['name']); ?></span></div>
       <div class="row"><span>플랜</span><span><?php echo htmlspecialchars($planName); ?></span></div>
-      <div class="row"><span>결제 금액</span><span><?php echo number_format($monthlyFee); ?>원/월</span></div>
+      <div class="row"><span><?php echo $isChange ? '다음 결제일' : '첫 결제일'; ?></span><span><?php echo $billsNow ? '오늘' : substr($billingAt, 0, 10); ?></span></div>
+      <div class="row"><span>결제 금액</span><span>월 <?php echo $fee; ?>원</span></div>
     </div>
 
-    <?php if ($resultMsg): ?>
-      <div class="checkout-alert <?php echo $resultType; ?>"><?php echo htmlspecialchars($resultMsg); ?></div>
-    <?php endif; ?>
+    <div id="checkoutAlert" class="checkout-alert error" role="alert" <?php echo $flash ? '' : 'hidden'; ?>><?php echo htmlspecialchars($flash['message'] ?? ''); ?></div>
 
-    <?php if ($resultType !== 'success'): ?>
-      <form method="POST" class="checkout-form">
-        <input type="hidden" name="id" value="<?php echo htmlspecialchars($storeId); ?>">
-        <div class="form-group">
-          <label>카드번호</label>
-          <input type="text" name="card_number" inputmode="numeric" maxlength="16" placeholder="숫자만 입력" required>
-        </div>
-        <div class="checkout-row-2">
-          <div class="form-group">
-            <label>유효기간 (MM/YY)</label>
-            <input type="text" name="card_expiry" placeholder="MM/YY" maxlength="5" required>
-          </div>
-          <div class="form-group">
-            <label>생년월일/사업자번호</label>
-            <input type="text" name="card_birth" inputmode="numeric" placeholder="6자리 또는 10자리" required>
-          </div>
-        </div>
-        <button type="submit" class="pay-submit-btn"><?php echo number_format($monthlyFee); ?>원 결제하기</button>
-      </form>
+    <?php if (tossConfigured()): ?>
+      <label class="checkout-agree">
+        <input type="checkbox" id="agree">
+        <span><?php echo $billsNow ? '오늘부터' : substr($billingAt, 0, 10) . '부터'; ?> 매월 <?php echo $fee; ?>원이 등록한 카드로 자동 결제되는 것에 동의합니다. 결제 관리에서 언제든 해지할 수 있습니다.</span>
+      </label>
+      <button type="button" id="register" class="pay-submit-btn" disabled><?php echo $isChange ? '새 카드 등록하기' : ($billsNow ? "카드 등록하고 {$fee}원 결제하기" : '카드 등록하기'); ?></button>
     <?php else: ?>
-      <a href="dashboard.php" class="pay-submit-btn" style="display:block;text-decoration:none;box-sizing:border-box;text-align:center;">매장 목록으로 이동</a>
+      <div class="checkout-alert error">결제를 준비하고 있습니다. 잠시 후 다시 이용해주세요.</div>
     <?php endif; ?>
 
-    <a href="dashboard.php" class="checkout-back">나중에 하기 (매장 목록으로)</a>
-
-    <p class="checkout-note">
-      ※ 현재는 결제 게이트웨이(PG) 연동 전 테스트 화면입니다.<br>
-      실 결제는 아직 발생하지 않으며, 카드 정보는 저장되지 않습니다.
-    </p>
-  </div>
+    <a href="billing.php?id=<?php echo urlencode($storeId); ?>" class="checkout-back">나중에 하기 (결제 관리로)</a>
+    <p class="checkout-note">카드 정보는 토스페이먼츠가 받고, CareForm은 가려진 카드번호만 보관합니다.</p>
+  </main>
 </div>
+<?php if (tossConfigured()): ?>
+<script src="https://js.tosspayments.com/v2/standard"></script>
+<script>
+(() => {
+  const config = <?php echo json_encode(['clientKey' => env('TOSS_CLIENT_KEY'), 'customerKey' => $subscription['customer_key'], 'email' => $user['email'], 'name' => $user['name']], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?>;
+  const agree = document.getElementById('agree');
+  const register = document.getElementById('register');
+  const alertBox = document.getElementById('checkoutAlert');
+  const refresh = () => { register.disabled = !agree.checked; };
+  const callbackUrl = new URL('billing-callback.php', location.href).href;
+
+  agree.addEventListener('change', refresh);
+  addEventListener('pageshow', refresh);
+  register.addEventListener('click', async () => {
+    register.disabled = true;
+    alertBox.hidden = true;
+    try {
+      await TossPayments(config.clientKey).payment({ customerKey: config.customerKey }).requestBillingAuth({
+        method: 'CARD',
+        successUrl: callbackUrl,
+        failUrl: callbackUrl,
+        customerEmail: config.email || undefined,
+        customerName: config.name || undefined,
+      });
+    } catch (error) {
+      alertBox.textContent = error.code === 'USER_CANCEL' ? '카드 등록을 취소했습니다.' : '카드 등록창을 열지 못했습니다. 다시 시도해주세요.';
+      alertBox.hidden = false;
+      refresh();
+    }
+  });
+})();
+</script>
+<?php endif; ?>
 </body>
 </html>

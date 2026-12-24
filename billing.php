@@ -1,9 +1,8 @@
 <?php
 require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/api/config/database.php';
-require_once __DIR__ . '/includes/platform_settings.php';
 require_once __DIR__ . '/includes/plan_guard.php';
-require_once __DIR__ . '/includes/billing_history.php';
+require_once __DIR__ . '/includes/subscription.php';
 
 $user = requireLogin();
 $pdo = getDbConnection();
@@ -18,6 +17,30 @@ syncStorePlanStatus($pdo, $store);
 
 $planName = getPlatformSetting($pdo, 'plan_name', '스탠다드 플랜');
 $monthlyFee = (int)getPlatformSetting($pdo, 'monthly_fee', 5900);
+
+$_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!hash_equals($_SESSION['csrf_token'], (string)($_POST['csrf_token'] ?? ''))) {
+        $result = ['result' => 'failed', 'message' => '화면이 만료되었습니다. 다시 시도해주세요.'];
+    } elseif (($_POST['action'] ?? '') === 'cancel') {
+        $result = cancelSubscription($pdo, $storeId);
+    } else {
+        ignore_user_abort(true);
+        set_time_limit(180);
+        $result = retrySubscription($pdo, $store);
+    }
+    $_SESSION['billing_flash'] = $result;
+    header('Location: billing.php?id=' . urlencode($storeId));
+    exit;
+}
+$flash = $_SESSION['billing_flash'] ?? null;
+unset($_SESSION['billing_flash']);
+
+$subscription = findSubscription($pdo, $storeId);
+$hasCard = $subscription && $subscription['billing_key_encrypted'];
+$isAutoBilling = $hasCard && $subscription['status'] === 'active';
+$needsRetry = $hasCard && ($subscription['status'] === 'failed' || $subscription['attempts'] > 0 || findPendingOrder($pdo, $storeId));
+if ($isAutoBilling) $monthlyFee = (int)$subscription['amount'];
 
 $isExpired = isStorePlanExpired($store);
 
@@ -46,6 +69,10 @@ require_once __DIR__ . '/includes/layout_head.php';
     <div class="page-content">
       <div class="page-header"><h1 class="page-title">결제 관리</h1></div>
 
+      <?php if ($flash): ?>
+        <div class="<?php echo $flash['result'] === 'failed' ? 'alert-error' : ($flash['result'] === 'unknown' ? 'alert-warning' : 'alert-success'); ?>" role="status"><?php echo htmlspecialchars($flash['message']); ?></div>
+      <?php endif; ?>
+
       <?php if ($isExpired): ?>
         <div class="alert-error">
           <?php
@@ -61,11 +88,11 @@ require_once __DIR__ . '/includes/layout_head.php';
         </div>
       <?php elseif ($trialDaysLeft !== null): ?>
         <div class="trial-banner">
-          <span>⏰ 무료체험 <?php echo $trialDaysLeft; ?>일 남았습니다. 체험 종료 시점에 결제가 필요합니다.</span>
+          <span>⏰ 무료체험 <?php echo $trialDaysLeft; ?>일 남았습니다. <?php echo $isAutoBilling ? '체험이 끝나면 등록한 카드로 결제됩니다.' : '계속 이용하려면 카드를 등록해주세요.'; ?></span>
         </div>
       <?php elseif ($store['plan_status'] === 'active' && $store['plan_expires_at']): ?>
         <div class="trial-banner">
-          <span>다음 결제일: <?php echo substr($store['plan_expires_at'], 0, 10); ?> (PG 자동 재결제 연동 전이므로 만료일에 직접 재결제가 필요합니다.)</span>
+          <span><?php echo substr($store['plan_expires_at'], 0, 10); ?><?php echo $isAutoBilling ? '에 자동으로 결제됩니다.' : '까지 이용할 수 있습니다. 계속 이용하려면 카드를 등록해주세요.'; ?></span>
         </div>
       <?php endif; ?>
 
@@ -80,18 +107,34 @@ require_once __DIR__ . '/includes/layout_head.php';
             </span>
           </span></div>
           <div class="plan-info-row"><span class="label">시작일</span><span class="value"><?php echo substr($store['created_at'], 0, 10); ?></span></div>
-          <div class="plan-info-row"><span class="label">만료일</span><span class="value"><?php echo $store['trial_ends_at'] ? substr($store['trial_ends_at'], 0, 10) : ($store['plan_expires_at'] ? substr($store['plan_expires_at'], 0, 10) : '-'); ?></span></div>
+          <div class="plan-info-row"><span class="label">만료일</span><span class="value"><?php echo substr((string)($store['plan_status'] === 'trial' ? $store['trial_ends_at'] : $store['plan_expires_at']), 0, 10) ?: '-'; ?></span></div>
         </div>
       </div>
 
       <div class="settings-section">
         <h2>결제 카드</h2>
-        <p class="section-desc">PG 연동 전까지는 매 결제 시 checkout.php에서 직접 입력합니다.</p>
-        <div class="upload-box" style="cursor:default;">
-          <div class="upload-icon">💳</div>
-          <div class="upload-text">등록된 카드가 없습니다</div>
-          <div class="upload-sub">PG 연동 후 카드 등록/자동결제가 지원됩니다</div>
-        </div>
+        <?php if ($hasCard): ?>
+          <div class="plan-info-list">
+            <div class="plan-info-row"><span class="label">카드번호</span><span class="value"><?php echo htmlspecialchars($subscription['card_number'] ?? '-'); ?></span></div>
+            <div class="plan-info-row"><span class="label">다음 결제일</span><span class="value"><?php echo $isAutoBilling ? substr($subscription['next_billing_at'], 0, 10) : '-'; ?></span></div>
+          </div>
+          <?php if ($subscription['last_error']): ?>
+            <div class="alert-error">지난 결제가 실패했습니다: <?php echo htmlspecialchars($subscription['last_error']); ?></div>
+          <?php endif; ?>
+          <form method="post" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+            <?php if ($needsRetry): ?>
+              <button type="submit" name="action" value="retry" class="btn-primary" style="width:auto;"
+                onclick="setTimeout(() => this.disabled = true)">다시 결제하기</button>
+            <?php endif; ?>
+            <a href="checkout.php?id=<?php echo urlencode($storeId); ?>" class="btn-secondary" style="text-decoration:none;">카드 변경</a>
+            <button type="submit" name="action" value="cancel" class="btn-secondary" style="color:var(--danger);"
+              onclick="return confirm('정기결제를 해지할까요? 이미 결제한 기간까지는 계속 이용할 수 있습니다.')">정기결제 해지</button>
+          </form>
+        <?php else: ?>
+          <p class="section-desc">카드를 등록하면 매월 자동으로 결제됩니다.</p>
+          <a href="checkout.php?id=<?php echo urlencode($storeId); ?>" class="btn-primary" style="display:inline-block;width:auto;text-decoration:none;">카드 등록하기</a>
+        <?php endif; ?>
       </div>
 
       <div class="settings-section">
