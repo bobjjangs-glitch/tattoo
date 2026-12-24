@@ -1,0 +1,24 @@
+name: 서버 연결 확인
+on:
+  push:
+    branches: [claude/server-sync]
+permissions:
+  contents: read
+concurrency: server
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FTP_HOST: bobjjangs1231.dothome.co.kr
+    steps:
+      # 비밀번호를 보내지 않고 연결과 암호화 지원 여부만 본다
+      - name: FTP 연결
+        run: |
+          printf 'FEAT\r\nQUIT\r\n' | timeout 20 nc -w 10 "$FTP_HOST" 21 | tee feat.txt
+          grep -q '^220' feat.txt
+      - name: FTP 암호화(TLS)
+        run: timeout 20 openssl s_client -connect "$FTP_HOST:21" -starttls ftp -servername "$FTP_HOST" -verify_hostname "$FTP_HOST" -verify_return_error </dev/null | grep -E 'subject=|Verif|Protocol'
+      - name: SFTP
+        if: always()
+        run: timeout 15 ssh-keyscan -T 10 "$FTP_HOST" | grep -q ssh
