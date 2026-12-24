@@ -32,6 +32,7 @@ $e = fn($value): string => htmlspecialchars((string)$value, ENT_QUOTES);
 $recordUrl = fn(string $id): string => $e('treatment-record-view.php?id=' . urlencode($storeId) . '&record_id=' . urlencode($id));
 
 $pageTitle = '문신행위 기록지';
+$pageStyles = ['treatment.css'];
 require_once __DIR__ . '/includes/flow_head.php';
 ?>
 <div class="consent-flow-page">
@@ -46,7 +47,11 @@ require_once __DIR__ . '/includes/flow_head.php';
     </div>
     <div class="consent-flow-body">
         <?php if (isset($_GET['saved'])): ?>
-            <div class="alert-success no-print">기록지를 저장했습니다.</div>
+            <div class="record-saved no-print" role="status">
+                <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" pathLength="1"/><path d="M10 16.5l4.5 4.5L22.5 12" pathLength="1"/></svg>
+                기록지를 저장했습니다.
+            </div>
+            <script>history.replaceState(null, '', location.href.replace('&saved=1', ''));</script>
         <?php endif; ?>
         <?php if ($correctionId): ?>
             <div class="alert-warning">정정된 이전 기록입니다. <a href="<?= $recordUrl($correctionId) ?>"><u>정정본 보기</u></a></div>
@@ -57,8 +62,8 @@ require_once __DIR__ . '/includes/flow_head.php';
         <h1 class="consent-flow-title">문신행위 기록지</h1>
         <p class="consent-flow-subtitle"><?= $e($storeName) ?></p>
 
-        <table class="data-table treatment-summary">
-            <tbody>
+        <section class="record-card">
+            <dl class="record-detail">
                 <?php foreach ([
                     '고객'      => $record['customer_name'],
                     '시술일'    => $record['treated_on'],
@@ -70,14 +75,15 @@ require_once __DIR__ . '/includes/flow_head.php';
                     '작성'      => $record['created_by_name'] . ' · ' . $record['created_at'],
                     '기록 번호' => $record['id'],
                 ] as $label => $value): ?>
-                    <tr><th scope="row"><?= $e($label) ?></th><td><?= nl2br($e($value)) ?></td></tr>
+                    <dt><?= $e($label) ?></dt><dd><?= nl2br($e($value)) ?></dd>
                 <?php endforeach; ?>
-            </tbody>
-        </table>
+            </dl>
+        </section>
 
-        <h2 class="field-label">사용 제품</h2>
-        <div class="treatment-scroll">
-            <table class="data-table">
+        <section class="record-card">
+            <div class="record-card-head"><h2>사용 제품</h2></div>
+            <div class="record-scroll" tabindex="0" role="region" aria-label="사용 제품 표">
+            <table>
                 <thead><tr><?php foreach (TREATMENT_PRODUCT_FIELDS as $field): ?><th scope="col"><?= $e($field['label']) ?></th><?php endforeach; ?></tr></thead>
                 <tbody>
                     <?php foreach (json_decode($record['products'], true) as $product): ?>
@@ -85,7 +91,8 @@ require_once __DIR__ . '/includes/flow_head.php';
                     <?php endforeach; ?>
                 </tbody>
             </table>
-        </div>
+            </div>
+        </section>
     </div>
 </div>
 <?php require_once __DIR__ . '/includes/flow_foot.php'; ?>

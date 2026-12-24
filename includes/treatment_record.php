@@ -3,6 +3,8 @@
  * 문신행위 기록지 공용 정의와 입력 검증.
  * 법령 세부 기준이 확정되면 항목은 여기에서 바꾼다.
  */
+// 기록지가 필요한 동의서 업종
+const TREATMENT_INDUSTRIES = ['tattoo', 'perm'];
 const TREATMENT_TYPES = ['그림 문신', '미용 문신(눈썹·아이라인·입술 등)', '두피 문신', '기타'];
 const TREATMENT_PRODUCT_FIELDS = [
     'name'   => ['label' => '염료·제품명', 'required' => true],
@@ -13,32 +15,35 @@ const TREATMENT_PRODUCT_FIELDS = [
 ];
 const TREATMENT_MAX_PRODUCTS = 20;
 
-/** 입력값을 정리하고 [값, 오류 목록]을 돌려준다. 시술일은 동의서 서명일부터 오늘까지만 허용한다. */
+/** 입력값을 정리하고 [값, 입력칸 이름 => 오류]를 돌려준다. 시술일은 동의서 서명일부터 오늘까지만 허용한다. */
 function validateTreatmentRecord(array $input, string $signedOn, string $today): array {
     $text = fn($v): string => is_string($v) ? trim($v) : '';
+    $check = function (string $value, int $max, bool $required): ?string {
+        if ($required && $value === '') return '입력해주세요.';
+        return mb_strlen($value) > $max ? "{$max}자까지 입력할 수 있습니다." : null;
+    };
     $data = [];
     $errors = [];
 
     foreach ([
-        'practitioner_name'    => ['시술자 이름', 50, true],
-        'practitioner_license' => ['면허번호', 50, false],
-        'body_area'            => ['시술 부위', 200, true],
-        'health'               => ['건강 상태', 1000, true],
-    ] as $key => [$label, $max, $required]) {
+        'practitioner_name'    => [50, true],
+        'practitioner_license' => [50, false],
+        'body_area'            => [200, true],
+        'health'               => [1000, true],
+    ] as $key => [$max, $required]) {
         $data[$key] = $text($input[$key] ?? '');
-        if ($required && $data[$key] === '') $errors[] = "{$label}: 입력해주세요.";
-        if (mb_strlen($data[$key]) > $max) $errors[] = "{$label}: {$max}자까지 입력할 수 있습니다.";
+        $errors[$key] = $check($data[$key], $max, $required);
     }
 
     $data['treatment_type'] = $text($input['treatment_type'] ?? '');
-    if (!in_array($data['treatment_type'], TREATMENT_TYPES, true)) $errors[] = '문신 종류: 선택해주세요.';
+    if (!in_array($data['treatment_type'], TREATMENT_TYPES, true)) $errors['treatment_type'] = '선택해주세요.';
 
     $data['treated_on'] = $text($input['treated_on'] ?? '');
     $date = DateTime::createFromFormat('!Y-m-d', $data['treated_on']);
     if (!$date || $date->format('Y-m-d') !== $data['treated_on']) {
-        $errors[] = '시술일: 날짜를 확인해주세요.';
+        $errors['treated_on'] = '날짜를 확인해주세요.';
     } elseif ($data['treated_on'] < $signedOn || $data['treated_on'] > $today) {
-        $errors[] = '시술일: 동의서 서명일부터 오늘까지만 입력할 수 있습니다.';
+        $errors['treated_on'] = '동의서 서명일부터 오늘까지만 입력할 수 있습니다.';
     }
 
     $data['products'] = [];
@@ -46,19 +51,31 @@ function validateTreatmentRecord(array $input, string $signedOn, string $today):
         if (!is_array($row)) continue;
         $product = [];
         foreach (TREATMENT_PRODUCT_FIELDS as $key => $_) $product[$key] = $text($row[$key] ?? '');
-        if (implode('', $product) === '') continue;
-        $data['products'][] = $product;
+        if (implode('', $product) !== '') $data['products'][] = $product;
     }
-    if (!$data['products']) $errors[] = '사용 제품: 한 개 이상 입력해주세요.';
-    if (count($data['products']) > TREATMENT_MAX_PRODUCTS) $errors[] = '사용 제품: ' . TREATMENT_MAX_PRODUCTS . '개까지 입력할 수 있습니다.';
+    if (!$data['products']) $errors['products'] = '한 개 이상 입력해주세요.';
+    if (count($data['products']) > TREATMENT_MAX_PRODUCTS) $errors['products'] = TREATMENT_MAX_PRODUCTS . '개까지 입력할 수 있습니다.';
     foreach ($data['products'] as $i => $product) {
         foreach (TREATMENT_PRODUCT_FIELDS as $key => $field) {
-            if ($field['required'] && $product[$key] === '') $errors[] = '제품 ' . ($i + 1) . " {$field['label']}: 입력해주세요.";
-            if (mb_strlen($product[$key]) > 100) $errors[] = '제품 ' . ($i + 1) . " {$field['label']}: 100자까지 입력할 수 있습니다.";
+            $errors["products[$i][$key]"] = $check($product[$key], 100, $field['required']);
         }
     }
 
-    return [$data, $errors];
+    return [$data, array_filter($errors)];
+}
+
+/** 매장에서 최근에 쓴 제품을 중복 없이 돌려준다. 사용량은 매번 다르므로 뺀다. */
+function recentTreatmentProducts(PDO $pdo, string $storeId, int $limit = 6): array {
+    $stmt = $pdo->prepare('SELECT products FROM ss_treatment_records WHERE store_id = ? ORDER BY created_at DESC LIMIT 30');
+    $stmt->execute([$storeId]);
+    $recent = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $json) {
+        foreach (json_decode($json, true) ?: [] as $product) {
+            unset($product['amount']);
+            $recent[implode("\0", $product)] = $product;
+        }
+    }
+    return array_slice(array_values($recent), 0, $limit);
 }
 
 function findTreatmentRecord(PDO $pdo, string $storeId, string $recordId): ?array {
