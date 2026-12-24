@@ -53,6 +53,7 @@ ul, ol { list-style: none; }
 .form-group input[type="email"],
 .form-group input[type="password"],
 .form-group input[type="tel"],
+.form-group input[type="date"],
 .form-group select,
 .form-group textarea {
   width: 100%; border: 1px solid var(--border); border-radius: 8px;
@@ -855,4 +856,16 @@ ul, ol { list-style: none; }
 
 @media screen and (max-width: 480px) {
   .tdp-popup { width: 100%; left: 0; right: 0; }
+}
+
+/* ===== 문신행위 기록지 ===== */
+.treatment-product { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; margin-bottom: 10px; padding: 14px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+.treatment-product label { font-size: 12px; font-weight: 600; color: var(--text-body); }
+.treatment-product input { width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; }
+.treatment-summary th { width: 110px; border-bottom: 1px solid var(--border); }
+.treatment-summary td { overflow-wrap: anywhere; }
+.treatment-scroll { overflow-x: auto; }
+@media print {
+  .no-print { display: none !important; }
+  .flow-body { background: #fff; }
 }

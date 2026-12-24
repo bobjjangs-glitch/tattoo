@@ -48,6 +48,17 @@ $stmt = $pdo->prepare(
 $stmt->execute([$storeId, $customerId]);
 $documents = $stmt->fetchAll();
 
+// 정정된 이전 기록은 빼고 최신본만 보여준다. 이전 기록은 최신본 화면에서 볼 수 있다.
+$stmt = $pdo->prepare(
+    'SELECT r.id, r.treated_on, r.treatment_type, r.body_area, r.practitioner_name, r.corrects_id
+     FROM ss_treatment_records r
+     LEFT JOIN ss_treatment_records n ON n.corrects_id = r.id
+     WHERE r.store_id = ? AND r.customer_id = ? AND n.id IS NULL
+     ORDER BY r.treated_on DESC, r.created_at DESC'
+);
+$stmt->execute([$storeId, $customerId]);
+$records = $stmt->fetchAll();
+
 logAccess($pdo, $storeId, $actor, 'view_consent_history', 'customer', $customerId);
 
 $pageTitle = htmlspecialchars($customer['name']) . '님 동의서 내역';
@@ -101,6 +112,7 @@ require_once __DIR__ . '/includes/flow_head.php';
                             <td><?= $processedBy ?></td>
                             <td>
                                 <a href="consent-document-view.php?id=<?= urlencode($storeId) ?>&document_id=<?= urlencode($doc['id']) ?>" class="btn-mini">보기</a>
+                                <a href="treatment-record.php?id=<?= urlencode($storeId) ?>&document_id=<?= urlencode($doc['id']) ?>" class="btn-mini">기록지 작성</a>
                                 <?php if ($canDelete): ?>
                                     <button type="button" class="btn-mini" style="color:var(--danger,#dc3545);margin-left:4px;"
                                         onclick="openDocDeleteModal('<?= htmlspecialchars($doc['id'], ENT_QUOTES) ?>', '<?= htmlspecialchars($title, ENT_QUOTES) ?>')">삭제</button>
@@ -110,6 +122,29 @@ require_once __DIR__ . '/includes/flow_head.php';
                     <?php endforeach; ?>
                 </tbody>
             </table>
+        <?php endif; ?>
+
+        <h2 class="field-label">문신행위 기록지 · <?= count($records) ?>건</h2>
+        <?php if (!$records): ?>
+            <p class="consent-flow-subtitle">아직 기록지가 없습니다. 서명된 동의서의 '기록지 작성'을 눌러 시작하세요.</p>
+        <?php else: ?>
+            <div class="treatment-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>시술일</th><th>종류 · 부위</th><th>시술자</th><th>관리</th></tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($records as $record): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($record['treated_on']) ?><?= $record['corrects_id'] ? ' (정정)' : '' ?></td>
+                                <td><?= htmlspecialchars($record['treatment_type'] . ' · ' . $record['body_area']) ?></td>
+                                <td><?= htmlspecialchars($record['practitioner_name']) ?></td>
+                                <td><a href="treatment-record-view.php?id=<?= urlencode($storeId) ?>&record_id=<?= urlencode($record['id']) ?>" class="btn-mini">보기</a></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
         <?php endif; ?>
     </div>
 </div>
