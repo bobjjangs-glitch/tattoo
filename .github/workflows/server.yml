@@ -1,24 +1,29 @@
-name: 서버 연결 확인
+name: 서버 코드 받기
 on:
   push:
     branches: [claude/server-sync]
 permissions:
-  contents: read
+  contents: write
 concurrency: server
 jobs:
-  probe:
+  fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    env:
-      FTP_HOST: bobjjangs1231.dothome.co.kr
+    timeout-minutes: 20
     steps:
-      # 비밀번호를 보내지 않고 연결과 암호화 지원 여부만 본다
-      - name: FTP 연결
+      - uses: actions/checkout@v4
+      - name: 받아서 암호화
+        env:
+          FTP_URL: ftp://bobjjangs1231.dothome.co.kr
+          FTP_DIR: /html/tattoo
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          printf 'FEAT\r\nQUIT\r\n' | timeout 20 nc -w 10 "$FTP_HOST" 21 | tee feat.txt
-          grep -q '^220' feat.txt
-      - name: FTP 암호화(TLS)
-        run: timeout 20 openssl s_client -connect "$FTP_HOST:21" -starttls ftp -servername "$FTP_HOST" -verify_hostname "$FTP_HOST" -verify_return_error </dev/null | grep -E 'subject=|Verif|Protocol'
-      - name: SFTP
-        if: always()
-        run: timeout 15 ssh-keyscan -T 10 "$FTP_HOST" | grep -q ssh
+          [ -n "$FTP_USER" ] && [ -n "$LFTP_PASSWORD" ] || { echo "::error::FTP_USER, FTP_PASSWORD를 Secrets에 등록해야 합니다."; exit 1; }
+          sudo apt-get install -y -qq lftp > /dev/null
+          bash .github/server/fetch.sh "$RUNNER_TEMP/snapshot"
+      - name: 암호화한 파일만 올리기
+        run: |
+          cd "$RUNNER_TEMP/snapshot"
+          git init -q -b server-snapshot
+          git add . && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "암호화한 서버 코드"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" server-snapshot
