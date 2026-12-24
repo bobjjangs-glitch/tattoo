@@ -11,5 +11,8 @@
 <title><?= isset($pageTitle) ? htmlspecialchars($pageTitle) . ' - CareForm' : 'CareForm' ?></title>
 <link rel="stylesheet" href="/tattoo/assets/css/common.css">
 <link rel="stylesheet" href="/tattoo/assets/css/theme-brand.css">
+<?php foreach ($pageStyles ?? [] as $style): ?>
+<link rel="stylesheet" href="/tattoo/assets/css/<?= $style ?>?v=<?= filemtime(__DIR__ . '/../assets/css/' . $style) ?>">
+<?php endforeach; ?>
 </head>
 <body class="flow-body">

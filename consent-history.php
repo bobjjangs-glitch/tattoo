@@ -6,6 +6,7 @@
 require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/includes/staff_auth.php';
 require_once __DIR__ . '/api/config/database.php';
+require_once __DIR__ . '/includes/treatment_record.php';
 
 $pdo = getDbConnection();
 
@@ -48,9 +49,34 @@ $stmt = $pdo->prepare(
 $stmt->execute([$storeId, $customerId]);
 $documents = $stmt->fetchAll();
 
+// 정정된 이전 기록은 빼고 최신본만 보여준다. 이전 기록은 최신본 화면에서 볼 수 있다.
+$stmt = $pdo->prepare(
+    'SELECT r.id, r.treated_on, r.treatment_type, r.body_area, r.practitioner_name, r.corrects_id
+     FROM ss_treatment_records r
+     LEFT JOIN ss_treatment_records n ON n.corrects_id = r.id
+     WHERE r.store_id = ? AND r.customer_id = ? AND n.id IS NULL
+     ORDER BY r.treated_on DESC, r.created_at DESC'
+);
+$stmt->execute([$storeId, $customerId]);
+$records = $stmt->fetchAll();
+
+$stmt = $pdo->prepare('SELECT DISTINCT consent_document_id FROM ss_treatment_records WHERE store_id = ? AND customer_id = ?');
+$stmt->execute([$storeId, $customerId]);
+$recordedIds = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+// 문신·반영구 동의서에 기록지가 없으면 작성이 필요하다고 표시한다.
+$neededCount = 0;
+foreach ($documents as &$doc) {
+    $doc['snapshot'] = json_decode($doc['template_snapshot'] ?? '{}', true) ?: [];
+    $doc['needs_record'] = in_array($doc['snapshot']['industry'] ?? '', TREATMENT_INDUSTRIES, true) && !in_array($doc['id'], $recordedIds, true);
+    $neededCount += (int)$doc['needs_record'];
+}
+unset($doc);
+
 logAccess($pdo, $storeId, $actor, 'view_consent_history', 'customer', $customerId);
 
 $pageTitle = htmlspecialchars($customer['name']) . '님 동의서 내역';
+$pageStyles = ['treatment.css'];
 require_once __DIR__ . '/includes/flow_head.php';
 ?>
 <div class="consent-flow-page">
@@ -78,38 +104,55 @@ require_once __DIR__ . '/includes/flow_head.php';
             <a href="consent-select.php?id=<?= urlencode($storeId) ?>&customer_id=<?= urlencode($customerId) ?>" class="btn-primary" style="width:auto;padding:11px 22px;">+ 새 동의서 작성</a>
         </div>
 
+        <div class="record-section-head">
+            <h2>서명된 동의서</h2>
+            <?php if ($neededCount): ?><span class="record-badge is-needed">기록지 미작성 <?= $neededCount ?>건</span><?php endif; ?>
+        </div>
         <?php if (empty($documents)): ?>
-            <div class="empty-state" style="padding:60px 20px;text-align:center;color:var(--text-sub);">
-                아직 서명된 동의서가 없습니다.
-            </div>
+            <div class="record-empty">아직 서명된 동의서가 없습니다.</div>
         <?php else: ?>
-            <table class="data-table">
-                <thead>
-                    <tr><th>동의서 제목</th><th>서명일시</th><th>서명 처리자</th><th>관리</th></tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($documents as $doc): ?>
-                        <?php
-                            $snap = json_decode($doc['template_snapshot'] ?? '{}', true) ?: [];
-                            $title = $snap['title'] ?? '(제목 없음)';
-                            $signedAt = $doc['signed_at'] ?? $doc['created_at'];
-                            $processedBy = $doc['staff_id'] ? htmlspecialchars($doc['staff_name'] ?? '탈퇴한 직원') : '대표';
-                        ?>
-                        <tr>
-                            <td><?= htmlspecialchars($title) ?></td>
-                            <td><?= htmlspecialchars(date('Y.m.d H:i', strtotime($signedAt))) ?></td>
-                            <td><?= $processedBy ?></td>
-                            <td>
-                                <a href="consent-document-view.php?id=<?= urlencode($storeId) ?>&document_id=<?= urlencode($doc['id']) ?>" class="btn-mini">보기</a>
-                                <?php if ($canDelete): ?>
-                                    <button type="button" class="btn-mini" style="color:var(--danger,#dc3545);margin-left:4px;"
-                                        onclick="openDocDeleteModal('<?= htmlspecialchars($doc['id'], ENT_QUOTES) ?>', '<?= htmlspecialchars($title, ENT_QUOTES) ?>')">삭제</button>
-                                <?php endif; ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+            <div class="record-list">
+                <?php foreach ($documents as $doc): ?>
+                    <?php
+                        $title = $doc['snapshot']['title'] ?? '(제목 없음)';
+                        $signedAt = $doc['signed_at'] ?? $doc['created_at'];
+                        $processedBy = $doc['staff_id'] ? htmlspecialchars($doc['staff_name'] ?? '탈퇴한 직원') : '대표';
+                    ?>
+                    <article class="record-item">
+                        <div class="record-item-main">
+                            <h3 class="record-item-title"><?= htmlspecialchars($title) ?><?php if ($doc['needs_record']): ?><span class="record-badge is-needed">기록지 필요</span><?php endif; ?></h3>
+                            <p class="record-item-meta"><?= htmlspecialchars(date('Y.m.d H:i', strtotime($signedAt))) ?> 서명 · <?= $processedBy ?></p>
+                        </div>
+                        <div class="record-item-actions">
+                            <a href="treatment-record.php?id=<?= urlencode($storeId) ?>&document_id=<?= urlencode($doc['id']) ?>" class="record-action<?= $doc['needs_record'] ? ' is-main' : '' ?>">기록지 작성</a>
+                            <a href="consent-document-view.php?id=<?= urlencode($storeId) ?>&document_id=<?= urlencode($doc['id']) ?>" class="record-action">보기</a>
+                            <?php if ($canDelete): ?>
+                                <button type="button" class="record-action is-danger"
+                                    onclick="openDocDeleteModal('<?= htmlspecialchars($doc['id'], ENT_QUOTES) ?>', <?= htmlspecialchars(json_encode($title), ENT_QUOTES) ?>)">삭제</button>
+                            <?php endif; ?>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
+        <div class="record-section-head"><h2>문신행위 기록지 · <?= count($records) ?>건</h2></div>
+        <?php if (!$records): ?>
+            <div class="record-empty">아직 기록지가 없습니다. 서명된 동의서의 '기록지 작성'을 눌러 시작하세요.</div>
+        <?php else: ?>
+            <div class="record-list">
+                <?php foreach ($records as $record): ?>
+                    <article class="record-item">
+                        <div class="record-item-main">
+                            <h3 class="record-item-title"><?= htmlspecialchars($record['treatment_type'] . ' · ' . $record['body_area']) ?><?php if ($record['corrects_id']): ?><span class="record-badge">정정본</span><?php endif; ?></h3>
+                            <p class="record-item-meta"><?= htmlspecialchars($record['treated_on']) ?> 시술 · <?= htmlspecialchars($record['practitioner_name']) ?></p>
+                        </div>
+                        <div class="record-item-actions">
+                            <a href="treatment-record-view.php?id=<?= urlencode($storeId) ?>&record_id=<?= urlencode($record['id']) ?>" class="record-action">보기</a>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
         <?php endif; ?>
     </div>
 </div>
