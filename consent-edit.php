@@ -168,6 +168,7 @@ if (is_array($decodedChecklist) && isset($decodedChecklist['groups']) && is_arra
             'group_title'  => $g['group_title'] ?? '',
             'group_note'   => $g['group_note'] ?? '',
             'required_all' => !empty($g['required_all']),
+            'mode'         => $g['mode'] ?? null,
             'items'        => $items,
         ];
     }
@@ -387,6 +388,7 @@ function collectChecklistGroups() {
         group_title: g.group_title,
         group_note: g.group_note,
         required_all: !!g.required_all,
+        mode: (g.mode === 'agree') === !!g.required_all ? g.mode : null,
         items: g.items.filter(function (it) { return it.trim() !== ''; }),
       };
     });

@@ -6,6 +6,7 @@
 require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/includes/staff_auth.php';
 require_once __DIR__ . '/api/config/database.php';
+require_once __DIR__ . '/includes/consent_form.php';
 
 $pdo = getDbConnection();
 
@@ -45,107 +46,51 @@ $customer = $stmt->fetch();
 $template = json_decode($document['template_snapshot'] ?? '{}', true) ?: [];
 $checklistAnswers = json_decode($document['checklist_answers'] ?? '{}', true) ?: [];
 
-/**
- * checklist_items 안의 그룹 구조를 정규화 (consent-sign.php와 동일한 로직 재사용)
- */
-function normalizeChecklistGroupsForView($rawJson) {
-    $decoded = json_decode($rawJson ?? '[]', true);
-    if (!is_array($decoded)) {
-        return [];
-    }
-    $rawGroups = (isset($decoded['groups']) && is_array($decoded['groups']))
-        ? $decoded['groups']
-        : $decoded;
+// 예전 문서는 표시 좌표가 예전 그림 기준이라 예전 도해로 보여준다.
+$legacyDiagram = !isset($checklistAnswers['_markers']) && !empty(array_filter($checklistAnswers['_body_markers'] ?? []));
+$signedAt = strtotime($document['signed_at'] ?? $document['created_at']);
 
-    $normalized = [];
-    foreach ($rawGroups as $g) {
-        if (!is_array($g)) continue;
-        $normalized[] = [
-            'title'        => $g['title'] ?? $g['group_title'] ?? '',
-            'note'         => $g['note'] ?? $g['group_note'] ?? '',
-            'required_all' => !empty($g['required_all']),
-            'items'        => is_array($g['items'] ?? null) ? $g['items'] : [],
-        ];
-    }
-    return $normalized;
-}
-
-$checklistGroups = normalizeChecklistGroupsForView($template['checklist_items'] ?? null);
-
-$diagramType     = $template['diagram_type'] ?? 'none';
-$existingMarkers = $checklistAnswers['_body_markers'] ?? [];
-$readOnly        = true;
-$maxMarkers      = 6;
+$hash = $checklistAnswers['_hash'] ?? '';
+$signatureFile = __DIR__ . '/uploads/signatures/' . basename($document['signature_image_url'] ?? '');
+$hashOk = $hash !== '' && is_file($signatureFile)
+    && hash_equals($hash, consentHash($template, $checklistAnswers, file_get_contents($signatureFile)));
 
 logAccess($pdo, $storeId, $actor, 'view_signed_consent', 'customer', $document['customer_id'], $template['title'] ?? '');
 
-$pageTitle = ($template['title'] ?? '동의서') . ' - 서명 내역';
-require_once __DIR__ . '/includes/flow_head.php';
+$pageTitle = ($template['title'] ?? '동의서') . '_' . ($customer['name'] ?? '고객') . '_' . date('Ymd', $signedAt);
+require __DIR__ . '/includes/consent_page_head.php';
 ?>
-<div class="consent-flow-page">
-    <div class="consent-flow-topbar">
-        <a href="consent-history.php?id=<?= urlencode($storeId) ?>&customer_id=<?= urlencode($document['customer_id']) ?>" class="btn-back">‹ 위로</a>
-        <div class="consent-flow-topbar-right">
-            <a href="store.php?id=<?= urlencode($storeId) ?>" class="btn-exit">↪ 나가기</a>
-        </div>
-    </div>
+<div class="cf-page">
+    <nav class="cf-bar">
+        <a class="cf-plain" href="consent-history.php?id=<?= urlencode($storeId) ?>&customer_id=<?= urlencode($document['customer_id']) ?>">동의서 내역</a>
+        <button type="button" onclick="print()">PDF 저장·인쇄</button>
+    </nav>
 
-    <div class="consent-flow-body">
-        <h1 class="consent-flow-title"><?= htmlspecialchars($template['title'] ?? '동의서') ?></h1>
-        <p class="consent-flow-subtitle">
-            <?= htmlspecialchars($customer['name'] ?? '알 수 없음') ?>님 ·
-            서명일 <?= htmlspecialchars(date('Y.m.d H:i', strtotime($document['signed_at'] ?? $document['created_at']))) ?>
-        </p>
+    <?php renderConsentForm(
+        $legacyDiagram ? ['diagram_type' => 'none'] + $template : $template,
+        ['매장' => $store['name'], '서명일시' => date('Y년 n월 j일 H:i', $signedAt), '고객' => $customer['name'] ?? '알 수 없음', '연락처' => $customer['phone_masked'] ?? ''],
+        $checklistAnswers,
+        $document['signature_image_url'] ?? ''
+    ); ?>
+    <?php if ($legacyDiagram):
+        $diagramType = $template['diagram_type'] ?? 'none';
+        $existingMarkers = $checklistAnswers['_body_markers'];
+        $readOnly = true;
+        echo '<div class="cf-paper">';
+        include __DIR__ . '/includes/diagram_render.php';
+        echo '</div>';
+    endif; ?>
 
-        <div class="consent-content-box">
-            <?= $template['content'] ?? '<span class="muted">내용이 없습니다.</span>' ?>
-        </div>
-
-        <?php foreach ($checklistGroups as $groupIndex => $group): ?>
-            <div class="consent-section">
-                <div class="consent-section-header-row">
-                    <div class="consent-section-title"><?= htmlspecialchars($group['title'] ?? '') ?></div>
-                </div>
-                <?php if (!empty($group['note'])): ?>
-                    <p class="consent-section-note"><?= htmlspecialchars($group['note']) ?></p>
-                <?php endif; ?>
-                <?php $checkedItems = $checklistAnswers[$groupIndex] ?? []; ?>
-                <?php foreach (($group['items'] ?? []) as $itemLabel): ?>
-                    <?php $checked = in_array($itemLabel, $checkedItems, true); ?>
-                    <label class="checklist-row">
-                        <input type="checkbox" disabled <?= $checked ? 'checked' : '' ?>>
-                        <span><?= htmlspecialchars($itemLabel) ?></span>
-                    </label>
-                <?php endforeach; ?>
-            </div>
-        <?php endforeach; ?>
-
-        <?php include __DIR__ . '/includes/diagram_render.php'; ?>
-
-        <?php if (!empty($template['final_agree_text'])): ?>
-            <div class="consent-final-agree">
-                <label class="checklist-row">
-                    <input type="checkbox" disabled <?= !empty($checklistAnswers['_final_agree']) ? 'checked' : '' ?>>
-                    <span><?= htmlspecialchars($template['final_agree_text']) ?></span>
-                </label>
-            </div>
+    <div class="cf-proof">
+        문서 번호 <?= ch($document['id']) ?>
+        <?php if ($hash !== ''): ?>
+        <br>검증값(SHA-256) <?= ch($hash) ?>
+        <br><?= $hashOk ? '<strong>서명한 뒤 내용이 바뀌지 않았습니다.</strong>' : '<strong class="is-bad">저장된 내용이나 서명 파일이 서명 당시와 다릅니다.</strong>' ?>
         <?php endif; ?>
-
-        <div class="consent-section">
-            <div class="consent-section-title">고객 서명</div>
-            <?php if (!empty($document['signature_image_url'])): ?>
-                <div class="signature-view-box">
-                    <img src="<?= htmlspecialchars($document['signature_image_url']) ?>" alt="서명 이미지" style="max-width:100%;border:1px solid var(--border);border-radius:8px;background:#fff;">
-                </div>
-            <?php else: ?>
-                <p class="muted">저장된 서명 이미지가 없습니다.</p>
-            <?php endif; ?>
-        </div>
-
         <?php if ($canDelete): ?>
-            <div class="consent-section" style="border-top:1px solid var(--border);margin-top:24px;padding-top:20px;">
+            <div class="no-print" style="margin-top:32px;">
                 <button type="button" class="btn-danger-outline" onclick="document.getElementById('deleteDocModal').style.display='flex'">
-                    🗑 이 동의서 삭제
+                    이 동의서 삭제
                 </button>
                 <p style="font-size:12px;color:var(--text-sub);margin-top:8px;">
                     삭제하면 법적 증빙 자료로서의 서명 기록이 영구적으로 사라집니다. 신중히 결정해주세요.
@@ -176,4 +121,5 @@ require_once __DIR__ . '/includes/flow_head.php';
 </div>
 <?php endif; ?>
 
-<?php require_once __DIR__ . '/includes/flow_foot.php'; ?>
+</body>
+</html>

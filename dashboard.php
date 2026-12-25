@@ -43,6 +43,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 password_hash($adminPassword, PASSWORD_BCRYPT, ['cost' => 12]),
                 $trialDays,
             ]);
+            try {
+                require_once __DIR__ . '/includes/consent_form.php';
+                consentAddPresets($pdo, $id, [$industry, 'photo']);
+            } catch (Throwable $e) {
+                error_log('[store create] 기본 동의서 추가 실패: ' . $e->getMessage());
+            }
             header('Location: store-dashboard.php?id=' . urlencode($id));
             exit;
         } catch (Throwable $e) {

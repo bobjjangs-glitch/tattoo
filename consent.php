@@ -6,14 +6,16 @@ require_once __DIR__ . '/api/config/database.php';
 require_once __DIR__ . '/api/utils/Uuid.php';
 require_once __DIR__ . '/includes/diagram_helper.php';
 require_once __DIR__ . '/includes/plan_guard.php';
+require_once __DIR__ . '/includes/consent_form.php';
 
 $pdo = getDbConnection();
 
-$diagramConfig = include __DIR__ . '/includes/diagram_config.php';
-if (!is_array($diagramConfig) || empty($diagramConfig)) {
-    http_response_code(500);
-    die('시술 부위 도해 설정 파일을 불러오지 못했습니다.');
-}
+// 편집기 도해 목록은 서명 화면과 같은 정의를 쓴다.
+$diagramConfig = array_map(function ($d) {
+    $urls = array_map(fn($key) => consentAsset("images/diagram/$key.webp"), array_keys($d['images']));
+    return ['label' => $d['label'], 'thumb' => $urls[0] ?? null, 'panels' => array_map(fn($url) => ['image' => $url], $urls)];
+}, CONSENT_DIAGRAMS);
+$presets = require __DIR__ . '/includes/consent_presets.php';
 
 $storeId = $_GET['id'] ?? '';
 if ($storeId === '') {
@@ -50,7 +52,8 @@ function normalizeChecklistGroupsForSave(string $rawJson): string {
         $groups[] = [
             'group_title'  => trim($g['group_title'] ?? ''),
             'group_note'   => trim($g['group_note'] ?? ''),
-            'required_all' => !empty($g['required_all']),
+            'mode'         => $mode = isset(CONSENT_MODES[$g['mode'] ?? '']) ? $g['mode'] : 'optional',
+            'required_all' => $mode === 'agree',
             'items'        => $items,
         ];
     }
@@ -60,6 +63,11 @@ function normalizeChecklistGroupsForSave(string $rawJson): string {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
+    if ($action === 'add_preset') {
+        $added = consentAddPresets($pdo, $storeId, [(string)($_POST['preset'] ?? '')]);
+        header('Location: consent.php?id=' . urlencode($storeId) . ($added ? '&added=1' : '&exists=1'));
+        exit;
+    }
     if ($action === 'save') {
         $templateId    = $_POST['template_id'] ?? '';
         $title         = trim($_POST['title'] ?? '');
@@ -180,6 +188,7 @@ $actorRole = $actor['role'];
 $pageTitle = htmlspecialchars($store['name']) . ' 동의서 관리';
 require_once __DIR__ . '/includes/layout_head.php';
 ?>
+<link rel="stylesheet" href="<?php echo consentAsset('css/consent-form.css'); ?>">
 <div class="dashboard-layout">
     <?php require __DIR__ . '/includes/store_sidebar.php'; ?>
 
@@ -196,6 +205,10 @@ require_once __DIR__ . '/includes/layout_head.php';
 
             <?php if (isset($_GET['saved'])): ?>
                 <div class="alert-success">저장되었습니다.</div>
+            <?php elseif (isset($_GET['added'])): ?>
+                <div class="alert-success">기본 양식을 추가했습니다. 매장 규정에 맞게 문구를 확인해 주세요.</div>
+            <?php elseif (isset($_GET['exists'])): ?>
+                <div class="alert-error">같은 제목의 동의서가 이미 있습니다.</div>
             <?php endif; ?>
             <?php if ($errorMessage !== ''): ?>
                 <div class="alert-error"><?php echo htmlspecialchars($errorMessage); ?></div>
@@ -228,18 +241,45 @@ require_once __DIR__ . '/includes/layout_head.php';
                                 </div>
                             </div>
                             <div class="consent-card-actions">
-                                <button type="button" class="icon-btn" title="보기" onclick="openViewModal('<?php echo htmlspecialchars($t['id']); ?>')">👁️</button>
-                                <button type="button" class="icon-btn" title="수정" onclick="openEditModal('<?php echo htmlspecialchars($t['id']); ?>')">✏️</button>
+                                <a class="btn-mini" href="consent-preview.php?id=<?php echo urlencode($storeId); ?>&template_id=<?php echo urlencode($t['id']); ?>">미리보기</a>
+                                <button type="button" class="btn-mini" onclick="openEditModal('<?php echo htmlspecialchars($t['id']); ?>')">문구 수정</button>
                                 <form method="post" style="display:inline" onsubmit="return confirm('정말 삭제하시겠습니까?');">
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="template_id" value="<?php echo htmlspecialchars($t['id']); ?>">
-                                    <button type="submit" class="icon-btn danger" title="삭제">🗑️</button>
+                                    <button type="submit" class="btn-mini danger">삭제</button>
                                 </form>
                             </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
+
+            <section class="cp-box">
+                <h2>업종별 기본 양식</h2>
+                <p>추가하면 우리 매장 양식으로 복사됩니다. 문구는 자유롭게 고칠 수 있습니다.</p>
+                <div class="cp-grid">
+                    <?php
+                    $storePreset = $store['industry'];
+                    uksort($presets, fn($a, $b) => ($b === $storePreset) <=> ($a === $storePreset));
+                    $ownTitles = array_column($templates, 'title');
+                    foreach ($presets as $key => $p):
+                        $menu = json_decode($p['checklist_items'], true)['groups'][0]['items'];
+                    ?>
+                    <div class="cp-card">
+                        <strong><?php echo ch($p['title']); ?></strong>
+                        <span><?php echo ch(implode(', ', array_slice($menu, 0, 4))); ?></span>
+                        <div>
+                            <a class="btn-mini" href="consent-preview.php?id=<?php echo urlencode($storeId); ?>&preset=<?php echo $key; ?>">미리보기</a>
+                            <?php if (in_array($p['title'], $ownTitles, true)): ?>
+                            <button type="button" class="btn-mini" disabled>추가됨</button>
+                            <?php else: ?>
+                            <form method="post"><input type="hidden" name="action" value="add_preset"><input type="hidden" name="preset" value="<?php echo $key; ?>"><button type="submit" class="btn-mini">추가</button></form>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </section>
         </div>
     </main>
 </div>
@@ -316,16 +356,9 @@ require_once __DIR__ . '/includes/layout_head.php';
     </div>
 </div>
 
-<div class="modal-overlay" id="viewModal" style="display:none;">
-    <div class="modal-box modal-lg" style="position:relative;">
-        <button type="button" class="modal-close-btn" onclick="document.getElementById('viewModal').style.display='none'">✕</button>
-        <h2 class="modal-title" id="viewTitle"></h2>
-        <div id="viewBody"></div>
-    </div>
-</div>
-
 <script>
 const templates = <?php echo json_encode($templates, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
+const CONSENT_MODES = <?php echo json_encode(CONSENT_MODES, JSON_UNESCAPED_UNICODE); ?>;
 const DIAGRAM_CONFIG = <?php echo json_encode($diagramConfig, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
 
 let checklistGroups = [];
@@ -353,9 +386,9 @@ function renderChecklistEditor() {
         box.innerHTML = `
             <div class="checklist-group-row">
                 <input type="text" class="field-input" placeholder="그룹 제목 (예: 오늘 예정된 시술)" data-gidx="${gIdx}" data-role="title" value="${escapeHtml(group.group_title)}">
-                <label class="checklist-required-toggle">
-                    <input type="checkbox" data-gidx="${gIdx}" data-role="required" ${group.required_all ? 'checked' : ''}> 전체 필수
-                </label>
+                <select data-gidx="${gIdx}" data-role="mode" aria-label="체크 방식">
+                    ${Object.entries(CONSENT_MODES).map(([key, label]) => `<option value="${key}" ${key === group.mode ? 'selected' : ''}>${label}</option>`).join('')}
+                </select>
                 <button type="button" class="btn-mini danger" data-gidx="${gIdx}" data-action="remove-group">그룹 삭제</button>
             </div>
             <input type="text" class="field-input checklist-group-note-input" placeholder="그룹 설명(선택)" data-gidx="${gIdx}" data-role="note" value="${escapeHtml(group.group_note)}">
@@ -373,20 +406,20 @@ function renderChecklistEditor() {
 
     wrap.querySelectorAll('[data-role="title"]').forEach(el => el.addEventListener('input', function () { checklistGroups[this.dataset.gidx].group_title = this.value; }));
     wrap.querySelectorAll('[data-role="note"]').forEach(el => el.addEventListener('input', function () { checklistGroups[this.dataset.gidx].group_note = this.value; }));
-    wrap.querySelectorAll('[data-role="required"]').forEach(el => el.addEventListener('change', function () { checklistGroups[this.dataset.gidx].required_all = this.checked; }));
+    wrap.querySelectorAll('[data-role="mode"]').forEach(el => el.addEventListener('change', function () { checklistGroups[this.dataset.gidx].mode = this.value; }));
     wrap.querySelectorAll('[data-role="item"]').forEach(el => el.addEventListener('input', function () { checklistGroups[this.dataset.gidx].items[this.dataset.iidx] = this.value; }));
     wrap.querySelectorAll('[data-action="remove-group"]').forEach(el => el.addEventListener('click', function () { checklistGroups.splice(this.dataset.gidx, 1); renderChecklistEditor(); }));
     wrap.querySelectorAll('[data-action="remove-item"]').forEach(el => el.addEventListener('click', function () { checklistGroups[this.dataset.gidx].items.splice(this.dataset.iidx, 1); renderChecklistEditor(); }));
     wrap.querySelectorAll('[data-action="add-item"]').forEach(el => el.addEventListener('click', function () { checklistGroups[this.dataset.gidx].items.push(''); renderChecklistEditor(); }));
 }
 document.getElementById('btnAddGroup').addEventListener('click', () => {
-    checklistGroups.push({ group_title: '', group_note: '', required_all: false, items: [''] });
+    checklistGroups.push({ group_title: '', group_note: '', mode: 'optional', items: [''] });
     renderChecklistEditor();
 });
 function collectChecklistGroups() {
     return checklistGroups
         .filter(g => g.group_title.trim() !== '' || g.items.some(it => it.trim() !== ''))
-        .map(g => ({ group_title: g.group_title, group_note: g.group_note, required_all: !!g.required_all, items: g.items.filter(it => it.trim() !== '') }));
+        .map(g => ({ group_title: g.group_title, group_note: g.group_note, mode: g.mode, items: g.items.filter(it => it.trim() !== '') }));
 }
 
 function renderDiagramSelector(selectedKey) {
@@ -448,8 +481,8 @@ function openCreateModal() {
     document.getElementById('formRefundPolicy').value = '';
     document.getElementById('formDiagram').value = 'none';
     checklistGroups = [
-        { group_title: '오늘 예정된 시술', group_note: '', required_all: false, items: ['신규 타투', '리터치', '커버업·수정', '컬러 작업'] },
-        { group_title: '사전에 알려야 할 상태', group_note: '해당하는 항목이 있으면 반드시 알려주세요.', required_all: true, items: [''] },
+        { group_title: '오늘 예정된 시술', group_note: '', mode: 'pick', items: [''] },
+        { group_title: '사전에 알려야 할 상태', group_note: '해당하는 항목이 있으면 반드시 알려주세요.', mode: 'notice', items: [''] },
     ];
     renderChecklistEditor();
     renderDiagramSelector('none');
@@ -469,9 +502,9 @@ function openEditModal(id) {
     const checklist = safeParse(t.checklist_items, { groups: [] });
     checklistGroups = (checklist.groups || []).map(g => ({
         group_title: g.group_title || '', group_note: g.group_note || '',
-        required_all: !!g.required_all, items: (g.items && g.items.length) ? g.items.slice() : [''],
+        mode: g.mode || (g.required_all ? 'agree' : 'optional'), items: (g.items && g.items.length) ? g.items.slice() : [''],
     }));
-    if (checklistGroups.length === 0) checklistGroups = [{ group_title: '', group_note: '', required_all: false, items: [''] }];
+    if (checklistGroups.length === 0) checklistGroups = [{ group_title: '', group_note: '', mode: 'optional', items: [''] }];
     renderChecklistEditor();
 
     const agreement = safeParse(t.agreement_clauses, { final_text: '' });
@@ -489,52 +522,6 @@ function openEditModal(id) {
 function safeParse(jsonStr, fallback) {
     try { const v = JSON.parse(jsonStr || 'null'); return v && typeof v === 'object' ? v : fallback; }
     catch (e) { return fallback; }
-}
-
-function openViewModal(id) {
-    const t = templates.find(x => x.id === id);
-    if (!t) return;
-    document.getElementById('viewTitle').textContent = t.title;
-
-    const checklist = safeParse(t.checklist_items, { groups: [] });
-    const agreement = safeParse(t.agreement_clauses, { final_text: '' });
-    const diagramType = DIAGRAM_CONFIG[t.diagram_type] ? t.diagram_type : 'none';
-    const diagramInfo = DIAGRAM_CONFIG[diagramType];
-    const diagramOn = diagramType !== 'none';
-
-    let html = `<p class="consent-view-meta">${escapeHtml(t.industry)} · v${t.version} · ${escapeHtml((t.created_at || '').substring(0, 10))}</p>`;
-
-    if ((checklist.groups || []).length > 0) {
-        html += '<div class="consent-section"><div class="consent-section-title">시술 항목 및 고객 상태 확인</div>';
-        checklist.groups.forEach(g => {
-            html += `<div class="consent-checklist-box">
-                <div class="consent-checklist-box-title">${escapeHtml(g.group_title)}${g.required_all ? '<span class="badge-required">필수</span>' : ''}</div>`;
-            if (g.group_note) html += `<div class="consent-checklist-box-note">${escapeHtml(g.group_note)}</div>`;
-            (g.items || []).forEach(item => {
-                html += `<label class="consent-checklist-item"><input type="checkbox" disabled> ${escapeHtml(item)}</label>`;
-            });
-            html += '</div>';
-        });
-        html += '</div>';
-    }
-
-    html += `<div class="consent-content-box">${t.content || '<span class="muted">내용이 없습니다.</span>'}</div>`;
-
-    if (agreement.final_text) {
-        html += `<div class="consent-final-agree-box"><label class="consent-checklist-item"><input type="checkbox" disabled> ${escapeHtml(agreement.final_text)}</label></div>`;
-    }
-
-    html += `<div class="consent-section">
-        <div class="consent-section-header-row">
-            <div class="diagram-section-title">시술 부위 표시</div>
-            <span class="diagram-toggle-badge ${diagramOn ? 'is-on' : 'is-off'}">${diagramOn ? 'ON' : 'OFF'}</span>
-        </div>
-        <div class="consent-section-note">시술 부위를 클릭하여 위치나 범위를 표시해 주세요. (최대 6개)</div>`;
-    html += diagramOn ? buildDiagramHtml(diagramInfo.panels) : '<p class="muted">이 동의서에는 시술 부위 도해가 없습니다.</p>';
-    html += '</div>';
-
-    document.getElementById('viewBody').innerHTML = html;
-    document.getElementById('viewModal').style.display = 'flex';
 }
 
 function closeModal() { document.getElementById('consentModal').style.display = 'none'; }
