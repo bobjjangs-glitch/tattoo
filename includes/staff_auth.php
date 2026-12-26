@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/session.php';
+require_once __DIR__ . '/support.php';
 
 /**
  * 매장에 대한 접근 권한을 확인한다.
@@ -65,7 +66,7 @@ function renderSuspendedNotice(): void {
     <div class="auth-page"><div class="auth-card">
     <div class="auth-logo">CareForm</div>
     <p class="auth-subtitle">현재 이 매장은 결제 문제로 서비스 이용이<br>일시 중지된 상태입니다.</p>
-    <div class="auth-links">매장 대표께 문의하여 결제를 완료해주세요.<br><a href="mailto:support@salonform.club">support@salonform.club</a></div>
+    <div class="auth-links">매장 대표께 문의하여 결제를 완료해주세요.<br><a href="mailto:' . SUPPORT_EMAIL . '">' . SUPPORT_EMAIL . '</a></div>
     </div></div></body></html>';
     exit;
 }

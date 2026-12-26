@@ -1,7 +1,6 @@
 <?php
 // 플로팅 문의하기 위젯
-$supportPhone = '010-0000-0000';
-$supportEmail = 'support@salonform.club';
+require_once __DIR__ . '/support.php';
 ?>
 <div class="floating-chat">
     <button type="button" class="floating-chat-btn" onclick="document.getElementById('floatingChatPanel').classList.toggle('open')">
@@ -13,11 +12,13 @@ $supportEmail = 'support@salonform.club';
             <button type="button" class="floating-chat-close" onclick="document.getElementById('floatingChatPanel').classList.remove('open')">✕</button>
         </div>
         <div class="floating-chat-body">
-            <a href="tel:<?= htmlspecialchars($supportPhone) ?>" class="floating-chat-item">
-                📞 전화 문의<br><span class="muted"><?= htmlspecialchars($supportPhone) ?></span>
+            <?php if (SUPPORT_PHONE !== ''): ?>
+            <a href="tel:<?= SUPPORT_PHONE ?>" class="floating-chat-item">
+                📞 전화 문의<br><span class="muted"><?= SUPPORT_PHONE ?></span>
             </a>
-            <a href="mailto:<?= htmlspecialchars($supportEmail) ?>" class="floating-chat-item">
-                ✉️ 이메일 문의<br><span class="muted"><?= htmlspecialchars($supportEmail) ?></span>
+            <?php endif; ?>
+            <a href="mailto:<?= SUPPORT_EMAIL ?>" class="floating-chat-item">
+                ✉️ 이메일 문의<br><span class="muted"><?= SUPPORT_EMAIL ?></span>
             </a>
         </div>
     </div>
