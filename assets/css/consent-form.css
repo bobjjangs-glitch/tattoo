@@ -1,6 +1,6 @@
 /* 동의서 화면 (서명·미리보기·보관본 공용). theme-brand.css의 색을 이어 쓴다. */
 .cf-page { min-height: 100vh; padding: 0 16px 120px; background: #ECEAE3; color: var(--text-main); word-break: keep-all; }
-.cf-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 760px; min-height: 60px; margin: 0 auto; background: #ECEAE3; }
+.cf-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; max-width: 760px; min-height: 60px; margin: 0 auto; background: #ECEAE3; }
 .cf-bar a, .cf-bar button { flex: 0 0 auto; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border: 1px solid #CFCABE; border-radius: 10px; background: #fff; color: var(--text-main); font-family: inherit; font-weight: 600; font-size: 15px; line-height: 1; text-decoration: none; cursor: pointer; }
 .cf-bar .cf-plain { padding: 0 4px; border: 0; background: none; }
 .cf-bar-actions { display: flex; gap: 8px; }
@@ -41,14 +41,14 @@
 
 .cf-figures { display: grid; gap: 12px; }
 .cf-figure { position: relative; border: 1px solid var(--border); border-radius: 12px; background: #fff; overflow: hidden; touch-action: manipulation; }
-.cf-figure img { display: block; width: 100%; user-select: none; -webkit-user-drag: none; }
+.cf-figure img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
 [data-diagram]:has(input[name=markers]) .cf-figure { cursor: crosshair; }
 .cf-dot { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 2px solid #fff; border-radius: 50%; background: #B23A2E; color: #fff; font-size: 14px; font-weight: 700; line-height: 28px; text-align: center; box-shadow: 0 2px 6px rgba(43,42,38,.35); pointer-events: none; }
-.cf-marks { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.cf-marks { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .cf-marks li { display: flex; align-items: center; gap: 10px; font-size: 16px; }
 .cf-marks b { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #B23A2E; color: #fff; font-size: 14px; line-height: 26px; text-align: center; }
-.cf-marks input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid #CFCABE; border-radius: 10px; font-family: inherit; font-size: 16px; }
-.cf-marks button { height: 44px; padding: 0 12px; border: 0; background: none; color: #8F2B23; font-family: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
+.cf-marks input { flex: 1; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 14px; border: 1px solid #CFCABE; border-radius: 10px; font-family: inherit; font-size: 16px; }
+.cf-marks button { flex: 0 0 auto; height: 44px; padding: 0 12px; border: 0; background: none; color: #8F2B23; font-family: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
 .cf-empty { margin: 12px 0 0; font-size: 15px; color: #6E695E; }
 
 .cf-text { font-size: 16px; line-height: 1.75; color: var(--text-body); }
@@ -70,6 +70,7 @@
 .cf-pad button[hidden] { display: none; }
 .cf-signature { display: block; width: 100%; max-width: 420px; border-bottom: 1px solid var(--text-main); }
 
+html:has(.cf-submit) { scroll-padding: 70px 0 110px; }
 .cf-submit { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: #fff; }
 .cf-submit div { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 760px; margin: 0 auto; }
 .cf-submit p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--text-body); }

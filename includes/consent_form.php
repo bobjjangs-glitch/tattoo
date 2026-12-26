@@ -240,7 +240,7 @@ function renderConsentForm(array $template, array $info, ?array $answers = null,
     <div class="cf-figures">
       <?php foreach ($images as $key => $alt): ?>
       <div class="cf-figure" data-panel="<?= $key ?>">
-        <img src="<?= consentAsset("images/diagram/$key.webp") ?>" alt="<?= ch($alt) ?> 그림" draggable="false">
+        <img src="<?= consentAsset("images/diagram/$key.webp") ?>" alt="<?= ch($alt) ?> 그림" <?= @getimagesize(__DIR__ . "/../assets/images/diagram/$key.webp")[3] ?? '' ?> draggable="false">
         <?php foreach ($markers as $n => $m): if ($m['p'] !== $key) continue; ?>
         <span class="cf-dot" style="left:<?= (float)$m['x'] ?>%;top:<?= (float)$m['y'] ?>%"><?= $n + 1 ?></span>
         <?php endforeach; ?>
