@@ -1,7 +1,7 @@
 /* 동의서 화면 (서명·미리보기·보관본 공용). theme-brand.css의 색을 이어 쓴다. */
 .cf-page { min-height: 100vh; padding: 0 16px 120px; background: #ECEAE3; color: var(--text-main); word-break: keep-all; }
 .cf-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 760px; min-height: 60px; margin: 0 auto; background: #ECEAE3; }
-.cf-bar a, .cf-bar button { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border: 1px solid #CFCABE; border-radius: 10px; background: #fff; color: var(--text-main); font-family: inherit; font-weight: 600; font-size: 15px; line-height: 1; text-decoration: none; cursor: pointer; }
+.cf-bar a, .cf-bar button { flex: 0 0 auto; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border: 1px solid #CFCABE; border-radius: 10px; background: #fff; color: var(--text-main); font-family: inherit; font-weight: 600; font-size: 15px; line-height: 1; text-decoration: none; cursor: pointer; }
 .cf-bar .cf-plain { padding: 0 4px; border: 0; background: none; }
 .cf-bar-actions { display: flex; gap: 8px; }
 .cf-alert { max-width: 760px; margin: 0 auto 12px; padding: 14px 18px; border-radius: 10px; background: var(--danger-light); color: #8F2B23; font-size: 15px; line-height: 1.6; box-sizing: border-box; }
@@ -89,6 +89,29 @@
 .cf-done p { margin: 0 0 36px; font-size: 17px; line-height: 1.6; color: var(--text-body); }
 .cf-done a { color: #5D584E; font-size: 15px; }
 
+/* 고객 링크: 본인 확인과 보관본 안내 */
+.cf-phone { display: flex; gap: 10px; max-width: 300px; margin: 0 auto; }
+.cf-phone input { flex: 1; min-width: 0; height: 56px; box-sizing: border-box; border: 1px solid #A9A497; border-radius: 12px; font-family: inherit; font-size: 24px; letter-spacing: .3em; text-indent: .3em; text-align: center; }
+.cf-phone button { height: 56px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--primary-hover); color: #fff; font-family: inherit; font-weight: 700; font-size: 17px; cursor: pointer; }
+.cf-tip { max-width: 760px; margin: 0 auto 14px; font-size: 15px; line-height: 1.6; color: #5D584E; }
+
+/* 동의서 선택: 링크 만들기 */
+.cl-card { flex-wrap: wrap; gap: 8px; }
+.cl-card .consent-select-title { flex: 1 1 200px; }
+.cl-card form, .cl-list form { margin: 0; }
+.cl-card a, .cl-card button, .cl-new button, .cl-list a, .cl-list button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #CFCABE; border-radius: 10px; background: #fff; color: var(--text-main); font-family: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.cl-card .cl-main, .cl-new .cl-main { border-color: var(--primary-hover); background: var(--primary-hover); color: #fff; }
+.cl-new button[hidden] { display: none; }
+.cl-new { margin: 0 0 24px; padding: 20px; border: 1px solid var(--primary-hover); border-radius: 14px; background: var(--primary-light); text-align: left; }
+.cl-new h2, .cl-list h2 { margin: 0 0 6px; font-size: 18px; }
+.cl-new p { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--text-body); word-break: keep-all; }
+.cl-new textarea { display: block; width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #CFCABE; border-radius: 10px; background: #fff; font-family: inherit; font-size: 15px; line-height: 1.5; resize: none; }
+.cl-new div { display: flex; gap: 8px; margin-top: 12px; }
+.cl-list { margin-top: 36px; text-align: left; }
+.cl-list > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--border); font-size: 15px; }
+.cl-list span { flex: 1 1 200px; }
+.cl-list small { display: block; margin-top: 2px; font-size: 14px; color: #6E695E; }
+
 /* 동의서 관리: 업종별 기본 양식 */
 .cp-box { margin: 28px 0; }
 .cp-box h2 { margin: 0 0 4px; font-size: 18px; }
@@ -112,6 +135,7 @@
   .cf-chips { grid-template-columns: 1fr 1fr; }
   .cf-chips .cf-check { padding: 14px 12px; gap: 8px; }
   .cf-submit button { min-width: 132px; padding: 0 18px; }
+  .cf-tip { margin: 14px 20px 0; }
   .cf-proof, .cf-done { padding-left: 20px; padding-right: 20px; }
 }
 

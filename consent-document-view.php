@@ -82,7 +82,7 @@ require __DIR__ . '/includes/consent_page_head.php';
     endif; ?>
 
     <div class="cf-proof">
-        문서 번호 <?= ch($document['id']) ?>
+        문서 번호 <?= ch($document['id']) ?><?= ($checklistAnswers['_via'] ?? '') === 'link' ? ' · 고객 휴대폰에서 링크로 서명' : '' ?>
         <?php if ($hash !== ''): ?>
         <br>검증값(SHA-256) <?= ch($hash) ?>
         <br><?= $hashOk ? '<strong>서명한 뒤 내용이 바뀌지 않았습니다.</strong>' : '<strong class="is-bad">저장된 내용이나 서명 파일이 서명 당시와 다릅니다.</strong>' ?>

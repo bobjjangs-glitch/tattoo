@@ -39,27 +39,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($signature === null) $errors[] = '서명을 입력해 주세요.';
 
     if (!$errors) {
-        $dir = __DIR__ . '/uploads/signatures/';
-        $file = bin2hex(random_bytes(16)) . '.png';
-        if (!is_dir($dir)) mkdir($dir, 0775, true);
-        $saved = file_put_contents($dir . $file, $signature) === strlen($signature);
         try {
-            if (!$saved) throw new RuntimeException('서명 파일 저장 실패');
-            $answers['_hash'] = consentHash($template, $answers, $signature);
-            $documentId = Uuid::v4();
-            $pdo->prepare('INSERT INTO ss_consent_documents
-                (id, store_id, customer_id, template_id, staff_id, template_snapshot, checklist_answers, signature_image_url, signed_at, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())')->execute([
-                $documentId, $storeId, $customerId, $templateId,
-                $actor['actor_type'] === 'staff' ? $actor['actor_id'] : null,
-                json_encode($template, JSON_UNESCAPED_UNICODE), json_encode($answers, JSON_UNESCAPED_UNICODE),
-                '/tattoo/uploads/signatures/' . $file,
-            ]);
+            $documentId = consentSaveDocument($pdo, $template, $customerId, $actor['actor_type'] === 'staff' ? $actor['actor_id'] : null, $answers, $signature);
             logAccess($pdo, $storeId, $actor, 'sign_consent', 'customer', $customerId, $template['title']);
             header('Location: consent-sign.php?' . http_build_query(['id' => $storeId, 'template_id' => $templateId, 'customer_id' => $customerId, 'done' => $documentId]));
             exit;
         } catch (Throwable $e) {
-            @unlink($dir . $file);
             error_log('[consent-sign] ' . $e->getMessage());
             $errors[] = '저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
         }

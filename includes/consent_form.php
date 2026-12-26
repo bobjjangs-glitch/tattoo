@@ -129,6 +129,30 @@ function consentHash(array $template, array $answers, string $signaturePng): str
     return hash('sha256', json_encode($data, JSON_UNESCAPED_UNICODE));
 }
 
+/** 서명 이미지를 파일로 남기고 동의서를 저장한다. 문서 ID를 돌려준다. */
+function consentSaveDocument(PDO $pdo, array $template, string $customerId, ?string $staffId, array $answers, string $signature): string
+{
+    $dir = __DIR__ . '/../uploads/signatures/';
+    $file = bin2hex(random_bytes(16)) . '.png';
+    if (!is_dir($dir)) mkdir($dir, 0775, true);
+    try {
+        if (file_put_contents($dir . $file, $signature) !== strlen($signature)) throw new RuntimeException('서명 파일 저장 실패');
+        $answers['_hash'] = consentHash($template, $answers, $signature);
+        $documentId = Uuid::v4();
+        $pdo->prepare('INSERT INTO ss_consent_documents
+            (id, store_id, customer_id, template_id, staff_id, template_snapshot, checklist_answers, signature_image_url, signed_at, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())')->execute([
+            $documentId, $template['store_id'], $customerId, $template['id'], $staffId,
+            json_encode($template, JSON_UNESCAPED_UNICODE), json_encode($answers, JSON_UNESCAPED_UNICODE),
+            '/tattoo/uploads/signatures/' . $file,
+        ]);
+        return $documentId;
+    } catch (Throwable $e) {
+        @unlink($dir . $file);
+        throw $e;
+    }
+}
+
 /** 업종 기본 양식을 매장에 추가하고 추가한 개수를 돌려준다. 같은 제목이 있으면 건너뛴다. */
 function consentAddPresets(PDO $pdo, string $storeId, array $keys): int
 {

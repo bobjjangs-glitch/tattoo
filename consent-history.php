@@ -38,7 +38,7 @@ if (!$customer) {
 
 // 삭제된 동의서(deleted_at IS NOT NULL)는 목록에서 제외
 $stmt = $pdo->prepare(
-    'SELECT d.id, d.template_snapshot, d.signed_at, d.created_at, d.staff_id, s.name AS staff_name
+    'SELECT d.id, d.template_snapshot, d.checklist_answers, d.signed_at, d.created_at, d.staff_id, s.name AS staff_name
      FROM ss_consent_documents d
      LEFT JOIN ss_store_staff s
         ON s.id COLLATE utf8mb4_unicode_ci = d.staff_id COLLATE utf8mb4_unicode_ci
@@ -93,7 +93,8 @@ require_once __DIR__ . '/includes/flow_head.php';
                             $snap = json_decode($doc['template_snapshot'] ?? '{}', true) ?: [];
                             $title = $snap['title'] ?? '(제목 없음)';
                             $signedAt = $doc['signed_at'] ?? $doc['created_at'];
-                            $processedBy = $doc['staff_id'] ? htmlspecialchars($doc['staff_name'] ?? '탈퇴한 직원') : '대표';
+                            $viaLink = (json_decode($doc['checklist_answers'] ?? '', true)['_via'] ?? '') === 'link';
+                            $processedBy = $viaLink ? '고객 휴대폰' : ($doc['staff_id'] ? htmlspecialchars($doc['staff_name'] ?? '탈퇴한 직원') : '대표');
                         ?>
                         <tr>
                             <td><?= htmlspecialchars($title) ?></td>
