@@ -45,7 +45,8 @@ $activeNav       = $activeNav ?? '';
   a { text-decoration:none; color:inherit; }
   .wrap { max-width:1160px; margin:0 auto; padding:0 24px; position:relative; }
 
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+  @view-transition { navigation:auto; }
+  @media (prefers-reduced-motion: reduce) { @view-transition { navigation:none; } html { scroll-behavior:auto; } }
 
   /* ===== 공통 헤더 ===== */
   header.site-header { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--border); z-index:80; }
@@ -113,7 +114,7 @@ $activeNav       = $activeNav ?? '';
   .tool-hero .meta { font-size:12px; color:var(--primary); font-weight:700; }
 
   .tool-grid { display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start; }
-  @media (max-width:860px){ .tool-grid { grid-template-columns:1fr; } }
+  @media (max-width:860px){ .tool-grid { grid-template-columns:minmax(0,1fr); } }
   .tool-form .form-group { margin-bottom:16px; }
   .tool-form label { display:block; font-size:13px; font-weight:700; color:var(--text-body); margin-bottom:6px; }
   .tool-form input[type="text"], .tool-form textarea {
@@ -150,7 +151,6 @@ $activeNav       = $activeNav ?? '';
   .content-section p { font-size:14px; color:var(--text-body); margin:0 0 12px; }
   .content-disclaimer { font-size:12px; color:var(--text-sub); border-top:1px solid var(--border); padding-top:20px; max-width:760px; margin:0 auto; }
 
-  .final-cta::before { content:""; position:absolute; width:300px; height:300px; background:var(--gradient-warm); border-radius:50%; filter:blur(70px); opacity:0.35; top:-100px; right:-60px; }
 
   .final-cta { text-align:center; background:#2F4A37; border-radius:var(--radius-xl); padding:56px 24px; color:#fff; margin:0 24px; }
   .final-cta h2 { font-size:28px; margin:0 0 14px; }

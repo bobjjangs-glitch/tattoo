@@ -45,6 +45,13 @@ $pageStyles      = [consentAsset('css/consent-form.css'), consentAsset('css/land
 $activeNav       = 'home';
 require_once __DIR__ . '/includes/landing_header.php';
 
+/** 예시 서명. 획마다 나눠 두어 쓰는 순서대로 그려진다. */
+$signature = function (): string {
+    $strokes = preg_split('/(?=M)/', 'M20 22c14-2 26-4 38-5-2 14-12 28-30 38M78 10c1 14 1 26-1 40M34 60c12-3 28-5 42-6 1 8 0 14-2 20-12 3-24 4-36 4-2-6-3-12-4-18M110 14c8-2 14-3 20-3M100 26c14-3 26-5 40-6M122 34c-14 0-16 18-3 18s14-18 3-18zM154 8c0 22-1 42-4 62M153 36l16-4M186 12c-2 10-2 18 0 24 14 0 26-3 40-8M178 46c20-5 42-8 64-9M192 56c12-3 24-5 34-5-1 5-3 9-5 12-10 0-18 2-26 5 0 5 2 9 5 12 12 0 24-2 38-6', -1, PREG_SPLIT_NO_EMPTY);
+    $paths = implode('', array_map(fn($d, $i) => "<path pathLength=\"1\" style=\"--i:$i\" d=\"$d\"/>", $strokes, array_keys($strokes)));
+    return '<svg class="ld-ink" viewBox="0 0 260 90" fill="none" stroke="#1d1c19" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $paths . '</svg>';
+};
+
 /** 전후 비교 예시 그림. 실제 시술 사진이 아니다. */
 $arm = fn(bool $done): string => '<svg viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' . ($done ? '시술 후' : '시술 전') . ' 예시 그림">'
     . '<path fill="#D9DED6" d="M0 0h800v520H0z"/><path fill="#E9BFA0" d="M-20 150C140 118 330 128 520 168c90 19 190 22 300 14v170c-120 6-220 10-310 26-190 34-370 40-530 14z"/>'
@@ -55,16 +62,48 @@ $arm = fn(bool $done): string => '<svg viewBox="0 0 800 520" preserveAspectRatio
         . '<circle cx="528" cy="256" r="11"/><path d="M528 245c-14-16-10-34 4-42 12 10 12 28-4 42zM538 250c12-18 30-20 42-10-6 16-24 20-42 10zM537 263c20-2 32 10 32 26-16 4-30-6-32-26zM526 267c4 20-6 34-22 36-6-16 2-30 22-36zM517 257c-10-2-14-4-18-6"/></g>' : '')
     . '</svg>';
 ?>
-<section class="ld-hero" id="demo">
+<section class="ld-hero">
   <div class="wrap">
     <div class="ld-lead">
       <h1>말로 설명한 시술,<br>서명으로 남기세요</h1>
-      <p>고객이 시술받을 부위를 직접 표시하고 서명합니다. 이 동의서에 지금 해보세요. 매장에서 쓰는 서명 화면 그대로입니다.</p>
+      <p>고객이 시술받을 부위를 직접 표시하고 서명합니다. 매장에서는 태블릿으로, 오기 전에는 휴대폰으로 받습니다.</p>
+      <div class="ld-actions">
+        <a class="ld-btn" href="signup.php"><?= $trialDays ?>일 무료로 시작하기</a>
+        <a class="ld-btn ld-btn-line" href="#demo">직접 서명해 보기</a>
+      </div>
+      <small>카드 등록 없이 시작합니다. 이후 월 <?= $fee ?></small>
+    </div>
+    <div class="ld-stage" data-play aria-hidden="true">
+      <div class="st-paper">
+        <b>타투 시술 동의서</b>
+        <div class="st-body">
+          <img src="<?= consentAsset('images/diagram/body.webp') ?>" width="1024" height="1024" alt="">
+          <i></i><span>왼팔 안쪽, 7cm</span>
+        </div>
+        <ul><li>알레르기를 알렸습니다</li><li>설명을 들었습니다</li></ul>
+        <div class="st-sign"><?= $signature() ?></div>
+      </div>
+      <div class="st-phone">
+        <div>
+          <small>오월타투</small>
+          <p>내일 예약이에요. 미리 작성해 주세요.<em>작성하기</em></p>
+          <p class="st-done"><?= icon('check') ?>서명 완료</p>
+        </div>
+      </div>
+      <p class="st-saved"><?= icon('document') ?>고객 기록에 저장했습니다</p>
+    </div>
+  </div>
+</section>
+
+<section class="ld-try" id="demo">
+  <div class="wrap">
+    <div class="ld-lead">
+      <h2>지금 이 동의서에<br>직접 서명해 보세요</h2>
+      <p>매장에서 쓰는 서명 화면 그대로입니다. 업종을 고르고 그림을 눌러 부위를 표시해 보세요.</p>
       <nav class="ld-types" aria-label="업종별 동의서 써보기">
         <?php foreach ($demos as $key => $p): ?><a href="landing.php?form=<?= $key ?>#demo"<?= $key === $demoKey ? ' aria-current="true"' : '' ?>><?= ch($p['industry']) ?></a><?php endforeach; ?>
       </nav>
-      <a class="ld-btn" href="signup.php"><?= $trialDays ?>일 무료로 시작하기</a>
-      <small>카드 등록 없이 시작합니다. 이후 월 <?= $fee ?></small>
+      <small>여기에 쓴 내용은 저장되지 않습니다.</small>
     </div>
     <form class="cf-form ld-demo" data-preview>
       <?php renderConsentForm($demo, []); ?>
@@ -85,14 +124,14 @@ $arm = fn(bool $done): string => '<svg viewBox="0 0 800 520" preserveAspectRatio
         <li>인쇄와 PDF 저장</li>
       </ul>
     </div>
-    <figure class="ld-doc">
+    <figure class="ld-doc" data-play>
       <header><b>김하늘</b><span>010-****-1234</span></header>
       <dl>
         <div><dt>동의서</dt><dd data-doc-title><?= ch($demo['title']) ?></dd></div>
         <div><dt>서명 시각</dt><dd data-doc-time><?= date('Y년 n월 j일 H:i') ?></dd></div>
       </dl>
       <div class="ld-sign" data-doc-sign>
-        <svg viewBox="0 0 260 90" fill="none" stroke="#1d1c19" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 22c14-2 26-4 38-5-2 14-12 28-30 38M78 10c1 14 1 26-1 40M34 60c12-3 28-5 42-6 1 8 0 14-2 20-12 3-24 4-36 4-2-6-3-12-4-18M110 14c8-2 14-3 20-3M100 26c14-3 26-5 40-6M122 34c-14 0-16 18-3 18s14-18 3-18zM154 8c0 22-1 42-4 62M153 36l16-4M186 12c-2 10-2 18 0 24 14 0 26-3 40-8M178 46c20-5 42-8 64-9M192 56c12-3 24-5 34-5-1 5-3 9-5 12-10 0-18 2-26 5 0 5 2 9 5 12 12 0 24-2 38-6"/></svg>
+        <?= $signature() ?>
       </div>
       <figcaption data-doc-note>예시 기록입니다. 위 동의서에 서명하면 내 서명이 여기에 나타납니다.</figcaption>
     </figure>
@@ -102,7 +141,7 @@ $arm = fn(bool $done): string => '<svg viewBox="0 0 800 520" preserveAspectRatio
 <section class="ld-phone">
   <div class="wrap">
     <h2>매장에 오기 전에<br>휴대폰으로 받아 두세요</h2>
-    <ol class="ld-steps">
+    <ol class="ld-steps" data-play>
       <li><div class="ld-screen" aria-hidden="true"><p class="ld-bubble">내일 11시 예약 확인드려요. 오시기 전에 동의서를 작성해 주세요.<span>동의서 작성하기</span></p></div>
         <h3>링크를 보냅니다</h3><p>고객을 고르고 만든 주소를 카톡이나 문자로 보냅니다. 72시간 동안 열립니다.</p></li>
       <li><div class="ld-screen" aria-hidden="true"><b>김*늘님, 안녕하세요</b><p>휴대폰 번호 뒤 4자리</p><div class="ld-digits"><i>1</i><i>2</i><i>3</i><i>4</i></div></div>
@@ -115,7 +154,7 @@ $arm = fn(bool $done): string => '<svg viewBox="0 0 800 520" preserveAspectRatio
 
 <section class="ld-photo">
   <div class="wrap ld-split">
-    <div class="ld-compare" style="--at:34%">
+    <div class="ld-compare" data-play style="--at:34%">
       <?= $arm(true) ?><div><?= $arm(false) ?></div>
       <span>시술 전</span><span>시술 후</span>
       <input type="range" min="0" max="100" value="34" aria-label="시술 전후 비교 위치">
@@ -133,7 +172,7 @@ $arm = fn(bool $done): string => '<svg viewBox="0 0 800 520" preserveAspectRatio
   <div class="wrap">
     <h2>예약부터 매출까지 한곳에서</h2>
     <p>예시 매장의 실제 화면입니다. 컴퓨터와 휴대폰에서 똑같이 쓸 수 있습니다.</p>
-    <div class="ld-shots">
+    <div class="ld-shots" data-play>
       <img src="<?= consentAsset('images/landing/desktop.webp') ?>" width="1600" height="1000" loading="lazy" alt="오늘 예약, 이번 달 매출, 최근 동의서가 보이는 매장 대시보드">
       <img src="<?= consentAsset('images/landing/phone.webp') ?>" width="640" height="1240" loading="lazy" alt="휴대폰으로 본 고객 목록">
     </div>
@@ -150,7 +189,7 @@ $arm = fn(bool $done): string => '<svg viewBox="0 0 800 520" preserveAspectRatio
   <div class="wrap ld-split">
     <div>
       <h2>요금은 하나입니다</h2>
-      <p class="ld-fee"><strong><?= $fee ?></strong> 매장 한 곳, 한 달 (부가세 포함)</p>
+      <p class="ld-fee"><strong data-play><?= $fee ?></strong> 매장 한 곳, 한 달 (부가세 포함)</p>
       <a class="ld-btn" href="signup.php"><?= $trialDays ?>일 무료로 시작하기</a>
     </div>
     <ul class="ld-list">

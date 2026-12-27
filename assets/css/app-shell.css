@@ -190,3 +190,12 @@ select { background-color: #fff; }
 .found-accounts li { padding: 14px 0; border-bottom: 1px solid var(--border); }
 .found-accounts strong { display: block; font-size: 17px; overflow-wrap: anywhere; }
 .found-accounts span { font-size: 13px; color: var(--text-sub); }
+
+/* 화면 전환과 막대그래프 움직임 */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) { animation-duration: .18s; }
+  .bars i { transform-origin: bottom; animation: bar-grow .6s cubic-bezier(.2,.8,.2,1) both; }
+}
+@keyframes bar-grow { from { transform: scaleY(0); } }
