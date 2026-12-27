@@ -167,20 +167,19 @@ require_once __DIR__ . '/includes/layout_head.php';
 
       <div class="stat-cards">
         <div class="stat-card">
-          <div class="stat-label">💰 오늘 매출</div>
+          <div class="stat-label">오늘 매출</div>
           <div class="stat-value"><?php echo number_format($todaySales); ?>원</div>
-          <div class="stat-sub"><?php echo date('n월 j일 (D)'); ?> 기준</div>
+          <div class="stat-sub"><?php echo koDate('n월 j일 (D)'); ?> 기준</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">📆 이번달 매출</div>
+          <div class="stat-label">이번 달 매출</div>
           <div class="stat-value"><?php echo number_format($monthSales); ?>원</div>
           <div class="stat-sub">
-            <?php echo $monthSales >= $lastMonthSales ? '▲' : '▼'; ?>
             지난달 <?php echo number_format($lastMonthSales); ?>원
           </div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">📊 최근 30일 총매출</div>
+          <div class="stat-label">최근 30일 총매출</div>
           <div class="stat-value"><?php echo number_format($chartTotal); ?>원</div>
           <div class="stat-sub">일평균 <?php echo number_format(round($chartTotal / 30)); ?>원</div>
         </div>
@@ -189,29 +188,7 @@ require_once __DIR__ . '/includes/layout_head.php';
       <div class="chart-card" style="margin-top:20px;">
         <h2>최근 30일 매출 추이</h2>
         <div class="chart-summary">총 <?php echo number_format($chartTotal); ?>원</div>
-        <div class="chart-svg-wrap">
-          <?php
-            $barWidth = 18; $gap = 6; $chartHeight = 120;
-            $svgWidth = count($chartDays) * ($barWidth + $gap);
-          ?>
-          <svg width="<?php echo $svgWidth; ?>" height="<?php echo $chartHeight + 24; ?>" viewBox="0 0 <?php echo $svgWidth; ?> <?php echo $chartHeight + 24; ?>">
-            <?php $x = 0; foreach ($chartDays as $date => $amt): ?>
-              <?php
-                $barH = $amt > 0 ? max(2, round(($amt / $chartMax) * $chartHeight)) : 1;
-                $y = $chartHeight - $barH;
-                $label = date('n/j', strtotime($date));
-              ?>
-              <rect class="chart-bar" x="<?php echo $x; ?>" y="<?php echo $y; ?>"
-                    width="<?php echo $barWidth; ?>" height="<?php echo $barH; ?>" rx="2">
-                <title><?php echo $label; ?> · <?php echo number_format($amt); ?>원</title>
-              </rect>
-              <?php if ($x === 0 || (($x / ($barWidth + $gap)) % 5 == 0)): ?>
-                <text class="chart-axis-label" x="<?php echo $x; ?>" y="<?php echo $chartHeight + 16; ?>"><?php echo $label; ?></text>
-              <?php endif; ?>
-              <?php $x += $barWidth + $gap; ?>
-            <?php endforeach; ?>
-          </svg>
-        </div>
+        <?php renderBarChart($chartDays, '원'); ?>
       </div>
 
       <div class="form-page-card" style="margin-top:20px;">
@@ -230,7 +207,7 @@ require_once __DIR__ . '/includes/layout_head.php';
             <div class="tdp-wrap" id="saleDateWrap">
               <div class="tdp-display" id="saleDateDisplay" tabindex="0">
                 <span class="tdp-value-text" id="saleDateValueText"></span>
-                <span class="tdp-icon">📅</span>
+                <span class="tdp-icon"><?= icon('calendar') ?></span>
               </div>
               <input type="hidden" name="sale_date" id="saleDateHidden"
                      value="<?php echo htmlspecialchars($_POST['sale_date'] ?? date('Y-m-d')); ?>">
@@ -300,7 +277,7 @@ require_once __DIR__ . '/includes/layout_head.php';
                 <td><?php echo htmlspecialchars($s['staff_name'] ?? '대표'); ?></td>
                 <td>
                   <?php if ($canDelete): ?>
-                    <button type="button" class="btn-mini" style="color:var(--danger,#dc3545);"
+                    <button type="button" class="btn-mini danger"
                       onclick="openDeleteSaleModal('<?php echo htmlspecialchars($s['id'], ENT_QUOTES); ?>', <?php echo (int)$s['amount']; ?>)">삭제</button>
                   <?php else: ?>
                     -

@@ -103,7 +103,7 @@ require_once __DIR__ . '/includes/flow_head.php';
                             <td>
                                 <a href="consent-document-view.php?id=<?= urlencode($storeId) ?>&document_id=<?= urlencode($doc['id']) ?>" class="btn-mini">보기</a>
                                 <?php if ($canDelete): ?>
-                                    <button type="button" class="btn-mini" style="background:#fff;border:1px solid currentColor;color:var(--danger,#dc3545);margin-left:4px;"
+                                    <button type="button" class="btn-mini danger"
                                         onclick="openDocDeleteModal('<?= htmlspecialchars($doc['id'], ENT_QUOTES) ?>', '<?= htmlspecialchars($title, ENT_QUOTES) ?>')">삭제</button>
                                 <?php endif; ?>
                             </td>

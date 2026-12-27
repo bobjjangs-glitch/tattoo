@@ -67,6 +67,7 @@ $pageTitle = '직원 로그인';
 <title>직원 로그인 - CareForm</title>
 <link rel="stylesheet" href="/tattoo/assets/css/common.css">
 <link rel="stylesheet" href="/tattoo/assets/css/theme-brand.css">
+<link rel="stylesheet" href="/tattoo/assets/css/app-shell.css?v=<?= filemtime(__DIR__ . '/assets/css/app-shell.css') ?>">
 </head>
 <body>
 <div class="auth-page">

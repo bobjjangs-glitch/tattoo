@@ -125,6 +125,7 @@
     }
     if (form.dataset.preview !== undefined) {
       e.preventDefault();
+      form.dispatchEvent(new CustomEvent('previewsigned', { bubbles: true, detail: canvas.toDataURL('image/png') }));
       return say('미리보기라서 저장되지 않아요');
     }
     $('[name=signature_data]').value = canvas.toDataURL('image/png');

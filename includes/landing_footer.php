@@ -34,16 +34,13 @@ try {
   <div class="wrap footer-top">
     <div class="footer-brand">
       <div class="footer-logo"><span class="logo-mark">C</span><?php echo htmlspecialchars($footerBiz['company_name']); ?></div>
-      <p>뷰티 매장 전용 전자동의서 관리 시스템</p>
+      <p>뷰티·타투 매장 전자동의서</p>
     </div>
     <div class="footer-col">
       <h4>서비스</h4>
       <ul>
-        <li><a href="tool-consent-form.php">무료 시술동의서 생성기</a></li>
-        <li><a href="coming-soon.php?title=<?php echo urlencode('블로그'); ?>">블로그</a></li>
-        <li><a href="coming-soon.php?title=<?php echo urlencode('CareForm 가이드'); ?>">CareForm 가이드</a></li>
-        <li><a href="coming-soon.php?title=<?php echo urlencode('동의서 양식 가이드'); ?>">동의서 양식 가이드</a></li>
-        <li><a href="coming-soon.php?title=<?php echo urlencode('환불 분쟁 대응 가이드'); ?>">환불 분쟁 대응 가이드</a></li>
+        <li><a href="tool-consent-form.php">무료 동의서 만들기</a></li>
+        <li><a href="guide-consent-form.php">동의서 작성 가이드</a></li>
       </ul>
     </div>
     <div class="footer-col">
@@ -112,23 +109,7 @@ document.querySelectorAll('.faq-question').forEach(function (btn) {
   });
 })();
 
-(function () {
-  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var targets = document.querySelectorAll('.reveal');
-  if (prefersReduced || !('IntersectionObserver' in window)) {
-    targets.forEach(function (el) { el.classList.add('is-visible'); });
-    return;
-  }
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-  targets.forEach(function (el) { observer.observe(el); });
-})();
 </script>
+<script src="/tattoo/assets/js/app.js?v=<?= filemtime(__DIR__ . '/../assets/js/app.js') ?>" defer></script>
 </body>
 </html>

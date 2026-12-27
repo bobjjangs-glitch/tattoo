@@ -72,7 +72,7 @@ require_once __DIR__ . '/includes/layout_head.php';
   <aside class="sidebar">
     <div class="sidebar-logo"><span class="logo-text">CareForm</span></div>
     <nav class="sidebar-nav">
-      <a href="dashboard.php" class="nav-item active">🏠 매장 목록</a>
+      <a href="dashboard.php" class="nav-item active" aria-current="page"><?= icon('home') ?><span>매장 목록</span></a>
     </nav>
     <div class="sidebar-footer">
       <form method="POST" action="logout.php">
@@ -104,7 +104,7 @@ require_once __DIR__ . '/includes/layout_head.php';
           <a href="store-dashboard.php?id=<?php echo urlencode($s['id']); ?>" style="display:block;">
             <div class="store-card">
               <div class="store-card-top">
-                <div class="store-card-name">🏠 <?php echo htmlspecialchars($s['name']); ?></div>
+                <div class="store-card-name"><?php echo htmlspecialchars($s['name']); ?></div>
                 <span class="status-badge <?php echo htmlspecialchars($s['plan_status']); ?>">
                   <?php echo $s['plan_status'] === 'trial' ? '체험중' : ($s['plan_status'] === 'active' ? '운영 중' : '중지됨'); ?>
                 </span>
@@ -112,7 +112,7 @@ require_once __DIR__ . '/includes/layout_head.php';
               <div class="store-card-meta">
                 <span><b>전화</b><?php echo htmlspecialchars($s['phone'] ?: '-'); ?></span>
                 <span><b>대표</b><?php echo htmlspecialchars($s['owner_name'] ?: '-'); ?></span>
-                <span><b>사업자번호</b><?php echo htmlspecialchars($s['business_number']); ?></span>
+                <span><b>사업자번호</b><?php echo htmlspecialchars($s['business_number'] ?: '-'); ?></span>
                 <span><b>연락처 담당자</b><?php echo htmlspecialchars($s['manager_name'] ?: '-'); ?></span>
                 <span><b>등록일</b><?php echo htmlspecialchars(substr($s['created_at'], 0, 10)); ?></span>
               </div>

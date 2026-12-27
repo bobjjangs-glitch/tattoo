@@ -109,7 +109,7 @@ require_once __DIR__ . '/includes/layout_head.php';
 
             <form method="get" class="customer-search-bar">
                 <input type="hidden" name="id" value="<?php echo htmlspecialchars($storeId); ?>">
-                <span>🔍</span>
+                <?= icon('search') ?>
                 <input type="text" name="keyword" placeholder="이름 또는 전화번호 뒤 4자리 검색" value="<?php echo htmlspecialchars($keyword); ?>">
             </form>
 
@@ -139,7 +139,7 @@ require_once __DIR__ . '/includes/layout_head.php';
                                 <td><?php echo htmlspecialchars(date('Y. n. j.', strtotime($c['created_at']))); ?></td>
                                 <td>
                                     <?php if ($signedCount > 0): ?>
-                                        <a href="consent-history.php?id=<?php echo urlencode($storeId); ?>&customer_id=<?php echo urlencode($c['id']); ?>" class="btn-mini">✔ 내역 (<?php echo $signedCount; ?>건)</a>
+                                        <a href="consent-history.php?id=<?php echo urlencode($storeId); ?>&customer_id=<?php echo urlencode($c['id']); ?>" class="btn-mini">내역 (<?php echo $signedCount; ?>건)</a>
                                         <a href="consent-select.php?id=<?php echo urlencode($storeId); ?>&customer_id=<?php echo urlencode($c['id']); ?>" class="btn-mini" style="margin-left:4px;">+ 새 동의서</a>
                                     <?php else: ?>
                                         <a href="consent-select.php?id=<?php echo urlencode($storeId); ?>&customer_id=<?php echo urlencode($c['id']); ?>" class="btn-mini">동의서 작성</a>
@@ -149,7 +149,7 @@ require_once __DIR__ . '/includes/layout_head.php';
                                     <a href="customer-photos.php?id=<?php echo urlencode($storeId); ?>&customer_id=<?php echo urlencode($c['id']); ?>" class="btn-mini">사진</a>
                                     <a href="customer-edit.php?id=<?php echo urlencode($storeId); ?>&customer_id=<?php echo urlencode($c['id']); ?>" class="btn-mini">수정</a>
                                     <?php if ($canDelete): ?>
-                                        <button type="button" class="btn-mini" style="background:#fff;border:1px solid currentColor;color:var(--danger,#dc3545);margin-left:4px;"
+                                        <button type="button" class="btn-mini danger"
                                             onclick="openDeleteModal('<?php echo htmlspecialchars($c['id'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($c['name'], ENT_QUOTES); ?>', <?php echo $signedCount; ?>)">삭제</button>
                                     <?php endif; ?>
                                 </td>

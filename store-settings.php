@@ -3,6 +3,7 @@ require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/api/config/database.php';
 
 $user = requireLogin();
+require_once __DIR__ . '/includes/plan_guard.php';
 $pdo = getDbConnection();
 
 $storeId = $_GET['id'] ?? '';
@@ -10,6 +11,9 @@ $stmt = $pdo->prepare('SELECT * FROM ss_stores WHERE id = ? AND owner_id = ?');
 $stmt->execute([$storeId, $user['id']]);
 $store = $stmt->fetch();
 if (!$store) { http_response_code(404); die('매장을 찾을 수 없거나 접근 권한이 없습니다.'); }
+
+// 만료(체험 종료 등)된 매장은 결제 관리 외 접근 불가 — 결제 관리로 이동시킨다
+enforcePlanAccess($pdo, $store);
 
 $pwError = '';
 $pwSuccess = '';
@@ -196,7 +200,7 @@ require_once __DIR__ . '/includes/layout_head.php';
 
         <?php if ($hasCert): ?>
           <div class="cert-card">
-            <div class="cert-card-icon"><?php echo $certIsImage ? '🖼️' : '📄'; ?></div>
+            <div class="cert-card-icon"><?= icon('document') ?></div>
             <div class="cert-card-info">
               <span class="cert-status-badge">등록완료</span>
               <span class="cert-card-filename"><?php echo htmlspecialchars(basename($store['business_cert_path'])); ?></span>
@@ -215,7 +219,7 @@ require_once __DIR__ . '/includes/layout_head.php';
           <form method="post" enctype="multipart/form-data">
             <input type="hidden" name="action" value="upload_cert">
             <label class="upload-box" for="certInput">
-              <div class="upload-icon" aria-hidden="true">📤</div>
+              <div class="upload-icon" aria-hidden="true"><?= icon('upload') ?></div>
               <div class="upload-text">클릭하거나 파일을 여기에 놓으세요</div>
               <div class="upload-sub">이미지 또는 PDF (최대 10MB)</div>
               <input type="file" name="cert" id="certInput" accept=".jpg,.jpeg,.png,.pdf" onchange="this.form.submit()">

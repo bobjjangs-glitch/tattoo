@@ -1,172 +1,184 @@
 <?php
-/**
- * landing.php — CareForm 홈 랜딩페이지
- * 위치: html/tattoo/landing.php
- */
+/** 소개 페이지. 첫 화면의 동의서는 실제 서명 화면과 같은 엔진이며 저장하지 않는다. */
+require_once __DIR__ . '/includes/consent_form.php';
+require_once __DIR__ . '/includes/ui.php';
+
 $monthlyFee = 5900;
 $trialDays  = 14;
-
+$payment    = 'contact';
 try {
     require_once __DIR__ . '/api/config/database.php';
-    require_once __DIR__ . '/includes/platform_settings.php';
+    require_once __DIR__ . '/includes/bank_transfer.php';
     $pdo = getDbConnection();
-    $monthlyFee = (int) getPlatformSetting($pdo, 'monthly_fee', 5900);
-    $trialDays  = (int) getPlatformSetting($pdo, 'trial_days', 14);
+    $monthlyFee = (int)getPlatformSetting($pdo, 'monthly_fee', $monthlyFee);
+    $trialDays  = (int)getPlatformSetting($pdo, 'trial_days', $trialDays);
+    $payment    = billingMode($pdo);
 } catch (Throwable $e) {
-    error_log('[landing.php] 요금 설정 조회 실패, 기본값 사용: ' . $e->getMessage());
+    error_log('[landing.php] 설정 조회 실패, 기본값 사용: ' . $e->getMessage());
 }
 
-$pageTitle       = 'CareForm — 뷰티·타투 매장을 위한 전자동의서';
-$pageDescription = '업종에 맞는 전자동의서를 태블릿·휴대폰으로 작성하고, 서명 기록과 고객 이력을 매장별로 관리하세요. 카드 등록 없이 무료체험을 시작할 수 있습니다.';
+$presets = require __DIR__ . '/includes/consent_presets.php';
+$demos = array_filter($presets, fn($p) => $p['diagram_type'] !== 'none');
+$demoKey = isset($demos[$_GET['form'] ?? '']) ? $_GET['form'] : 'tattoo';
+$demo = ['checklist_items' => '', 'content' => '', 'refund_policy' => ''] + $demos[$demoKey];
+
+$fee = number_format($monthlyFee) . '원';
+$payText = [
+    'card'    => '결제 관리 화면에서 카드를 등록하면 무료체험이 끝나는 날부터 매달 자동으로 결제됩니다. 언제든 해지할 수 있습니다.',
+    'bank'    => '결제 관리 화면에 나오는 계좌로 이체하고 입금했다고 알려 주시면, 확인한 때부터 한 달간 이용할 수 있습니다. 자동으로 빠져나가는 돈은 없습니다.',
+    'contact' => '결제 관리 화면에서 문의를 남기시면 결제 방법을 안내해 드립니다.',
+][$payment];
+$faqs = [
+    ['카드 등록 없이 시작할 수 있나요?', "네. 매장을 등록하면 바로 {$trialDays}일 무료체험이 시작되고, 카드 정보는 묻지 않습니다."],
+    ['고객도 앱을 깔거나 가입해야 하나요?', '아니요. 매장 태블릿에서 바로 서명하거나, 받은 링크를 휴대폰에서 열어 서명합니다. 고객이 가입할 것은 없습니다.'],
+    ['동의서 문구를 바꿀 수 있나요?', '네. 기본 양식을 매장에 추가하면 복사본이 만들어지고 제목, 안내 문구, 확인 항목, 환불 규정을 고칠 수 있습니다. 기본 문구는 일반적인 초안이므로 매장 규정에 맞는지 확인하고 사용해 주세요.'],
+    ['나중에 양식을 고치면 예전 동의서도 바뀌나요?', '바뀌지 않습니다. 서명할 때 고객이 본 문구를 서명과 함께 따로 보관합니다.'],
+    ['직원에게 어디까지 보여줄 수 있나요?', '직원 계정을 따로 만들어 고객 관리만 맡기거나, 동의서 관리까지 맡길 수 있습니다. 결제와 매장 설정은 대표만 볼 수 있습니다.'],
+    ['결제는 어떻게 하나요?', $payText],
+    ['결제하지 않으면 자료가 지워지나요?', '아니요. 이용만 멈추고 저장된 고객과 동의서는 그대로 남습니다. 결제하면 이어서 쓸 수 있습니다.'],
+    ['환불받을 수 있나요?', '결제한 금액에서 이미 이용한 날짜만큼을 빼고 돌려드립니다. 자세한 기준은 이용약관에 있습니다.'],
+];
+
+$pageTitle       = 'CareForm - 뷰티·타투 매장 전자동의서';
+$pageDescription = '고객이 시술 부위를 직접 표시하고 서명하는 전자동의서. 휴대폰 링크로 미리 서명받고, 시술 전후 사진과 예약, 매출까지 고객별로 관리하세요.';
+$pageStyles      = [consentAsset('css/consent-form.css'), consentAsset('css/landing.css')];
 $activeNav       = 'home';
-
 require_once __DIR__ . '/includes/landing_header.php';
+
+/** 전후 비교 예시 그림. 실제 시술 사진이 아니다. */
+$arm = fn(bool $done): string => '<svg viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' . ($done ? '시술 후' : '시술 전') . ' 예시 그림">'
+    . '<path fill="#D9DED6" d="M0 0h800v520H0z"/><path fill="#E9BFA0" d="M-20 150C140 118 330 128 520 168c90 19 190 22 300 14v170c-120 6-220 10-310 26-190 34-370 40-530 14z"/>'
+    . '<path fill="#DDAE8D" d="M-20 340c170 34 350 26 540-8 90-16 190-22 300-26v46c-120 6-220 10-310 26-190 34-370 40-530 14z"/>'
+    . ($done ? '<g fill="none" stroke="#2A2B2A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M170 292c90-44 200-62 330-40"/>'
+        . '<path d="M236 264c-6-30 6-52 32-64 8 30-4 52-32 64zM316 246c-2-30 12-50 40-58 4 30-10 50-40 58zM282 253c10 28 32 40 62 36-10-28-32-40-62-36zM372 241c8 28 28 42 58 40-8-28-28-42-58-40zM398 240c2-28 18-46 46-50 0 28-16 46-46 50z"/>'
+        . '<path d="M236 264c8-20 16-36 26-50M316 246c8-18 18-32 30-44M282 253c18 12 34 22 50 30M372 241c16 14 32 26 48 34M398 240c12-16 24-28 36-40"/>'
+        . '<circle cx="528" cy="256" r="11"/><path d="M528 245c-14-16-10-34 4-42 12 10 12 28-4 42zM538 250c12-18 30-20 42-10-6 16-24 20-42 10zM537 263c20-2 32 10 32 26-16 4-30-6-32-26zM526 267c4 20-6 34-22 36-6-16 2-30 22-36zM517 257c-10-2-14-4-18-6"/></g>' : '')
+    . '</svg>';
 ?>
-
-<section class="hero">
-  <span class="hero-blob b1"></span>
-  <span class="hero-blob b2"></span>
+<section class="ld-hero" id="demo">
   <div class="wrap">
-    <span class="hero-eyebrow">뷰티·타투 매장 전용 전자동의서</span>
-    <h1>바쁜 매장에서도,<br><span>동의와 서명 기록</span>은 빠짐없이.</h1>
-    <p class="lead">업종에 맞는 전자동의서를 태블릿이나 휴대폰으로 바로 작성하고, 서명 기록과 시술 자료를 고객별 이력으로 남기세요.</p>
-    <a href="signup.php" class="btn-primary-lg">무료로 시작하기 →</a>
-    <div class="hero-badges">
-      <span>카드 등록 없이 <?php echo (int)$trialDays; ?>일 무료체험</span>
-      <span>업종별 동의서 템플릿</span>
-      <span>고객별 서명·이력 관리</span>
+    <div class="ld-lead">
+      <h1>말로 설명한 시술,<br>서명으로 남기세요</h1>
+      <p>고객이 시술받을 부위를 직접 표시하고 서명합니다. 이 동의서에 지금 해보세요. 매장에서 쓰는 서명 화면 그대로입니다.</p>
+      <nav class="ld-types" aria-label="업종별 동의서 써보기">
+        <?php foreach ($demos as $key => $p): ?><a href="landing.php?form=<?= $key ?>#demo"<?= $key === $demoKey ? ' aria-current="true"' : '' ?>><?= ch($p['industry']) ?></a><?php endforeach; ?>
+      </nav>
+      <a class="ld-btn" href="signup.php"><?= $trialDays ?>일 무료로 시작하기</a>
+      <small>카드 등록 없이 시작합니다. 이후 월 <?= $fee ?></small>
     </div>
+    <form class="cf-form ld-demo" data-preview>
+      <?php renderConsentForm($demo, []); ?>
+      <div class="cf-submit"><div><p role="status"></p><button type="submit">서명하고 제출</button></div></div>
+    </form>
   </div>
 </section>
 
-<section id="problem" class="reveal" style="background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
-  <div class="wrap">
-    <span class="section-eyebrow">Why CareForm</span>
-    <h2 class="section-title">동의서는 받을 때보다<br>필요할 때 잘 찾아져야 합니다</h2>
-    <p class="section-sub">종이를 디지털로 바꾸는 것만으로는 부족합니다. 시술 전 확인부터 나중의 조회까지 한 흐름으로 이어져야 합니다.</p>
-    <div class="problem-grid">
-      <div class="problem-card"><div class="num">01</div><h3>예약이 몰려도 절차는 빠뜨리지 않게</h3><p>업종에 맞게 미리 만들어둔 동의서 양식을 그대로 열어 태블릿에서 확인과 서명을 이어갑니다.</p></div>
-      <div class="problem-card"><div class="num">02</div><h3>컴플레인이 오면 고객 이름으로 바로</h3><p>서명된 동의서와 서명 시각, 당시 체크리스트 응답을 고객 이력에서 즉시 확인할 수 있습니다.</p></div>
-      <div class="problem-card"><div class="num">03</div><h3>직원이 바뀌어도 기록은 매장에 남게</h3><p>담당자 개인 메모가 아니라 매장 계정 기준으로 고객별 동의 이력이 정리됩니다.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="features" class="reveal">
-  <div class="wrap">
-    <span class="section-eyebrow">Features</span>
-    <h2 class="section-title">CareForm이 실제로 하는 일</h2>
-    <p class="section-sub">헤어·피부·네일·왁싱·속눈썹·타투까지, 매장 유형에 맞춰 동작합니다.</p>
-    <div class="feature-grid">
-      <div class="feature-card"><div class="icon">📄</div><h3>업종별 동의서 템플릿</h3><p>기본 양식을 제공하고, 제목·본문·체크리스트·환불 정책까지 매장에서 직접 편집할 수 있습니다.</p></div>
-      <div class="feature-card"><div class="icon">🖊️</div><h3>태블릿 서명 & 고객 이력</h3><p>고객이 화면에서 직접 서명하면 서명 시각과 함께 고객별 이력에 자동으로 정리됩니다.</p></div>
-      <div class="feature-card"><div class="icon">🧍</div><h3>시술 부위 도해 표시</h3><p>얼굴·두피·손발·전신 도해에서 시술 부위를 최대 6곳까지 표시해 기록으로 남길 수 있습니다.</p></div>
-      <div class="feature-card"><div class="icon">🏬</div><h3>매장별 데이터 분리</h3><p>여러 매장을 운영해도 매장별로 고객·동의서·직원 데이터가 완전히 구분되어 관리됩니다.</p></div>
-      <div class="feature-card"><div class="icon">👥</div><h3>대표·직원 권한 구분</h3><p>매장 대표와 직원의 로그인을 분리해, 직원은 필요한 화면만 접근하도록 제한할 수 있습니다.</p></div>
-      <div class="feature-card"><div class="icon">💰</div><h3>매출 관리</h3><p>동의서뿐 아니라 매장의 매출 기록도 함께 관리할 수 있습니다.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="trust-section reveal">
-  <div class="wrap">
-    <span class="section-eyebrow">Trust & Security</span>
-    <h2 class="section-title">보이지 않는 곳도 신경 쓰고 있습니다</h2>
-    <div class="trust-list">
-      <div class="trust-item"><span class="check">✓</span><div><h4>비밀번호 암호화 저장</h4><p>모든 비밀번호는 복호화가 불가능한 방식(bcrypt)으로 저장됩니다.</p></div></div>
-      <div class="trust-item"><span class="check">✓</span><div><h4>고객 연락처 마스킹</h4><p>고객 목록에서는 전화번호 뒷자리를 가려 노출을 최소화합니다.</p></div></div>
-      <div class="trust-item"><span class="check">✓</span><div><h4>무차별 로그인 시도 방어</h4><p>짧은 시간 안에 로그인 실패가 반복되면 자동으로 일정 시간 잠금 처리됩니다.</p></div></div>
-      <div class="trust-item"><span class="check">✓</span><div><h4>매장 단위 접근 제어</h4><p>다른 매장의 고객·동의서 데이터는 애초에 조회 대상에 포함되지 않습니다.</p></div></div>
-    </div>
-  </div>
-</section>
-
-<section id="tool" class="reveal">
-  <div class="wrap">
-    <div class="tool-teaser">
-      <div class="tool-teaser-copy">
-        <h3>무료 시술동의서 생성기</h3>
-        <p>회원가입 없이 매장명·시술명·체크리스트를 입력해 A4 PDF로 바로 다운로드할 수 있는 도구입니다. CareForm 서비스와 별개로 누구나 사용할 수 있습니다.</p>
-        <div class="tool-teaser-badges">
-          <span>회원가입 없이</span>
-          <span>A4 PDF 다운로드</span>
-          <span>입력값 서버 저장 안 함</span>
-        </div>
-        <a href="tool-consent-form.php" class="btn-primary-lg">무료 도구 사용해보기 →</a>
-      </div>
-      <div class="mock-a4">
-        <h4>헤어 시술 동의서</h4>
-        <ul>
-          <li>알레르기 반응을 경험한 적이 있습니다</li>
-          <li>피부 질환 또는 건강상 특이사항이 있습니다</li>
-          <li>임신 중이거나 수유 중입니다</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="pricing" class="reveal">
-  <div class="wrap">
-    <span class="section-eyebrow">Pricing</span>
-    <h2 class="section-title">카드 등록 없이 시작</h2>
-    <p class="section-sub">먼저 사용해보고, 필요할 때 결제를 진행하세요.</p>
-    <div class="pricing-box">
-      <div class="ribbon">추천</div>
-      <div class="plan-name">베이직 플랜</div>
-      <div class="price">월 <?php echo number_format($monthlyFee); ?>원 <span>· VAT 포함</span></div>
-      <div class="vat"><?php echo (int)$trialDays; ?>일 무료체험 · 이후 결제 전환</div>
-      <ul>
-        <li>동의서 생성·서명 횟수 제한 없음</li>
-        <li>업종별 기본 템플릿 제공</li>
-        <li>고객별 동의 이력 관리</li>
-        <li>여러 매장 등록 및 매장별 데이터 관리</li>
+<section class="ld-record" id="features">
+  <div class="wrap ld-split">
+    <div>
+      <h2>몇 달 뒤 문의가 와도<br>이름만 찾으면 됩니다</h2>
+      <p>서명한 동의서는 고객 이름 아래에 쌓입니다. 나중에 양식을 고쳐도 서명할 때 본 문구는 바뀌지 않고, 저장된 내용이 달라지면 화면에 표시됩니다.</p>
+      <ul class="ld-list">
+        <li>고객이 표시한 부위와 메모</li>
+        <li>알레르기와 복용 중인 약</li>
+        <li>서명과 서명한 시각</li>
+        <li>인쇄와 PDF 저장</li>
       </ul>
-      <a href="signup.php" class="btn-primary-lg" style="width:100%;display:block;">무료로 시작하기 →</a>
-      <p class="pricing-note">무료체험 중에는 결제 정보를 입력하지 않아도 됩니다. 체험 종료 후에는 결제를 완료해야 계속 이용할 수 있습니다.</p>
     </div>
+    <figure class="ld-doc">
+      <header><b>김하늘</b><span>010-****-1234</span></header>
+      <dl>
+        <div><dt>동의서</dt><dd data-doc-title><?= ch($demo['title']) ?></dd></div>
+        <div><dt>서명 시각</dt><dd data-doc-time><?= date('Y년 n월 j일 H:i') ?></dd></div>
+      </dl>
+      <div class="ld-sign" data-doc-sign>
+        <svg viewBox="0 0 260 90" fill="none" stroke="#1d1c19" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 22c14-2 26-4 38-5-2 14-12 28-30 38M78 10c1 14 1 26-1 40M34 60c12-3 28-5 42-6 1 8 0 14-2 20-12 3-24 4-36 4-2-6-3-12-4-18M110 14c8-2 14-3 20-3M100 26c14-3 26-5 40-6M122 34c-14 0-16 18-3 18s14-18 3-18zM154 8c0 22-1 42-4 62M153 36l16-4M186 12c-2 10-2 18 0 24 14 0 26-3 40-8M178 46c20-5 42-8 64-9M192 56c12-3 24-5 34-5-1 5-3 9-5 12-10 0-18 2-26 5 0 5 2 9 5 12 12 0 24-2 38-6"/></svg>
+      </div>
+      <figcaption data-doc-note>예시 기록입니다. 위 동의서에 서명하면 내 서명이 여기에 나타납니다.</figcaption>
+    </figure>
   </div>
 </section>
 
-<section id="faq" class="faq-section reveal">
+<section class="ld-phone">
   <div class="wrap">
-    <span class="section-eyebrow">FAQ</span>
-    <h2 class="section-title">시작하기 전에<br>확인해 보세요.</h2>
-    <div class="faq-list">
-      <div class="faq-item is-open">
-        <button type="button" class="faq-question" aria-expanded="true"><span>무료로 시작하려면 카드 등록이 필요한가요?</span><span class="faq-toggle"><span></span><span></span></span></button>
-        <div class="faq-answer-wrap"><div class="faq-answer">아니요. 매장을 등록할 때 카드 정보를 입력하지 않아도 무료체험을 바로 시작할 수 있습니다.</div></div>
-      </div>
-      <div class="faq-item">
-        <button type="button" class="faq-question" aria-expanded="false"><span>매장을 등록하면 바로 사용할 수 있나요?</span><span class="faq-toggle"><span></span><span></span></span></button>
-        <div class="faq-answer-wrap"><div class="faq-answer">네. 별도의 심사나 승인 대기 없이 매장 등록과 동시에 사용할 수 있으며, 등록 즉시 <?php echo (int)$trialDays; ?>일 무료체험이 시작됩니다.</div></div>
-      </div>
-      <div class="faq-item">
-        <button type="button" class="faq-question" aria-expanded="false"><span>동의서 양식은 직접 만들어야 하나요?</span><span class="faq-toggle"><span></span><span></span></span></button>
-        <div class="faq-answer-wrap"><div class="faq-answer">헤어, 네일, 피부관리, 왁싱, 속눈썹, 타투 등 업종별 기본 템플릿을 제공합니다. 기본 양식을 그대로 사용하거나 매장 상황에 맞게 문구와 체크리스트를 직접 편집할 수 있습니다.</div></div>
-      </div>
-      <div class="faq-item">
-        <button type="button" class="faq-question" aria-expanded="false"><span>고객 데이터는 어떻게 관리되나요?</span><span class="faq-toggle"><span></span><span></span></span></button>
-        <div class="faq-answer-wrap"><div class="faq-answer">고객 전화번호는 목록 화면에서 기본적으로 뒷자리가 마스킹되어 표시됩니다. 또한 매장별로 데이터가 분리되어 있어 다른 매장의 고객·동의서 정보는 조회 대상에 포함되지 않습니다.</div></div>
-      </div>
-      <div class="faq-item">
-        <button type="button" class="faq-question" aria-expanded="false"><span>여러 매장을 함께 운영할 수 있나요?</span><span class="faq-toggle"><span></span><span></span></span></button>
-        <div class="faq-answer-wrap"><div class="faq-answer">네. 대표 계정 하나로 여러 매장을 등록하고, 매장별로 고객·동의서·매출 데이터를 구분해 관리할 수 있습니다.</div></div>
-      </div>
-      <div class="faq-item">
-        <button type="button" class="faq-question" aria-expanded="false"><span>결제는 어떻게 진행되나요?</span><span class="faq-toggle"><span></span><span></span></span></button>
-        <div class="faq-answer-wrap"><div class="faq-answer">결제 관리 화면에서 결제할 수 있습니다. 카드 정기결제를 등록하면 무료체험이 끝나는 날부터 매월 자동으로 결제되고 언제든 해지할 수 있습니다. 결제하지 않으면 요금 없이 서비스 이용만 일시 중지되며, 저장된 자료는 그대로 유지됩니다.</div></div>
-      </div>
+    <h2>매장에 오기 전에<br>휴대폰으로 받아 두세요</h2>
+    <ol class="ld-steps">
+      <li><div class="ld-screen" aria-hidden="true"><p class="ld-bubble">내일 11시 예약 확인드려요. 오시기 전에 동의서를 작성해 주세요.<span>동의서 작성하기</span></p></div>
+        <h3>링크를 보냅니다</h3><p>고객을 고르고 만든 주소를 카톡이나 문자로 보냅니다. 72시간 동안 열립니다.</p></li>
+      <li><div class="ld-screen" aria-hidden="true"><b>김*늘님, 안녕하세요</b><p>휴대폰 번호 뒤 4자리</p><div class="ld-digits"><i>1</i><i>2</i><i>3</i><i>4</i></div></div>
+        <h3>본인인지 확인합니다</h3><p>매장에 알려준 번호 뒤 4자리를 맞게 넣어야 동의서가 열립니다.</p></li>
+      <li><div class="ld-screen" aria-hidden="true"><?= icon('check') ?><b>서명을 마쳤습니다</b><p>매장 기록에 저장됐어요</p></div>
+        <h3>바로 기록에 남습니다</h3><p>고객은 앱 설치나 가입 없이 서명하고, 매장에서는 바로 확인합니다.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="ld-photo">
+  <div class="wrap ld-split">
+    <div class="ld-compare" style="--at:34%">
+      <?= $arm(true) ?><div><?= $arm(false) ?></div>
+      <span>시술 전</span><span>시술 후</span>
+      <input type="range" min="0" max="100" value="34" aria-label="시술 전후 비교 위치">
+    </div>
+    <div>
+      <h2>시술 전후 사진을<br>동의 범위와 함께</h2>
+      <p>사진을 올리면 고객별로 전후가 나란히 보입니다. 고객이 어디까지 써도 된다고 했는지도 같은 화면에 나와서, 홍보에 올려도 되는 사진인지 바로 알 수 있습니다.</p>
+      <p>올릴 때 촬영 위치 정보는 지우고, 로그인한 매장 사람만 볼 수 있습니다.</p>
+      <small>그림은 예시입니다. 가운데 선을 움직여 보세요.</small>
     </div>
   </div>
 </section>
 
-<section class="reveal">
-  <div class="final-cta">
-    <h2>지금 바로 시작해보세요</h2>
-    <p>가입에는 10초도 걸리지 않습니다.</p>
-    <a href="signup.php" class="btn-primary-lg">무료로 시작하기 →</a>
+<section class="ld-shop">
+  <div class="wrap">
+    <h2>예약부터 매출까지 한곳에서</h2>
+    <p>예시 매장의 실제 화면입니다. 컴퓨터와 휴대폰에서 똑같이 쓸 수 있습니다.</p>
+    <div class="ld-shots">
+      <img src="<?= consentAsset('images/landing/desktop.webp') ?>" width="1600" height="1000" loading="lazy" alt="오늘 예약, 이번 달 매출, 최근 동의서가 보이는 매장 대시보드">
+      <img src="<?= consentAsset('images/landing/phone.webp') ?>" width="640" height="1240" loading="lazy" alt="휴대폰으로 본 고객 목록">
+    </div>
+    <dl class="ld-facts">
+      <div><dt>예약판</dt><dd>달력에서 하루 일정을 보고 확정, 완료, 노쇼를 표시합니다.</dd></div>
+      <div><dt>매출 관리</dt><dd>시술별 매출을 적으면 오늘과 이번 달 합계가 나옵니다.</dd></div>
+      <div><dt>직원 계정</dt><dd>직원마다 볼 수 있는 화면을 나눕니다.</dd></div>
+      <div><dt>여러 매장</dt><dd>한 계정으로 운영하되 고객과 동의서는 매장별로 나뉩니다.</dd></div>
+    </dl>
   </div>
 </section>
 
+<section class="ld-price" id="pricing">
+  <div class="wrap ld-split">
+    <div>
+      <h2>요금은 하나입니다</h2>
+      <p class="ld-fee"><strong><?= $fee ?></strong> 매장 한 곳, 한 달 (부가세 포함)</p>
+      <a class="ld-btn" href="signup.php"><?= $trialDays ?>일 무료로 시작하기</a>
+    </div>
+    <ul class="ld-list">
+      <li>동의서와 서명 횟수 제한 없음</li>
+      <li>업종별 기본 양식 <?= count($presets) ?>종과 문구 편집</li>
+      <li>휴대폰 서명 링크</li>
+      <li>시술 전후 사진 100MB</li>
+      <li>예약판, 매출 관리, 직원 계정</li>
+    </ul>
+  </div>
+</section>
+
+<section class="ld-faq" id="faq">
+  <div class="wrap">
+    <h2>자주 묻는 질문</h2>
+    <div>
+      <?php foreach ($faqs as [$q, $a]): ?><details><summary><?= $q ?></summary><p><?= $a ?></p></details><?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<section class="ld-tool">
+  <div class="wrap">
+    <div><h2>종이 동의서만 필요하세요?</h2><p>가입하지 않고 매장 이름과 항목을 넣어 A4 PDF로 받을 수 있습니다. 입력한 내용은 서버에 저장하지 않습니다.</p></div>
+    <a class="ld-btn ld-btn-line" href="tool-consent-form.php">무료 동의서 만들기</a>
+  </div>
+</section>
+
+<script src="<?= consentAsset('js/consent-form.js') ?>"></script>
+<script src="<?= consentAsset('js/landing.js') ?>"></script>
 <?php require_once __DIR__ . '/includes/landing_footer.php'; ?>

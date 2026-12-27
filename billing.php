@@ -80,7 +80,6 @@ require_once __DIR__ . '/includes/layout_head.php';
 
       <?php if ($isExpired): ?>
         <div class="expired-cta-card">
-          <div class="expired-cta-icon">⏰</div>
           <div class="expired-cta-text">
             <h2><?php echo $store['plan_status'] === 'canceled' ? '구독이 해지되어 이용이 중지되었습니다' : '이용 기간이 끝났습니다'; ?></h2>
             <p>결제가 확인되면 고객·동의서·예약판 등 모든 기능을 바로 다시 쓸 수 있습니다. 저장된 자료는 그대로 있습니다.</p>
@@ -89,7 +88,7 @@ require_once __DIR__ . '/includes/layout_head.php';
         </div>
       <?php elseif ($trialDaysLeft !== null): ?>
         <div class="trial-banner">
-          <span>⏰ 무료체험 <?php echo $trialDaysLeft; ?>일 남았습니다. <?php echo $isAutoBilling ? '체험이 끝나면 등록한 카드로 결제됩니다.' : '계속 이용하려면 체험이 끝나기 전에 결제해주세요.'; ?></span>
+          <span>무료체험 <?php echo $trialDaysLeft; ?>일 남았습니다. <?php echo $isAutoBilling ? '체험이 끝나면 등록한 카드로 결제됩니다.' : '계속 이용하려면 체험이 끝나기 전에 결제해주세요.'; ?></span>
         </div>
       <?php elseif ($store['plan_status'] === 'active' && $store['plan_expires_at']): ?>
         <div class="trial-banner">
