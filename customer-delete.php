@@ -7,6 +7,7 @@
 require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/includes/staff_auth.php';
 require_once __DIR__ . '/api/config/database.php';
+require_once __DIR__ . '/includes/customer_photo.php';
 
 $pdo = getDbConnection();
 
@@ -40,6 +41,7 @@ try {
     $delCustomer->execute([$customerId, $storeId]);
 
     $pdo->commit();
+    purgeOrphanPhotos($pdo); // 사진은 파일까지 지운다
 
     logAccess($pdo, $storeId, $actor, 'delete_customer', 'customer', $customerId, $customer['name']);
 

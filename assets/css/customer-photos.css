@@ -1,0 +1,51 @@
+/* 고객 시술 전후 사진 */
+.ph-page { min-height: 100vh; padding: 0 16px 80px; background: #ECEAE3; color: var(--text-main); word-break: keep-all; }
+.ph-page > * { max-width: 760px; margin-inline: auto; box-sizing: border-box; }
+.ph-page .cf-bar { padding-inline: 0; border: 0; background: none; }
+.ph-head { margin-top: 12px; margin-bottom: 20px; }
+.ph-head h1 { margin: 0; font-size: 26px; line-height: 1.35; letter-spacing: -.02em; }
+.ph-head p { margin: 4px 0 0; font-size: 15px; color: #6E695E; }
+.ph-consent { margin-block: 0 20px; padding: 14px 18px; border-radius: 12px; background: var(--primary-light); font-size: 15px; line-height: 1.6; }
+.ph-warn { background: #F2E9DA; }
+.ph-consent a { display: inline-block; padding: 4px 0; color: inherit; font-weight: 600; text-decoration: underline; }
+
+.ph-compare p { margin: 8px 0 24px; font-size: 14px; color: #6E695E; text-align: center; }
+.ph-stage { --at: 50%; position: relative; height: min(68vh, 560px); border-radius: 14px; background: #2B2A26; overflow: hidden; }
+.ph-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#cmpBefore { clip-path: inset(0 calc(100% - var(--at)) 0 0); background: #2B2A26; }
+.ph-stage i { position: absolute; top: 0; bottom: 0; left: var(--at); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.4); }
+.ph-stage i::after { content: '‹ ›'; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: #fff; color: var(--primary-hover); font: 700 18px/42px sans-serif; text-align: center; }
+.ph-stage span { position: absolute; top: 12px; left: 12px; padding: 4px 12px; border-radius: 999px; background: rgba(43,42,38,.72); color: #fff; font-size: 14px; font-weight: 600; }
+.ph-stage span + span { left: auto; right: 12px; }
+.ph-stage input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.ph-stage:has(input:focus-visible) { outline: 3px solid var(--primary-hover); outline-offset: 2px; }
+
+.ph-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 32px; padding: 20px; border-radius: 14px; background: #fff; }
+.ph-form.is-busy { pointer-events: none; }
+.ph-form.is-busy > :not(p) { opacity: .5; }
+.ph-form fieldset { grid-column: 1 / -1; display: flex; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ph-form legend { margin-bottom: 10px; font-size: 18px; font-weight: 700; }
+.ph-kind { flex: 1; }
+.ph-kind input { position: absolute; opacity: 0; }
+.ph-kind span { display: block; padding: 13px; border: 1px solid #CFCABE; border-radius: 10px; font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; }
+.ph-kind input:checked + span { border-color: var(--primary-hover); background: var(--primary-light); box-shadow: inset 0 0 0 1px var(--primary-hover); }
+.ph-kind input:focus-visible + span, .ph-pick:focus-within { outline: 2px solid var(--primary-hover); outline-offset: 2px; }
+.ph-form > label { min-width: 0; font-size: 14px; font-weight: 600; }
+.ph-form [type=date], .ph-form [type=text] { display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 12px; box-sizing: border-box; border: 1px solid #CFCABE; border-radius: 10px; background: #fff; font-family: inherit; font-size: 16px; }
+.ph-form > .ph-pick { grid-column: 1 / -1; position: relative; padding: 15px; border-radius: 10px; background: var(--primary-hover); color: #fff; font-size: 16px; text-align: center; cursor: pointer; }
+.ph-pick input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.ph-form p { grid-column: 1 / -1; margin: 0; font-size: 14px; color: #6E695E; }
+
+.ph-day { margin-bottom: 32px; }
+.ph-day h2 { margin: 0 0 10px; font-size: 18px; }
+.ph-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ph-cols > div { min-width: 0; }
+.ph-cols h3 { margin: 0 0 8px; font-size: 15px; color: #6E695E; }
+.ph-day figure { margin: 0 0 12px; border-radius: 12px; background: #fff; overflow: hidden; }
+.ph-day figure > button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.ph-day img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.ph-day figcaption { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-left: 12px; font-size: 14px; }
+.ph-day figcaption span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ph-day figcaption form { margin: 0; }
+.ph-day figcaption button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #8F2B23; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ph-none, .ph-empty { margin: 0; padding: 24px 12px; border: 1px dashed #CFCABE; border-radius: 12px; font-size: 15px; color: #6E695E; text-align: center; }

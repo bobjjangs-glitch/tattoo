@@ -146,9 +146,10 @@ require_once __DIR__ . '/includes/layout_head.php';
                                     <?php endif; ?>
                                 </td>
                                 <td>
+                                    <a href="customer-photos.php?id=<?php echo urlencode($storeId); ?>&customer_id=<?php echo urlencode($c['id']); ?>" class="btn-mini">사진</a>
                                     <a href="customer-edit.php?id=<?php echo urlencode($storeId); ?>&customer_id=<?php echo urlencode($c['id']); ?>" class="btn-mini">수정</a>
                                     <?php if ($canDelete): ?>
-                                        <button type="button" class="btn-mini" style="color:var(--danger,#dc3545);margin-left:4px;"
+                                        <button type="button" class="btn-mini" style="background:#fff;border:1px solid currentColor;color:var(--danger,#dc3545);margin-left:4px;"
                                             onclick="openDeleteModal('<?php echo htmlspecialchars($c['id'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($c['name'], ENT_QUOTES); ?>', <?php echo $signedCount; ?>)">삭제</button>
                                     <?php endif; ?>
                                 </td>
@@ -180,7 +181,7 @@ require_once __DIR__ . '/includes/layout_head.php';
 <script>
 function openDeleteModal(customerId, name, signedCount) {
     document.getElementById('deleteCustomerId').value = customerId;
-    var desc = name + '님의 고객 정보가 영구적으로 삭제됩니다.';
+    var desc = name + '님의 고객 정보와 시술 사진이 영구적으로 삭제됩니다.';
     if (signedCount > 0) {
         desc += ' 서명 완료된 동의서 ' + signedCount + '건도 함께 삭제되며, 이 작업은 되돌릴 수 없습니다.';
     } else {
