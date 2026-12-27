@@ -1,4 +1,5 @@
 <?php
+// 닷홈은 403 응답을 자체 오류 화면으로 바꾸므로 안내 화면은 200으로 보낸다.
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/support.php';
 
@@ -11,11 +12,15 @@ require_once __DIR__ . '/support.php';
  *   실제 고객 데이터 화면(고객관리·매출관리·동의서관리)에는 접근할 수 없도록 차단한다.
  */
 function requireStoreAccess(PDO $pdo, string $storeId): array {
-    $storeStmt = $pdo->prepare('SELECT plan_status FROM ss_stores WHERE id = ?');
+    $storeStmt = $pdo->prepare('SELECT plan_status, owner_id FROM ss_stores WHERE id = ?');
     $storeStmt->execute([$storeId]);
     $storeRow = $storeStmt->fetch();
 
     if ($storeRow && $storeRow['plan_status'] === 'suspended') {
+        if (isset($_SESSION['user_id']) && $storeRow['owner_id'] === $_SESSION['user_id']) {
+            header('Location: billing.php?id=' . urlencode($storeId) . '&expired=1');
+            exit;
+        }
         renderSuspendedNotice();
     }
 
@@ -57,7 +62,6 @@ function requireStoreAccess(PDO $pdo, string $storeId): array {
  * 매장이 결제 문제로 중지된 경우 안내 화면을 보여주고 종료한다.
  */
 function renderSuspendedNotice(): void {
-    http_response_code(403);
     echo '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>서비스 이용 중지 - CareForm</title>
@@ -94,7 +98,6 @@ function logAccess(PDO $pdo, string $storeId, array $actor, string $action, ?str
  */
 function requireAdminRole(array $actor, string $storeId = ''): void {
     if ($actor['role'] !== 'owner' && $actor['role'] !== 'admin') {
-        http_response_code(403);
         $backUrl = $storeId !== '' ? 'store.php?id=' . urlencode($storeId) : 'javascript:history.back()';
         echo '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">

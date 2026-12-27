@@ -49,6 +49,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
     }
 }
 
+$_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update_bank') {
+    $account = trim((string)($_POST['bank_account'] ?? ''));
+    if (!hash_equals($_SESSION['csrf_token'], (string)($_POST['csrf_token'] ?? ''))) {
+        $errorMsg = '화면이 만료되었습니다. 다시 시도해주세요.';
+    } elseif (mb_strlen($account) > 100) {
+        $errorMsg = '입금 계좌는 100자 이내로 입력해주세요.';
+    } else {
+        setPlatformSetting($pdo, 'bank_account', $account);
+        $successMsg = $account === '' ? '계좌이체 결제를 닫았습니다.' : '입금 계좌를 저장했습니다. 매장 결제 화면에 바로 표시됩니다.';
+    }
+}
+$bankAccount = getPlatformSetting($pdo, 'bank_account', '');
+
 $monthlyFee = (int) getPlatformSetting($pdo, 'monthly_fee', '5900');
 $trialDays = (int) getPlatformSetting($pdo, 'trial_days', '14');
 
@@ -76,8 +90,8 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
       <div class="settings-section">
         <h2>구독 요금 정책</h2>
         <p class="section-desc">
-          현재 모든 매장에 단일 요금제가 적용됩니다. 결제 연동이 완료되기 전까지는
-          안내용 정책 값으로만 저장되며, 실제 자동결제 승인 API 연동 후 이 값이 청구 금액으로 사용됩니다.
+          모든 매장에 같은 요금이 적용됩니다. 새로 결제하는 매장부터 이 금액이 청구되고,
+          이미 정기결제 중인 매장은 동의한 금액이 유지됩니다.
         </p>
         <form method="post" style="max-width:360px;">
           <input type="hidden" name="action" value="update_fee">
@@ -88,6 +102,20 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
           <div class="form-group">
             <label>무료체험 기간 (일) *</label>
             <input type="text" name="trial_days" value="<?php echo htmlspecialchars((string)$trialDays); ?>" required>
+          </div>
+          <button type="submit" class="btn-primary" style="width:auto;padding:12px 28px;">저장</button>
+        </form>
+      </div>
+
+      <div class="settings-section">
+        <h2>계좌이체 결제</h2>
+        <p class="section-desc">계좌를 넣으면 매장 결제 화면에 표시됩니다. 비우면 받지 않습니다. 토스 카드 결제가 연결되면 카드 결제가 대신 열립니다.</p>
+        <form method="post" style="max-width:480px;">
+          <input type="hidden" name="action" value="update_bank">
+          <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+          <div class="form-group">
+            <label>입금 계좌</label>
+            <input type="text" name="bank_account" maxlength="100" value="<?php echo htmlspecialchars($bankAccount); ?>" placeholder="은행 계좌번호 예금주">
           </div>
           <button type="submit" class="btn-primary" style="width:auto;padding:12px 28px;">저장</button>
         </form>

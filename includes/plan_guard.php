@@ -11,12 +11,15 @@
  *   "누군가 실제로 페이지에 접속했을 때만" 실행된다.
  */
 
+require_once __DIR__ . '/subscription.php';
+
 function syncStorePlanStatus(PDO $pdo, array &$store): void {
     $status = $store['plan_status'] ?? 'trial';
 
     if ($status === 'trial') {
         if (empty($store['trial_ends_at'])) return;
         if (strtotime($store['trial_ends_at']) >= time()) return;
+        if (isInBillingGrace($pdo, $store['id'])) return;
         try {
             $pdo->prepare("UPDATE ss_stores SET plan_status = 'suspended' WHERE id = ? AND plan_status = 'trial'")
                 ->execute([$store['id']]);
@@ -31,6 +34,7 @@ function syncStorePlanStatus(PDO $pdo, array &$store): void {
     if ($status === 'active') {
         if (empty($store['plan_expires_at'])) return;
         if (strtotime($store['plan_expires_at']) >= time()) return;
+        if (isInBillingGrace($pdo, $store['id'])) return;
         try {
             $pdo->prepare("UPDATE ss_stores SET plan_status = 'suspended' WHERE id = ? AND plan_status = 'active'")
                 ->execute([$store['id']]);
@@ -60,7 +64,10 @@ function maybeSendTrialEndingNotice(PDO $pdo, array &$store): void {
         if (!$owner || empty($owner['email'])) return;
 
         require_once __DIR__ . '/mailer.php';
-        $sent = sendTrialEndingMail($owner['email'], $store['name'], $daysLeft, $store['id']);
+        $subscription = findSubscription($pdo, $store['id']);
+        $sent = $subscription && $subscription['status'] === 'active'
+            ? sendAutoBillingMail($owner['email'], $store['name'], $subscription, $store['id'])
+            : sendTrialEndingMail($owner['email'], $store['name'], $daysLeft, $store['id']);
 
         $pdo->prepare('UPDATE ss_stores SET trial_notice_sent = 1 WHERE id = ?')->execute([$store['id']]);
         $store['trial_notice_sent'] = 1;
@@ -97,7 +104,10 @@ function maybeSendRenewalNotice(PDO $pdo, array &$store): void {
         if (!$owner || empty($owner['email'])) return;
 
         require_once __DIR__ . '/mailer.php';
-        $sent = sendRenewalEndingMail($owner['email'], $store['name'], $daysLeft, $store['id'], $monthlyFee);
+        $subscription = findSubscription($pdo, $store['id']);
+        $sent = $subscription && $subscription['status'] === 'active'
+            ? sendAutoBillingMail($owner['email'], $store['name'], $subscription, $store['id'])
+            : sendRenewalEndingMail($owner['email'], $store['name'], $daysLeft, $store['id'], $monthlyFee);
 
         $pdo->prepare('UPDATE ss_stores SET renewal_notice_sent = 1 WHERE id = ?')->execute([$store['id']]);
         $store['renewal_notice_sent'] = 1;
@@ -116,87 +126,25 @@ function isStorePlanExpired(array $store): bool {
     if ($status === 'active') return false;
     if ($status === 'suspended' || $status === 'canceled') return true;
     if ($status === 'trial') {
-        if (empty($store['trial_ends_at'])) return false;
-        return strtotime($store['trial_ends_at']) < time();
+        return false; // 만료됐으면 syncStorePlanStatus가 suspended로 바꾼다. 여기까지 trial이면 체험 중이거나 결제 유예 중이다.
     }
     return false;
 }
 
+/** 만료된 매장은 결제 관리 화면으로만 보낸다. 결제하면 나머지 화면이 바로 열린다. */
 function enforcePlanAccess(PDO $pdo, array &$store): void {
+    // 화면마다 읽어 온 칸이 달라 만료일이 빠질 수 있으므로 여기서 채운다
+    $stmt = $pdo->prepare('SELECT * FROM ss_stores WHERE id = ?');
+    $stmt->execute([$store['id']]);
+    $store += $stmt->fetch() ?: [];
+
     syncStorePlanStatus($pdo, $store);
     maybeSendTrialEndingNotice($pdo, $store);
     maybeSendRenewalNotice($pdo, $store);
 
     if (!isStorePlanExpired($store)) return;
+    if (in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), ['billing.php', 'checkout.php', 'logout.php', 'staff-logout.php'], true)) return;
 
-    $allowList = ['billing.php', 'checkout.php', 'store-settings.php', 'logout.php', 'staff-logout.php'];
-    $current = basename($_SERVER['SCRIPT_NAME'] ?? '');
-    if (in_array($current, $allowList, true)) return;
-
-    http_response_code(200);
-    renderPlanExpiredModal($store);
+    header('Location: billing.php?id=' . urlencode($store['id'] ?? '') . '&expired=1');
     exit;
-}
-
-function renderPlanExpiredModal(array $store): void {
-    $storeId = $store['id'] ?? '';
-    $checkoutUrl = 'checkout.php?id=' . urlencode($storeId);
-    $reason = $store['_expire_reason'] ?? null;
-    $status = $store['plan_status'] ?? '';
-
-    if ($reason === 'renewal') {
-        $icon = '🔁';
-        $title = '재결제가 필요합니다';
-        $desc = '이용 기간(정기결제 주기)이 만료되어 서비스 이용이 중지되었습니다.';
-    } elseif ($status === 'canceled') {
-        $icon = '📪';
-        $title = '구독이 해지되었습니다';
-        $desc = '구독이 해지되어 서비스 이용이 중지되었습니다.';
-    } elseif ($reason === 'trial' || (!empty($store['trial_ends_at']) && strtotime($store['trial_ends_at']) < time())) {
-        $icon = '⏰';
-        $title = '이용 기간이 만료되었습니다';
-        $desc = '무료체험 기간이 종료되어 서비스 이용이 중지되었습니다.';
-    } else {
-        $icon = '🚫';
-        $title = '이용이 중지되었습니다';
-        $desc = '관리자에 의해 서비스 이용이 중지된 매장입니다.';
-    }
-    ?>
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>결제가 필요합니다 - CareForm</title>
-<link rel="stylesheet" href="/tattoo/assets/css/common.css">
-<link rel="stylesheet" href="/tattoo/assets/css/theme-brand.css">
-<style>
-  html, body { margin:0; background:#eef0ed; }
-  .plan-blocked-backdrop { position:fixed; inset:0; background:rgba(20,20,20,.55); backdrop-filter: blur(4px); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px; }
-  .plan-blocked-modal { background:#fff; border-radius:18px; padding:40px 32px; max-width:380px; width:100%; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.28); }
-  .plan-blocked-modal .icon { font-size:42px; margin-bottom:14px; }
-  .plan-blocked-modal h2 { font-size:19px; margin:0 0 10px; color:#222; }
-  .plan-blocked-modal p { font-size:14px; color:#666; line-height:1.65; margin:0 0 24px; }
-  .plan-blocked-modal .pay-btn { display:block; width:100%; padding:14px; border:none; border-radius:10px; background:#3E5544; color:#fff; font-size:15px; font-weight:700; cursor:pointer; text-decoration:none; box-sizing:border-box; margin-bottom:12px; }
-  .plan-blocked-modal .pay-btn:hover { background:#2e4033; }
-  .plan-blocked-modal .sub-link { font-size:12px; color:#999; text-decoration:none; }
-  .plan-blocked-modal .sub-link:hover { text-decoration:underline; }
-</style>
-</head>
-<body>
-  <div class="plan-blocked-backdrop">
-    <div class="plan-blocked-modal">
-      <div class="icon"><?php echo $icon; ?></div>
-      <h2><?php echo htmlspecialchars($title); ?></h2>
-      <p>
-        <?php echo htmlspecialchars($desc); ?><br>
-        <strong>결제를 완료해야 이용이 가능합니다.</strong>
-      </p>
-      <a href="<?php echo htmlspecialchars($checkoutUrl); ?>" class="pay-btn">지금 결제하고 계속 이용하기</a>
-      <a href="logout.php" class="sub-link">다른 계정으로 로그인</a>
-    </div>
-  </div>
-</body>
-</html>
-    <?php
 }
