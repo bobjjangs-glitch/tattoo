@@ -178,3 +178,15 @@ select { background-color: #fff; }
   .form-page-card, .settings-section { width: 100%; box-sizing: border-box; }
   .form-page-card input, .form-page-card select, .form-page-card textarea, .settings-section input { min-height: 48px; font-size: 16px; }
 }
+
+/* 아이디·비밀번호 찾기 */
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 0 24px; border-bottom: 1px solid var(--border); }
+.auth-tabs a { padding: 13px 4px; text-align: center; font-size: 15px; color: var(--text-sub); text-decoration: none; }
+.auth-tabs a[aria-current] { margin-bottom: -1px; border-bottom: 2px solid var(--primary); color: var(--text-main); font-weight: 700; }
+.auth-note { margin: 14px 0; font-size: 14px; line-height: 1.6; color: var(--text-sub); word-break: keep-all; }
+.auth-note a { color: var(--primary); font-weight: 600; word-break: break-all; }
+.auth-card a.btn-primary { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.found-accounts { margin: 0 0 18px; padding: 0; list-style: none; }
+.found-accounts li { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.found-accounts strong { display: block; font-size: 17px; overflow-wrap: anywhere; }
+.found-accounts span { font-size: 13px; color: var(--text-sub); }

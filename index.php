@@ -77,6 +77,12 @@ if ($socialError && isset($socialErrorMessages[$socialError]) && !$errorMsg) {
     $errorMsg = $socialErrorMessages[$socialError];
 }
 
+$notice = match (true) {
+    ($_GET['reset'] ?? '') === 'success' => '비밀번호를 바꿨습니다. 새 비밀번호로 로그인해주세요.',
+    ($_GET['signup'] ?? '') === 'success' => '가입이 완료되었습니다. 로그인해주세요.',
+    default => '',
+};
+
 $pageTitle = '로그인';
 include __DIR__ . '/includes/layout_head.php';
 ?>
@@ -87,6 +93,8 @@ include __DIR__ . '/includes/layout_head.php';
 
     <?php if ($errorMsg): ?>
       <div class="alert-error"><?php echo htmlspecialchars($errorMsg); ?></div>
+    <?php elseif ($notice): ?>
+      <div class="alert-success" role="status"><?php echo $notice; ?></div>
     <?php endif; ?>
 
     <form method="POST" action="index.php">
@@ -100,6 +108,9 @@ include __DIR__ . '/includes/layout_head.php';
       </div>
       <button type="submit" class="btn-primary">로그인</button>
     </form>
+    <div class="auth-links">
+      <a href="find-account.php">아이디 찾기</a> <a href="find-account.php?tab=password">비밀번호 찾기</a>
+    </div>
 
     <div class="social-divider"><span>또는</span></div>
     <div class="social-login-list">

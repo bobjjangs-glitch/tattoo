@@ -1,9 +1,31 @@
 <?php
 require_once __DIR__ . '/includes/admin_auth.php';
 require_once __DIR__ . '/../api/config/database.php';
+require_once __DIR__ . '/../includes/account_recovery.php';
 
 $admin = requireAdminLogin();
 $pdo = getDbConnection();
+
+// 메일을 못 받는 회원에게 전달할 재설정 링크. 만든 직후 한 번만 보여준다.
+$_SESSION['csrf_token'] = $_SESSION['csrf_token'] ?? bin2hex(random_bytes(32));
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    try {
+        if (!hash_equals($_SESSION['csrf_token'], (string)($_POST['csrf_token'] ?? ''))) throw new RuntimeException('csrf');
+        $stmt = $pdo->prepare('SELECT id, email FROM ss_users WHERE id = ? AND is_active = 1');
+        $stmt->execute([$_POST['reset_user'] ?? '']);
+        $target = $stmt->fetch() ?: throw new RuntimeException('no user');
+        ensureRecoverySchema($pdo);
+        $_SESSION['reset_link'] = ['email' => $target['email'], 'url' => createResetLink($pdo, (string)$target['id'])];
+        error_log("[admin reset link] admin={$admin['id']} user={$target['id']}");
+    } catch (Throwable $e) {
+        error_log('[admin reset link] ' . $e->getMessage());
+        $_SESSION['reset_link'] = ['error' => '재설정 링크를 만들지 못했습니다. 새로고침 후 다시 시도해주세요.'];
+    }
+    header('Location: members.php?keyword=' . urlencode((string)($_GET['keyword'] ?? '')));
+    exit;
+}
+$resetLink = $_SESSION['reset_link'] ?? null;
+unset($_SESSION['reset_link']);
 
 $keyword = trim($_GET['keyword'] ?? '');
 
@@ -55,6 +77,20 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
 
       <?php if ($loadError): ?><div class="alert-error"><?php echo htmlspecialchars($loadError); ?></div><?php endif; ?>
 
+      <?php if (isset($resetLink['error'])): ?>
+        <div class="alert-error"><?php echo htmlspecialchars($resetLink['error']); ?></div>
+      <?php elseif ($resetLink): ?>
+        <div class="alert-success">
+          <?php echo htmlspecialchars($resetLink['email']); ?> 회원의 비밀번호 재설정 링크입니다. 본인에게만 전달하세요. <?php echo RESET_MINUTES; ?>분 동안 한 번만 쓸 수 있고, 이 화면을 떠나면 다시 볼 수 없습니다.
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input type="text" readonly value="<?php echo htmlspecialchars($resetLink['url']); ?>" aria-label="재설정 링크"
+                   style="flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;padding:10px 14px;">
+            <button type="button" class="btn-secondary"
+                    onclick="const i=this.previousElementSibling;i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.resolve(document.execCommand('copy'))).then(()=>this.textContent='복사함')">복사</button>
+          </div>
+        </div>
+      <?php endif; ?>
+
       <form method="get" style="margin-bottom:16px;display:flex;gap:8px;">
         <input type="text" name="keyword" placeholder="이름, 이메일, 전화번호 검색"
                value="<?php echo htmlspecialchars($keyword); ?>"
@@ -66,12 +102,12 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
         <thead>
           <tr>
             <th>이름</th><th>이메일</th><th>전화번호</th><th>보유 매장 수</th>
-            <th>상태</th><th>가입일</th><th>최근 로그인</th>
+            <th>상태</th><th>가입일</th><th>최근 로그인</th><th>비밀번호</th>
           </tr>
         </thead>
         <tbody>
           <?php if (!$members): ?>
-            <tr><td colspan="7" class="recent-empty">조건에 맞는 회원이 없습니다.</td></tr>
+            <tr><td colspan="8" class="recent-empty">조건에 맞는 회원이 없습니다.</td></tr>
           <?php endif; ?>
           <?php foreach ($members as $m): ?>
             <tr>
@@ -86,6 +122,14 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
               </td>
               <td><?php echo htmlspecialchars(substr($m['created_at'], 0, 10)); ?></td>
               <td><?php echo $m['last_login_at'] ? htmlspecialchars(substr($m['last_login_at'], 0, 10)) : '-'; ?></td>
+              <td>
+                <?php if ($m['is_active']): ?>
+                <form method="post" action="members.php?keyword=<?php echo urlencode($keyword); ?>">
+                  <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+                  <button type="submit" name="reset_user" value="<?php echo htmlspecialchars($m['id']); ?>" class="btn-secondary">재설정 링크</button>
+                </form>
+                <?php endif; ?>
+              </td>
             </tr>
           <?php endforeach; ?>
         </tbody>
