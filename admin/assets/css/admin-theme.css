@@ -40,3 +40,8 @@
   .admin-body .page-content form[method="GET" i] { flex-wrap: wrap; }
   .admin-body .data-table td:not([data-label])::before { content: none; }
 }
+
+/* 이용 기간 연장 */
+.admin-body .extend-form { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.admin-body .extend-form input { width: 72px; min-height: 44px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; }
+.admin-body .data-table .badge, .admin-body .data-table .status-badge { white-space: nowrap; }

@@ -27,7 +27,7 @@ $stmt->execute([$storeId]);
 $store = $stmt->fetch();
 if (!$store) { http_response_code(404); die('매장을 찾을 수 없거나 접근 권한이 없습니다.'); }
 
-$stmt = $pdo->prepare('SELECT * FROM ss_customers WHERE id = ? AND store_id = ? LIMIT 1');
+$stmt = $pdo->prepare('SELECT * FROM ss_customers WHERE id = ? AND store_id = ? AND deleted_at IS NULL LIMIT 1');
 $stmt->execute([$customerId, $storeId]);
 $customer = $stmt->fetch();
 if (!$customer) { http_response_code(404); die('고객 정보를 찾을 수 없습니다.'); }
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $formPhone  = preg_replace('/\D/', '', $_POST['phone'] ?? '');
     $formGender = $_POST['gender'] ?? 'unknown';
     $memoRaw    = $_POST['memo'] ?? '';
-    $formMemo   = strip_tags($memoRaw, '<b><i><u><s><ul><ol><li><br><p><div><span>');
+    $formMemo   = cleanHtml($memoRaw);
 
     if (!$formName || mb_strlen($formName) > 100) {
         $fieldErrors['name'] = '이름을 정확히 입력해주세요.';
@@ -137,7 +137,7 @@ require_once __DIR__ . '/includes/layout_head.php';
               <button type="button" onclick="ex('undo')">↺</button>
               <button type="button" onclick="ex('redo')">↻</button>
             </div>
-            <div class="editor-body" id="memoEditor" contenteditable="true" data-placeholder="고객 관련 메모를 입력해주세요"><?php echo $formMemo; ?></div>
+            <div class="editor-body" id="memoEditor" contenteditable="true" data-placeholder="고객 관련 메모를 입력해주세요"><?php echo cleanHtml($formMemo); ?></div>
             <input type="hidden" name="memo" id="memoInput">
           </div>
 

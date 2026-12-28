@@ -206,3 +206,6 @@ select { background-color: #fff; }
 /* 이용 기간이 끝났을 때 결제 안내 */
 .expired-cta-card { background: #2F4A38; box-shadow: none; }
 .expired-cta-btn:hover { background: #E8EEE7; }
+
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.badge, .status-badge { white-space: nowrap; }

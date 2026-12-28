@@ -36,7 +36,7 @@ function createConsentLink(PDO $pdo, string $storeId, string $customerId, string
         Uuid::v4(), hash('sha256', $token), $storeId, $customerId, $templateId,
         $actor['actor_type'], $actor['actor_id'], $actor['actor_name'],
     ]);
-    return 'https://' . $_SERVER['HTTP_HOST'] . '/tattoo/consent-link.php?t=' . $token;
+    return publicUrl('consent-link.php?t=' . $token);
 }
 
 /** 아직 쓸 수 있는 링크만 찾는다. */

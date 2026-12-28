@@ -3,6 +3,9 @@ require_once __DIR__ . '/../../includes/env.php';
 
 function getDbConnection(): PDO
 {
+    static $pdo;
+    if ($pdo) return $pdo;
+
     $host   = env('DB_HOST');
     $dbname = env('DB_NAME');
     $user   = env('DB_USER');
@@ -12,7 +15,7 @@ function getDbConnection(): PDO
         throw new RuntimeException('DB 접속 정보가 .env에 설정되지 않았습니다. .env 파일을 확인하세요.');
     }
 
-    return new PDO(
+    return $pdo = new PDO(
         "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
         $user,
         $pass,

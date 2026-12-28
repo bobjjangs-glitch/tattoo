@@ -11,7 +11,7 @@ require_once __DIR__ . '/../includes/account_recovery.php';
 const RECOVER_FILE = __DIR__ . '/.recover.php';
 const RECOVER_MINUTES = 30;
 
-header('Referrer-Policy: no-referrer');
+header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
 
 $token = $_POST['t'] ?? $_GET['t'] ?? '';

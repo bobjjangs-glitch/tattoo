@@ -88,8 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = '카테고리를 입력해주세요.';
         }
 
-        $allowedTags = '<h1><h2><h3><h4><b><i><u><s><strong><em><ul><ol><li><br><p><div><span><a>';
-        $safeContent = strip_tags($content, $allowedTags);
+        $safeContent = cleanHtml($content);
 
         if (empty($errors)) {
             try {
@@ -170,6 +169,7 @@ $listStmt->execute([$storeId]);
 $templatesRaw = $listStmt->fetchAll();
 
 $templates = array_map(function ($t) use ($diagramConfig) {
+    $t['content'] = cleanHtml($t['content']);
     $t['diagram_type'] = normalizeDiagramTypeKey($t['diagram_type'] ?? 'none', $diagramConfig);
     return $t;
 }, $templatesRaw);
@@ -217,7 +217,7 @@ require_once __DIR__ . '/includes/layout_head.php';
             <div class="filter-chips">
                 <button type="button" class="filter-chip active" data-filter="all" onclick="filterByIndustry('all', this)">전체 <?php echo count($templates); ?></button>
                 <?php foreach ($industries as $ind => $cnt): ?>
-                    <button type="button" class="filter-chip" data-filter="<?php echo htmlspecialchars($ind); ?>" onclick="filterByIndustry('<?php echo htmlspecialchars($ind, ENT_QUOTES); ?>', this)">
+                    <button type="button" class="filter-chip" data-filter="<?php echo htmlspecialchars($ind); ?>" onclick="filterByIndustry(<?php echo jsArg($ind); ?>, this)">
                         <?php echo htmlspecialchars($ind); ?> <?php echo $cnt; ?>
                     </button>
                 <?php endforeach; ?>

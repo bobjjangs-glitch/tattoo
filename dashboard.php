@@ -76,6 +76,7 @@ require_once __DIR__ . '/includes/layout_head.php';
     <div class="sidebar-logo"><span class="logo-text">CareForm</span></div>
     <nav class="sidebar-nav">
       <a href="dashboard.php" class="nav-item active" aria-current="page"><?= icon('home') ?><span>매장 목록</span></a>
+      <a href="account.php" class="nav-item"><?= icon('settings') ?><span>내 계정</span></a>
     </nav>
     <div class="sidebar-footer">
       <form method="POST" action="logout.php">

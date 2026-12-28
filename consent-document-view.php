@@ -70,7 +70,7 @@ require __DIR__ . '/includes/consent_page_head.php';
         $legacyDiagram ? ['diagram_type' => 'none'] + $template : $template,
         ['매장' => $store['name'], '서명일시' => date('Y년 n월 j일 H:i', $signedAt), '고객' => $customer['name'] ?? '알 수 없음', '연락처' => $customer['phone_masked'] ?? ''],
         $checklistAnswers,
-        $document['signature_image_url'] ?? ''
+        consentSignatureData($document['signature_image_url'])
     ); ?>
     <?php if ($legacyDiagram):
         $diagramType = $template['diagram_type'] ?? 'none';

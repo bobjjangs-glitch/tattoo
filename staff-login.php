@@ -31,12 +31,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $storeId !== '') {
         $stmt->execute([$storeId, $email]);
         $staff = $stmt->fetch();
 
-        if (!$staff) {
+        if (!$staff || !password_verify($password, $staff['password_hash'])) {
             recordStoreLoginAttempt($pdo, $storeId, $ip, false);
-            $loginError = '해당 매장에 등록된 이메일이 아닙니다.';
-        } elseif (!password_verify($password, $staff['password_hash'])) {
-            recordStoreLoginAttempt($pdo, $storeId, $ip, false);
-            $loginError = '비밀번호가 일치하지 않습니다.';
+            $loginError = '이메일 또는 비밀번호가 일치하지 않습니다.';
         } elseif (!$staff['is_active']) {
             recordStoreLoginAttempt($pdo, $storeId, $ip, false);
             $loginError = '비활성화된 계정입니다. 매장 대표에게 문의해주세요.';
@@ -44,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $storeId !== '') {
             recordStoreLoginAttempt($pdo, $storeId, $ip, true);
 
             // ⚠ 핵심 수정: 이전에 남아있을 수 있는 대표(오너) 세션 값을 반드시 제거
-            unset($_SESSION['user_id'], $_SESSION['user_email'], $_SESSION['user_name']);
+            unset($_SESSION['user_id'], $_SESSION['user_email'], $_SESSION['user_name'], $_SESSION['account_keys']);
 
             session_regenerate_id(true);
             $_SESSION['staff_id'] = $staff['id'];

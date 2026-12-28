@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phone = preg_replace('/\D/', '', $_POST['phone'] ?? '');
     $gender = $_POST['gender'] ?? 'unknown';
     $memoRaw = $_POST['memo'] ?? '';
-    $memo = strip_tags($memoRaw, '<b><i><u><s><ul><ol><li><br><p><div><span>');
+    $memo = cleanHtml($memoRaw);
 
     if (!$name || mb_strlen($name) > 100) {
         $fieldErrors['name'] = '이름을 정확히 입력해주세요.';

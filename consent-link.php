@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/plan_guard.php';
 require_once __DIR__ . '/includes/consent_form.php';
 require_once __DIR__ . '/includes/consent_link.php';
 
-header('Referrer-Policy: no-referrer');
+header('Referrer-Policy: same-origin');
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Frame-Options: DENY');
 header('Cache-Control: no-store');
@@ -115,7 +115,7 @@ require __DIR__ . '/includes/consent_page_head.php';
   <p class="cf-tip no-print">이 링크로 <?= date('n월 j일 H:i', strtotime($link['expires_at'])) ?>까지 다시 볼 수 있습니다. 카카오톡에서 저장이 안 되면 링크를 크롬이나 사파리에서 열어 주세요.</p>
   <?php renderConsentForm($template,
       ['매장' => $store['name'], '서명일시' => date('Y년 n월 j일 H:i', $signedAt), '고객' => $customer['name'], '연락처' => $customer['phone_masked']],
-      $answers, $document['signature_image_url']); ?>
+      $answers, consentSignatureData($document['signature_image_url'])); ?>
   <div class="cf-proof">문서 번호 <?= ch($document['id']) ?><br>검증값(SHA-256) <?= ch($answers['_hash'] ?? '') ?></div>
 
 <?php else: ?>

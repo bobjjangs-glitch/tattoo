@@ -27,7 +27,7 @@ function requireStoreAccess(PDO $pdo, string $storeId): array {
     }
 
     // 1) 오너 세션 확인
-    if (isset($_SESSION['user_id'])) {
+    if (hasValidAccount('user')) {
         $stmt = $pdo->prepare('SELECT id FROM ss_stores WHERE id = ? AND owner_id = ?');
         $stmt->execute([$storeId, $_SESSION['user_id']]);
         if ($stmt->fetch()) {
@@ -42,10 +42,10 @@ function requireStoreAccess(PDO $pdo, string $storeId): array {
 
     // 2) 직원 세션 확인
     if (isset($_SESSION['staff_id']) && ($_SESSION['staff_store_id'] ?? '') === $storeId) {
-        $stmt = $pdo->prepare('SELECT id, name, role, is_active FROM ss_store_staff WHERE id = ? AND store_id = ?');
+        $stmt = $pdo->prepare('SELECT id, name, role, is_active, password_hash FROM ss_store_staff WHERE id = ? AND store_id = ?');
         $stmt->execute([$_SESSION['staff_id'], $storeId]);
         $staff = $stmt->fetch();
-        if ($staff && $staff['is_active']) {
+        if ($staff && $staff['is_active'] && isSamePassword('staff' . $staff['id'], $staff['password_hash'])) {
             return [
                 'actor_type' => 'staff',
                 'actor_id'   => $staff['id'],
@@ -76,6 +76,40 @@ function renderSuspendedNotice(): void {
     </div></div></body></html>';
     exit;
 }
+
+/** 접근 로그 화면에 보여줄 이름 */
+const ACCESS_LOG_LABELS = [
+    'view_customer_list' => '고객 목록 봄',
+    'register_customer' => '고객 등록',
+    'update_customer' => '고객 정보 수정',
+    'delete_customer' => '고객 삭제',
+    'view_consent_select' => '동의서 양식 선택',
+    'sign_consent' => '동의서 서명 받음',
+    'view_signed_consent' => '서명한 동의서 봄',
+    'view_consent_history' => '동의서 내역 봄',
+    'delete_signed_consent' => '서명한 동의서 삭제',
+    'create_consent_link' => '서명 링크 만듦',
+    'cancel_consent_link' => '서명 링크 닫음',
+    'view_consent_templates' => '동의서 양식 봄',
+    'create_consent_template' => '동의서 양식 추가',
+    'update_consent_template' => '동의서 양식 수정',
+    'toggle_consent_template' => '동의서 양식 사용 변경',
+    'delete_consent_template' => '동의서 양식 삭제',
+    'view_photos' => '시술 사진 봄',
+    'add_photo' => '시술 사진 추가',
+    'delete_photo' => '시술 사진 삭제',
+    'register_sale' => '매출 등록',
+    'delete_sale' => '매출 삭제',
+    'view_booking_board' => '예약판 봄',
+    'view_booking_create_form' => '예약 등록 화면 봄',
+    'view_booking_edit_form' => '예약 수정 화면 봄',
+    'booking_create' => '예약 등록',
+    'booking_update' => '예약 수정',
+    'booking_status' => '예약 상태 변경',
+    'booking_delete' => '예약 삭제',
+    'export_customers' => '고객 엑셀 받음',
+    'export_sales' => '매출 엑셀 받음',
+];
 
 /**
  * 접근/행동 로그 기록. 실패해도 화면이 죽지 않도록 방어 처리.

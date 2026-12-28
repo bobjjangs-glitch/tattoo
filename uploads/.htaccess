@@ -1,0 +1,7 @@
+# 서명, 사업자등록증, 사진은 PHP가 권한을 확인한 뒤 보내 준다.
+<IfModule mod_authz_core.c>
+Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+Deny from all
+</IfModule>

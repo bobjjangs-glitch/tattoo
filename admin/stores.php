@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/admin_auth.php';
 require_once __DIR__ . '/../api/config/database.php';
+require_once __DIR__ . '/../includes/bank_transfer.php';
 
 $admin = requireAdminLogin();
 $pdo = getDbConnection();
@@ -19,9 +20,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Throwable $e) { $actionError = '처리 중 오류가 발생했습니다.'; }
     } elseif ($action === 'activate' && $storeId !== '') {
         try {
-            $pdo->prepare("UPDATE ss_stores SET plan_status = 'active' WHERE id = ?")->execute([$storeId]);
-            $actionMsg = '매장 이용이 재개되었습니다.';
+            // 남은 기간이 있을 때만 원래 상태로 되돌린다. 기간이 끝난 매장은 연장해야 열린다.
+            $stmt = $pdo->prepare("UPDATE ss_stores SET plan_status = IF(plan_expires_at > NOW(), 'active', 'trial')
+                WHERE id = ? AND (plan_expires_at > NOW() OR (plan_expires_at IS NULL AND trial_ends_at > NOW()))");
+            $stmt->execute([$storeId]);
+            if ($stmt->rowCount()) $actionMsg = '매장 이용이 재개되었습니다.';
+            else $actionError = '이용 기간이 끝난 매장입니다. 연장할 일수를 넣고 연장을 눌러주세요.';
         } catch (Throwable $e) { $actionError = '처리 중 오류가 발생했습니다.'; }
+    } elseif ($action === 'extend' && $storeId !== '') {
+        $days = (int)($_POST['days'] ?? 0);
+        try {
+            if ($days < 1 || $days > 365) $actionError = '연장 일수는 1일부터 365일까지 넣을 수 있습니다.';
+            else $actionMsg = '이용 기간을 ' . substr(extendStore($pdo, $storeId, $days), 0, 10) . '까지 늘렸습니다.';
+        } catch (Throwable $e) { error_log('[admin extend] ' . $e->getMessage()); $actionError = '처리 중 오류가 발생했습니다.'; }
     } elseif ($action === 'delete' && $storeId !== '') {
         $confirmText = trim($_POST['confirm_text'] ?? '');
         if ($confirmText !== 'DELETE') {
@@ -39,7 +50,7 @@ $keyword = trim($_GET['keyword'] ?? '');
 $statusFilter = $_GET['status'] ?? '';
 
 $sql = "SELECT s.id, s.name, s.owner_name, s.phone, s.business_number, s.plan_status,
-               s.trial_ends_at, s.created_at, u.email AS owner_email
+               s.trial_ends_at, s.plan_expires_at, s.created_at, u.email AS owner_email
         FROM ss_stores s LEFT JOIN ss_users u ON u.id = s.owner_id WHERE 1=1";
 $params = [];
 if ($keyword !== '') {
@@ -88,23 +99,30 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
 
       <table class="data-table">
         <thead>
-          <tr><th>매장명</th><th>대표자</th><th>대표 이메일</th><th>사업자번호</th><th>상태</th><th>가입일</th><th>관리</th></tr>
+          <tr><th>매장명</th><th>대표자</th><th>대표 이메일</th><th>사업자번호</th><th>상태</th><th>가입일</th><th>만료일</th><th>관리</th></tr>
         </thead>
         <tbody>
           <?php if (!$stores): ?>
-            <tr><td colspan="7" class="recent-empty">조건에 맞는 매장이 없습니다.</td></tr>
+            <tr><td colspan="8" class="recent-empty">조건에 맞는 매장이 없습니다.</td></tr>
           <?php endif; ?>
           <?php foreach ($stores as $s): ?>
             <tr>
               <td><?php echo htmlspecialchars($s['name']); ?></td>
               <td><?php echo htmlspecialchars($s['owner_name'] ?: '-'); ?></td>
               <td><?php echo htmlspecialchars($s['owner_email'] ?: '-'); ?></td>
-              <td><?php echo htmlspecialchars($s['business_number']); ?></td>
+              <td><?php echo htmlspecialchars((string)$s['business_number']); ?></td>
               <td><span class="status-badge <?php echo htmlspecialchars($s['plan_status']); ?>">
                 <?php echo $s['plan_status'] === 'trial' ? '체험중' : ($s['plan_status'] === 'active' ? '운영 중' : '중지됨'); ?>
               </span></td>
               <td><?php echo htmlspecialchars(substr($s['created_at'], 0, 10)); ?></td>
-              <td style="white-space:nowrap;">
+              <td><?php echo htmlspecialchars(substr((string)($s['plan_expires_at'] ?? $s['trial_ends_at']), 0, 10) ?: '-'); ?></td>
+              <td>
+                <form method="post" class="extend-form">
+                  <input type="hidden" name="action" value="extend">
+                  <input type="hidden" name="store_id" value="<?php echo htmlspecialchars($s['id']); ?>">
+                  <input type="number" name="days" value="30" min="1" max="365" required aria-label="연장 일수"><span>일</span>
+                  <button type="submit" class="btn-mini">연장</button>
+                </form>
                 <?php if ($s['plan_status'] !== 'suspended'): ?>
                   <form method="post" style="display:inline;" onsubmit="return confirm('이 매장의 서비스 이용을 즉시 중지하시겠습니까?');">
                     <input type="hidden" name="action" value="suspend">
@@ -118,7 +136,7 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
                     <button type="submit" class="btn-mini">재개</button>
                   </form>
                 <?php endif; ?>
-                <button type="button" class="btn-mini danger" onclick="openDeleteModal('<?php echo htmlspecialchars($s['id'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($s['name'], ENT_QUOTES); ?>')">삭제</button>
+                <button type="button" class="btn-mini danger" onclick="openDeleteModal(<?php echo jsArg($s['id']); ?>, <?php echo jsArg($s['name']); ?>)">삭제</button>
               </td>
             </tr>
           <?php endforeach; ?>

@@ -150,6 +150,7 @@ require_once __DIR__ . '/includes/layout_head.php';
     <div class="page-content">
       <div class="page-header">
         <h1 class="page-title">매출 관리</h1>
+        <?php if ($actorRole === 'owner'): ?><a href="export.php?type=sales&id=<?php echo urlencode($storeId); ?>" class="btn-line">엑셀로 받기</a><?php endif; ?>
       </div>
 
       <?php if (isset($_GET['created'])): ?>
@@ -278,7 +279,7 @@ require_once __DIR__ . '/includes/layout_head.php';
                 <td>
                   <?php if ($canDelete): ?>
                     <button type="button" class="btn-mini danger"
-                      onclick="openDeleteSaleModal('<?php echo htmlspecialchars($s['id'], ENT_QUOTES); ?>', <?php echo (int)$s['amount']; ?>)">삭제</button>
+                      onclick="openDeleteSaleModal(<?php echo jsArg($s['id']); ?>, <?php echo (int)$s['amount']; ?>)">삭제</button>
                   <?php else: ?>
                     -
                   <?php endif; ?>

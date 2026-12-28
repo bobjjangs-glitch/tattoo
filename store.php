@@ -88,7 +88,10 @@ require_once __DIR__ . '/includes/layout_head.php';
         <div class="page-content">
             <div class="page-header">
                 <h1 class="page-title">고객 목록</h1>
-                <a href="customer-register.php?id=<?php echo urlencode($storeId); ?>" class="btn-primary" style="width:auto;padding:11px 22px;">+ 고객 등록</a>
+                <div class="page-actions">
+                    <?php if ($actorRole === 'owner'): ?><a href="export.php?type=customers&id=<?php echo urlencode($storeId); ?>" class="btn-line">엑셀로 받기</a><?php endif; ?>
+                    <a href="customer-register.php?id=<?php echo urlencode($storeId); ?>" class="btn-primary" style="width:auto;padding:11px 22px;">+ 고객 등록</a>
+                </div>
             </div>
 
             <?php if (isset($_GET['created'])): ?>
@@ -150,7 +153,7 @@ require_once __DIR__ . '/includes/layout_head.php';
                                     <a href="customer-edit.php?id=<?php echo urlencode($storeId); ?>&customer_id=<?php echo urlencode($c['id']); ?>" class="btn-mini">수정</a>
                                     <?php if ($canDelete): ?>
                                         <button type="button" class="btn-mini danger"
-                                            onclick="openDeleteModal('<?php echo htmlspecialchars($c['id'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($c['name'], ENT_QUOTES); ?>', <?php echo $signedCount; ?>)">삭제</button>
+                                            onclick="openDeleteModal(<?php echo jsArg($c['id']); ?>, <?php echo jsArg($c['name']); ?>, <?php echo $signedCount; ?>)">삭제</button>
                                     <?php endif; ?>
                                 </td>
                             </tr>

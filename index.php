@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->prepare('UPDATE ss_users SET last_login_at = NOW() WHERE id = ?')->execute([$user['id']]);
 
                     // ⚠ 핵심 수정: 이전에 남아있을 수 있는 직원(staff) 세션 값을 반드시 제거
-                    unset($_SESSION['staff_id'], $_SESSION['staff_store_id'], $_SESSION['staff_name']);
+                    unset($_SESSION['staff_id'], $_SESSION['staff_store_id'], $_SESSION['staff_name'], $_SESSION['account_keys']);
 
                     session_regenerate_id(true);
                     $_SESSION['user_id'] = $user['id'];

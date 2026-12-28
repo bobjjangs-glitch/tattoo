@@ -33,6 +33,18 @@ function requestTransfer(PDO $pdo, array $store, string $depositor, int $amount)
     });
 }
 
+/** 관리자가 이용 기간을 늘린다. 남은 기간이 있으면 그 뒤에 붙인다. */
+function extendStore(PDO $pdo, string $storeId, int $days): string {
+    $stmt = $pdo->prepare('SELECT * FROM ss_stores WHERE id = ?');
+    $stmt->execute([$storeId]);
+    $store = $stmt->fetch() ?: throw new RuntimeException('매장이 없습니다.');
+    // 중지된 매장도 남은 기간을 잃지 않게 저장된 만료일을 직접 본다
+    $until = date('Y-m-d H:i:s', strtotime(max($store['plan_expires_at'] ?? $store['trial_ends_at'] ?? '', date('Y-m-d H:i:s')) . " +$days days"));
+    $pdo->prepare("UPDATE ss_stores SET plan = 'basic', plan_status = 'active', plan_expires_at = ?, renewal_notice_sent = 0 WHERE id = ?")->execute([$until, $storeId]);
+    recordBillingHistory($pdo, $storeId, getPlatformSetting($pdo, 'plan_name', '스탠다드 플랜'), 0, 'paid', "관리자 {$days}일 연장");
+    return $until;
+}
+
 /** 입금을 확인하거나 반려한다. 남은 이용 기간이 있으면 그 뒤로 한 달을 붙인다. */
 function resolveTransfer(PDO $pdo, int $id, bool $confirmed, string $adminId): bool {
     $pdo->beginTransaction();

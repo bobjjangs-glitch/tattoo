@@ -4,6 +4,7 @@ require_once __DIR__ . '/api/config/database.php';
 
 $user = requireLogin();
 require_once __DIR__ . '/includes/plan_guard.php';
+require_once __DIR__ . '/includes/support.php';
 $pdo = getDbConnection();
 
 $storeId = $_GET['id'] ?? '';
@@ -45,9 +46,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'chang
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'upload_cert' && !empty($_FILES['cert']['name'])) {
     $file = $_FILES['cert'];
-    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'pdf'], true)) {
-        $certError = 'jpg, png, pdf 파일만 업로드할 수 있습니다.';
+    // 파일 이름이 아니라 내용으로 형식을 확인한다.
+    $isUploaded = is_uploaded_file($file['tmp_name']);
+    $isPdf = $isUploaded && file_get_contents($file['tmp_name'], false, null, 0, 5) === '%PDF-';
+    $ext = $isPdf ? 'pdf' : ([IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png'][$isUploaded ? (@getimagesize($file['tmp_name'])[2] ?? 0) : 0] ?? '');
+    if ($ext === '') {
+        $certError = '10MB 이하의 jpg, png, pdf 파일만 업로드할 수 있습니다.';
     } elseif ($file['size'] > 10 * 1024 * 1024) {
         $certError = '파일 크기는 10MB 이하만 가능합니다.';
     } else {
@@ -60,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'uploa
                 $oldPath = __DIR__ . '/' . $store['business_cert_path'];
                 if (is_file($oldPath)) { @unlink($oldPath); }
             }
-            $newName = 'cert_' . time() . '.' . $ext;
+            $newName = 'cert_' . bin2hex(random_bytes(8)) . '.' . $ext;
             if (move_uploaded_file($file['tmp_name'], $uploadDir . $newName)) {
                 $newRelPath = 'uploads/business-certs/' . $storeId . '/' . $newName;
                 $stmt = $pdo->prepare('UPDATE ss_stores SET business_cert_path = ? WHERE id = ?');
@@ -100,8 +104,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_s
     $pw = $_POST['staff_password'] ?? '';
     $role = ($_POST['staff_role'] ?? 'staff') === 'admin' ? 'admin' : 'staff';
 
-    if ($name === '' || $email === '' || strlen($pw) < 4) {
-        $staffError = '이름, 이메일, 4자리 이상 비밀번호를 모두 입력해주세요.';
+    if ($name === '' || $email === '' || strlen($pw) < 8) {
+        $staffError = '이름, 이메일, 8자리 이상 비밀번호를 모두 입력해주세요.';
     } else {
         try {
             $dupStmt = $pdo->prepare('SELECT id FROM ss_store_staff WHERE store_id = ? AND email = ?');
@@ -133,6 +137,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggl
     }
 }
 
+// ── 직원 비밀번호 재설정: 임시 비밀번호를 만들어 한 번만 보여준다 ──
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'reset_staff') {
+    $tempPw = bin2hex(random_bytes(5));
+    $stmt = $pdo->prepare('UPDATE ss_store_staff SET password_hash = ? WHERE id = ? AND store_id = ?');
+    $stmt->execute([password_hash($tempPw, PASSWORD_BCRYPT, ['cost' => 12]), $_POST['staff_id'] ?? '', $storeId]);
+    if ($stmt->rowCount()) $staffSuccess = "새 비밀번호는 {$tempPw} 입니다. 지금만 보이니 바로 직원에게 전달해주세요.";
+    else $staffError = '직원을 찾을 수 없습니다.';
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete_store') {
     $confirmPw = $_POST['delete_password'] ?? '';
     if (!password_verify($confirmPw, $store['admin_password_hash'])) {
@@ -140,6 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
     } else {
         $stmt = $pdo->prepare('DELETE FROM ss_stores WHERE id = ? AND owner_id = ?');
         $stmt->execute([$storeId, $user['id']]);
+        if (!empty($store['business_cert_path'])) @unlink(__DIR__ . '/' . $store['business_cert_path']);
         header('Location: dashboard.php');
         exit;
     }
@@ -206,7 +220,7 @@ require_once __DIR__ . '/includes/layout_head.php';
               <span class="cert-card-filename"><?php echo htmlspecialchars(basename($store['business_cert_path'])); ?></span>
             </div>
             <div class="cert-card-actions">
-              <a href="<?php echo htmlspecialchars($store['business_cert_path']); ?>" target="_blank" class="btn-mini">파일 보기</a>
+              <a href="store-cert.php?id=<?php echo urlencode($storeId); ?>" target="_blank" class="btn-mini">파일 보기</a>
               <label class="btn-mini" for="certInput" style="cursor:pointer;">다시 업로드</label>
               <button type="button" class="btn-mini" style="color:var(--danger);border-color:var(--danger);" onclick="document.getElementById('certDeleteModal').style.display='flex'">삭제</button>
             </div>
@@ -241,20 +255,25 @@ require_once __DIR__ . '/includes/layout_head.php';
             <thead><tr><th>이름</th><th>이메일</th><th>권한</th><th>상태</th><th>로그인 링크</th><th>관리</th></tr></thead>
             <tbody>
               <?php foreach ($staffList as $s): ?>
-                <?php $staffLoginUrl = 'https://' . $_SERVER['HTTP_HOST'] . '/tattoo/staff-login.php?store_id=' . urlencode($storeId); ?>
+                <?php $staffLoginUrl = publicUrl('staff-login.php?store_id=' . urlencode($storeId)); ?>
                 <tr>
                   <td><?php echo htmlspecialchars($s['name']); ?></td>
                   <td><?php echo htmlspecialchars($s['email']); ?></td>
                   <td><?php echo $s['role'] === 'admin' ? '관리자' : '일반 직원'; ?></td>
                   <td><span class="badge <?php echo $s['is_active'] ? 'badge-active' : 'badge-inactive'; ?>"><?php echo $s['is_active'] ? '활성' : '비활성'; ?></span></td>
                   <td>
-                    <button type="button" class="btn-mini" onclick="copyStaffLink('<?php echo htmlspecialchars($staffLoginUrl, ENT_QUOTES); ?>', this)">링크 복사</button>
+                    <button type="button" class="btn-mini" onclick="copyStaffLink(<?php echo jsArg($staffLoginUrl); ?>, this)">링크 복사</button>
                   </td>
                   <td>
                     <form method="post" style="display:inline;">
                       <input type="hidden" name="action" value="toggle_staff">
                       <input type="hidden" name="staff_id" value="<?php echo htmlspecialchars($s['id']); ?>">
                       <button type="submit" class="btn-mini"><?php echo $s['is_active'] ? '비활성화' : '활성화'; ?></button>
+                    </form>
+                    <form method="post" style="display:inline;" onsubmit="return confirm('이 직원의 비밀번호를 새로 만들까요? 기존 비밀번호는 바로 쓸 수 없게 됩니다.');">
+                      <input type="hidden" name="action" value="reset_staff">
+                      <input type="hidden" name="staff_id" value="<?php echo htmlspecialchars($s['id']); ?>">
+                      <button type="submit" class="btn-mini">비밀번호 재설정</button>
                     </form>
                   </td>
                 </tr>
@@ -267,7 +286,7 @@ require_once __DIR__ . '/includes/layout_head.php';
           <input type="hidden" name="action" value="add_staff">
           <div class="form-group"><label>이름 *</label><input type="text" name="staff_name" required></div>
           <div class="form-group"><label>이메일 *</label><input type="email" name="staff_email" required></div>
-          <div class="form-group"><label>비밀번호 *</label><input type="password" name="staff_password" placeholder="4자리 이상" required></div>
+          <div class="form-group"><label>비밀번호 *</label><input type="password" name="staff_password" placeholder="8자리 이상" minlength="8" autocomplete="new-password" required></div>
           <div class="form-group">
             <label>권한 *</label>
             <select name="staff_role">
@@ -293,7 +312,7 @@ require_once __DIR__ . '/includes/layout_head.php';
                   <td><?php echo htmlspecialchars(date('Y-m-d H:i', strtotime($log['created_at']))); ?></td>
                   <td><?php echo htmlspecialchars($log['actor_name']); ?></td>
                   <td><?php echo $log['actor_type'] === 'owner' ? '대표' : '직원'; ?></td>
-                  <td><?php echo htmlspecialchars($log['action']); ?></td>
+                  <td><?php echo htmlspecialchars(ACCESS_LOG_LABELS[$log['action']] ?? $log['action']); ?></td>
                 </tr>
               <?php endforeach; ?>
             </tbody>

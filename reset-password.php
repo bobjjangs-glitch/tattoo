@@ -8,7 +8,7 @@ require_once __DIR__ . '/api/config/database.php';
 require_once __DIR__ . '/includes/account_recovery.php';
 
 // 주소에 토큰이 있으므로 다른 사이트로 새거나 저장되지 않게 한다.
-header('Referrer-Policy: no-referrer');
+header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
 
 $token = $_POST['t'] ?? $_GET['t'] ?? '';

@@ -33,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     recordAdminLoginAttempt($pdo, $email, $ip, true);
                     $pdo->prepare('UPDATE ss_admin_users SET last_login_at = NOW() WHERE id = ?')->execute([$admin['id']]);
+                    unset($_SESSION['account_keys']);
                     session_regenerate_id(true);
                     $_SESSION['admin_id'] = $admin['id'];
                     $_SESSION['admin_email'] = $admin['email'];

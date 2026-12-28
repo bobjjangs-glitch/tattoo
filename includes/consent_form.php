@@ -1,5 +1,6 @@
 <?php
 /** 동의서 공용 엔진: 서명·미리보기·보관본이 모두 이 파일로 그려진다. */
+require_once __DIR__ . '/support.php';
 
 const CONSENT_MODES = [
     'pick'     => '하나 이상 선택',
@@ -110,6 +111,13 @@ function consentSignaturePng($dataUrl): ?string
     $png = base64_decode(substr($dataUrl, strlen($prefix)), true);
     $info = $png ? @getimagesizefromstring($png) : false;
     return $info && $info[2] === IMAGETYPE_PNG ? $png : null;
+}
+
+/** 서명 이미지를 화면에 바로 넣을 수 있는 형태로 읽는다. 파일 주소로는 열 수 없다. */
+function consentSignatureData(?string $url): string
+{
+    $png = @file_get_contents(__DIR__ . '/../uploads/signatures/' . basename((string)$url));
+    return $png ? 'data:image/png;base64,' . base64_encode($png) : '';
 }
 
 /** 양식·응답·서명을 묶은 SHA-256. DB가 JSON 키 순서를 바꿔도 같은 값이 나오도록 정렬한 뒤 계산한다. */
@@ -256,7 +264,7 @@ function renderConsentForm(array $template, array $info, ?array $answers = null,
   <?php if (trim(strip_tags($template['content'] ?? '')) !== ''): ?>
   <section class="cf-section">
     <?php $heading('시술 안내', $readOnly ? '' : '서명하기 전에 꼭 읽어 주세요.'); ?>
-    <div class="cf-text"><?= $template['content'] ?></div>
+    <div class="cf-text"><?= cleanHtml($template['content']) ?></div>
   </section>
   <?php endif; ?>
 
