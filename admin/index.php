@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <title>관리자 로그인 - CareForm Admin</title>
 <link rel="stylesheet" href="/tattoo/assets/css/common.css">
 <link rel="stylesheet" href="/tattoo/assets/css/theme-brand.css">
-<link rel="stylesheet" href="/tattoo/assets/css/admin-theme.css">
+<link rel="stylesheet" href="/tattoo/admin/assets/css/admin-theme.css?v=<?= filemtime(__DIR__ . '/assets/css/admin-theme.css') ?>">
 </head>
 <body>
 <div class="auth-page admin-auth-page">

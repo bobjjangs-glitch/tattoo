@@ -76,7 +76,7 @@ $e = fn($value) => htmlspecialchars((string)$value);
 <title>관리자 비밀번호 재설정 - CareForm Admin</title>
 <link rel="stylesheet" href="/tattoo/assets/css/common.css">
 <link rel="stylesheet" href="/tattoo/assets/css/theme-brand.css">
-<link rel="stylesheet" href="/tattoo/assets/css/admin-theme.css">
+<link rel="stylesheet" href="/tattoo/admin/assets/css/admin-theme.css?v=<?= filemtime(__DIR__ . '/assets/css/admin-theme.css') ?>">
 </head>
 <body>
 <div class="auth-page admin-auth-page">

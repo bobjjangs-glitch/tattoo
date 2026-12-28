@@ -109,7 +109,7 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
                   <form method="post" style="display:inline;" onsubmit="return confirm('이 매장의 서비스 이용을 즉시 중지하시겠습니까?');">
                     <input type="hidden" name="action" value="suspend">
                     <input type="hidden" name="store_id" value="<?php echo htmlspecialchars($s['id']); ?>">
-                    <button type="submit" class="btn-mini" style="color:var(--danger);border-color:var(--danger);">중지</button>
+                    <button type="submit" class="btn-mini danger">중지</button>
                   </form>
                 <?php else: ?>
                   <form method="post" style="display:inline;">
@@ -118,7 +118,7 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
                     <button type="submit" class="btn-mini">재개</button>
                   </form>
                 <?php endif; ?>
-                <button type="button" class="btn-mini" onclick="openDeleteModal('<?php echo htmlspecialchars($s['id'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($s['name'], ENT_QUOTES); ?>')">삭제</button>
+                <button type="button" class="btn-mini danger" onclick="openDeleteModal('<?php echo htmlspecialchars($s['id'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($s['name'], ENT_QUOTES); ?>')">삭제</button>
               </td>
             </tr>
           <?php endforeach; ?>

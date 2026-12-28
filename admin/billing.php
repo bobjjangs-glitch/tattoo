@@ -16,12 +16,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $isConfirm = ($_POST['action'] ?? '') === 'confirm';
     $resolved = hash_equals($_SESSION['csrf_token'], (string)($_POST['csrf_token'] ?? ''))
         && resolveTransfer($pdo, (int)($_POST['transfer_id'] ?? 0), $isConfirm, (string)$admin['id']);
+    $_SESSION['transfer_flash_class'] = $resolved ? 'alert-success' : 'alert-error';
     $_SESSION['transfer_flash'] = $resolved ? ($isConfirm ? '입금을 확인하고 이용 기간을 한 달 늘렸습니다.' : '입금 요청을 반려했습니다.') : '이미 처리했거나 화면이 만료되었습니다.';
     header('Location: billing.php');
     exit;
 }
 $flash = $_SESSION['transfer_flash'] ?? null;
-unset($_SESSION['transfer_flash']);
+$flashClass = $_SESSION['transfer_flash_class'] ?? 'alert-success';
+unset($_SESSION['transfer_flash'], $_SESSION['transfer_flash_class']);
 $transfers = $pdo->query("SELECT t.*, s.name AS store_name FROM ss_bank_transfers t JOIN ss_stores s ON BINARY s.id = BINARY t.store_id WHERE t.status = 'requested' ORDER BY t.created_at")->fetchAll();
 
 $keyword = trim($_GET['keyword'] ?? '');
@@ -87,7 +89,7 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
     <header class="dashboard-header"><span><?php echo htmlspecialchars($admin['name']); ?>님 (최고관리자)</span></header>
     <div class="page-content">
       <div class="page-header"><h1 class="page-title">결제 내역</h1></div>
-      <?php if ($flash): ?><div class="alert-success" role="status"><?php echo htmlspecialchars($flash); ?></div><?php endif; ?>
+      <?php if ($flash): ?><div class="<?php echo $flashClass; ?>" role="status"><?php echo htmlspecialchars($flash); ?></div><?php endif; ?>
 
       <?php if ($transfers): ?>
       <div class="settings-section">
@@ -105,8 +107,8 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
                 <td><form method="post" style="display:flex;gap:6px;">
                   <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                   <input type="hidden" name="transfer_id" value="<?php echo (int)$transfer['id']; ?>">
-                  <button type="submit" name="action" value="confirm" class="btn-mini" style="white-space:nowrap;">입금 확인</button>
-                  <button type="submit" name="action" value="reject" class="btn-mini danger" style="white-space:nowrap;background:none;" onclick="return confirm('입금되지 않은 요청으로 반려할까요?')">반려</button>
+                  <button type="submit" name="action" value="confirm" class="btn-mini primary">입금 확인</button>
+                  <button type="submit" name="action" value="reject" class="btn-mini danger" onclick="return confirm('입금되지 않은 요청으로 반려할까요?')">반려</button>
                 </form></td>
               </tr>
             <?php endforeach; ?>
