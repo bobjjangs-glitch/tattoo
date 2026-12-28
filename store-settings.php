@@ -5,6 +5,7 @@ require_once __DIR__ . '/api/config/database.php';
 $user = requireLogin();
 require_once __DIR__ . '/includes/plan_guard.php';
 require_once __DIR__ . '/includes/support.php';
+require_once __DIR__ . '/includes/staff_auth.php';
 $pdo = getDbConnection();
 
 $storeId = $_GET['id'] ?? '';
