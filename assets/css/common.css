@@ -400,7 +400,7 @@ ul, ol { list-style: none; }
 .detail-card h3 { margin-top: 24px; margin-bottom: 8px; font-size: 15px; }
 
 /* ===== 플로팅 문의 위젯 ===== */
-.floating-chat { position: fixed; right: 24px; bottom: 24px; z-index: 90; }
+.floating-chat { position: fixed; right: 24px; bottom: 24px; z-index: 999; }
 .floating-chat-btn { background: #4f46e5; color: #fff; border: none; border-radius: 999px; padding: 12px 20px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(79,70,229,0.35); }
 .floating-chat-btn:hover { background: #4338ca; }
 .floating-chat-panel { display: none; position: absolute; right: 0; bottom: 60px; width: 260px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); overflow: hidden; }

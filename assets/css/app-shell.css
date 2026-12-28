@@ -199,3 +199,6 @@ select { background-color: #fff; }
   .bars i { transform-origin: bottom; animation: bar-grow .6s cubic-bezier(.2,.8,.2,1) both; }
 }
 @keyframes bar-grow { from { transform: scaleY(0); } }
+
+/* 문의하기 버튼이 열린 창의 버튼을 가리지 않게 한다 */
+.floating-chat { z-index: 90; }
