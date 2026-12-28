@@ -91,6 +91,7 @@ require_once __DIR__ . '/includes/layout_head.php';
       <?php if ($error): ?><div class="alert-error" role="alert"><?= $e($error) ?></div><?php endif; ?>
       <div class="settings-section">
         <h2>가입 정보</h2>
+        <div class="plan-info-row"><span class="label">이름</span><span class="value"><?= $e($user['name']) ?></span></div>
         <div class="plan-info-row"><span class="label">이메일</span><span class="value"><?= $needsEmail ? '등록되지 않음' : $e($account['email']) ?></span></div>
         <div class="plan-info-row"><span class="label">전화번호</span><span class="value"><?= $e($account['phone'] ?: '-') ?></span></div>
         <?php if ($needsEmail): ?>
