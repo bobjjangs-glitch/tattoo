@@ -33,6 +33,7 @@ if ($link) {
     $customer = $find('SELECT id, name, phone_masked FROM ss_customers WHERE id = ? AND store_id = ? AND deleted_at IS NULL', [$link['customer_id'], $link['store_id']]);
 }
 
+if ($store) syncStorePlanStatus($pdo, $store);
 $view = $store && $customer && !isStorePlanExpired($store) ? 'phone' : 'closed';
 $errors = [];
 $justSigned = false;

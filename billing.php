@@ -107,7 +107,7 @@ require_once __DIR__ . '/includes/layout_head.php';
             </span>
           </span></div>
           <div class="plan-info-row"><span class="label">시작일</span><span class="value"><?php echo substr($store['created_at'], 0, 10); ?></span></div>
-          <div class="plan-info-row"><span class="label">만료일</span><span class="value"><?php echo substr((string)($store['plan_status'] === 'trial' ? $store['trial_ends_at'] : $store['plan_expires_at']), 0, 10) ?: '-'; ?></span></div>
+          <div class="plan-info-row"><span class="label">만료일</span><span class="value"><?php echo substr((string)($store['plan_status'] === 'trial' ? $store['trial_ends_at'] : ($store['plan_expires_at'] ?? $store['trial_ends_at'])), 0, 10) ?: '-'; ?></span></div>
         </div>
       </div>
 

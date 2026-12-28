@@ -2,6 +2,7 @@
 // 닷홈은 403 응답을 자체 오류 화면으로 바꾸므로 안내 화면은 200으로 보낸다.
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/support.php';
+require_once __DIR__ . '/plan_guard.php';
 
 /**
  * 매장에 대한 접근 권한을 확인한다.
@@ -12,11 +13,12 @@ require_once __DIR__ . '/support.php';
  *   실제 고객 데이터 화면(고객관리·매출관리·동의서관리)에는 접근할 수 없도록 차단한다.
  */
 function requireStoreAccess(PDO $pdo, string $storeId): array {
-    $storeStmt = $pdo->prepare('SELECT plan_status, owner_id FROM ss_stores WHERE id = ?');
+    $storeStmt = $pdo->prepare('SELECT * FROM ss_stores WHERE id = ?');
     $storeStmt->execute([$storeId]);
     $storeRow = $storeStmt->fetch();
 
-    if ($storeRow && $storeRow['plan_status'] === 'suspended') {
+    if ($storeRow) syncStorePlanStatus($pdo, $storeRow);
+    if ($storeRow && isStorePlanExpired($storeRow)) {
         if (isset($_SESSION['user_id']) && $storeRow['owner_id'] === $_SESSION['user_id']) {
             header('Location: billing.php?id=' . urlencode($storeId) . '&expired=1');
             exit;
