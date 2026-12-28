@@ -84,6 +84,7 @@ function startSocialLogin(string $provider): never {
     if (!isset(SOCIAL_PROVIDERS[$provider])) leaveSocialLogin('지원하지 않는 로그인입니다.');
     $pdo = getDbConnection();
     if (!isSocialEnabled($pdo, $provider)) leaveSocialLogin(SOCIAL_PROVIDERS[$provider]['label'] . ' 로그인은 아직 준비 중입니다.');
+    unset($_SESSION['social_pending']);
     $state = bin2hex(random_bytes(16));
     $_SESSION['social_state'][$provider] = $state;
     header('Location: ' . socialEndpoint($provider, 'authorize') . '?' . http_build_query([
@@ -202,13 +203,16 @@ function linkSocialAccount(PDO $pdo, string $provider, array $profile, string $u
 
 /**
  * 처음 온 사람을 가입시키고 회원 번호를 돌려준다.
- * 같은 이메일의 회원이 있어도 자동으로 합치지 않는다. 가입 때 이메일 주인인지 확인하지 않아 남의 계정과 섞일 수 있다.
+ * 같은 이메일의 회원이 있으면 바로 합치지 않고, 그 회원의 비밀번호로 로그인했을 때 연결한다.
+ * 가입 때 이메일 주인인지 확인하지 않아 남의 계정과 섞일 수 있기 때문이다.
  */
 function signUpWithSocial(PDO $pdo, string $provider, array $profile): string {
     $stmt = $pdo->prepare('SELECT 1 FROM ss_users WHERE email = ?');
     $stmt->execute([$profile['email']]);
     if ($profile['email'] !== '' && $stmt->fetch()) {
-        leaveSocialLogin("{$profile['email']}은(는) 이미 가입된 이메일입니다. 이메일로 로그인한 뒤 '내 계정'에서 " . SOCIAL_PROVIDERS[$provider]['label'] . ' 계정을 연결해주세요.');
+        $_SESSION['social_pending'] = ['provider' => $provider, 'profile' => $profile, 'until' => time() + 600];
+        header('Location: ../index.php');
+        exit;
     }
     $pdo->beginTransaction();
     try {
@@ -224,5 +228,26 @@ function signUpWithSocial(PDO $pdo, string $provider, array $profile): string {
     } catch (Throwable $e) {
         $pdo->rollBack();
         throw $e;
+    }
+}
+
+/** 비밀번호를 확인하면 연결할 간편 로그인. 10분이 지나면 버린다. */
+function pendingSocialLink(): ?array {
+    $pending = $_SESSION['social_pending'] ?? null;
+    if ($pending && $pending['until'] < time()) unset($_SESSION['social_pending']);
+    return $_SESSION['social_pending'] ?? null;
+}
+
+/** 이메일로 로그인한 회원이 안내에 나온 그 이메일의 주인일 때만 연결한다. */
+function linkPendingSocial(PDO $pdo, array $user): void {
+    $pending = pendingSocialLink();
+    unset($_SESSION['social_pending']);
+    if (!$pending || strcasecmp($pending['profile']['email'], $user['email']) !== 0) return;
+    try {
+        if (findSocialUserId($pdo, $pending['provider'], $pending['profile']['id']) === null) {
+            linkSocialAccount($pdo, $pending['provider'], $pending['profile'], (string)$user['id']);
+        }
+    } catch (Throwable $e) {
+        error_log('[social] link ' . $e->getMessage()); // 연결에 실패해도 로그인은 된다
     }
 }

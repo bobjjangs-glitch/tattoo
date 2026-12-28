@@ -45,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->prepare('UPDATE ss_users SET last_login_at = NOW() WHERE id = ?')->execute([$user['id']]);
 
                     loginOwner($user);
+                    linkPendingSocial($pdo, $user);
                     header('Location: dashboard.php');
                     exit;
                 }
@@ -59,9 +60,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $socialMessage = takeSocialMessage();
 if ($socialMessage && !$errorMsg) $errorMsg = $socialMessage['text'];
 
+$pending = pendingSocialLink();
 $notice = match (true) {
     ($_GET['reset'] ?? '') === 'success' => '비밀번호를 바꿨습니다. 새 비밀번호로 로그인해주세요.',
     ($_GET['signup'] ?? '') === 'success' => '가입이 완료되었습니다. 로그인해주세요.',
+    $pending !== null => "이미 가입된 이메일입니다({$pending['profile']['email']}). 비밀번호로 한 번만 로그인하면 " . SOCIAL_PROVIDERS[$pending['provider']]['label'] . ' 로그인이 연결됩니다.',
     default => '',
 };
 
@@ -75,14 +78,15 @@ include __DIR__ . '/includes/layout_head.php';
 
     <?php if ($errorMsg): ?>
       <div class="alert-error"><?php echo htmlspecialchars($errorMsg); ?></div>
-    <?php elseif ($notice): ?>
-      <div class="alert-success" role="status"><?php echo $notice; ?></div>
+    <?php endif; ?>
+    <?php if ($notice): ?>
+      <div class="alert-success" role="status"><?php echo htmlspecialchars($notice); ?></div>
     <?php endif; ?>
 
     <form method="POST" action="index.php">
       <div class="form-group">
         <label>이메일</label>
-        <input type="email" name="email" required autocomplete="email">
+        <input type="email" name="email" required autocomplete="email" value="<?php echo htmlspecialchars($email ?? $pending['profile']['email'] ?? ''); ?>">
       </div>
       <div class="form-group">
         <label>비밀번호</label>
