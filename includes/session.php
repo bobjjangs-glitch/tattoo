@@ -56,6 +56,15 @@ function hasValidAccount(string $kind): bool {
     return $valid[$kind . $id] = $isValid;
 }
 
+/** 대표로 로그인한다. 남아 있을 수 있는 직원 로그인은 반드시 지운다. */
+function loginOwner(array $user): void {
+    unset($_SESSION['staff_id'], $_SESSION['staff_store_id'], $_SESSION['staff_name'], $_SESSION['account_keys']);
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = $user['id'];
+    $_SESSION['user_email'] = $user['email'];
+    $_SESSION['user_name'] = $user['name'];
+}
+
 function requireLogin(): array {
     if (!hasValidAccount('user')) {
         header('Location: index.php');

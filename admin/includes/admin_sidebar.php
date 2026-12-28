@@ -6,7 +6,7 @@
     <a href="stores.php" class="nav-item <?php echo $activePage === 'stores' ? 'active' : ''; ?>">🏬 매장 관리</a>
     <a href="members.php" class="nav-item <?php echo $activePage === 'members' ? 'active' : ''; ?>">👤 회원 관리</a>
     <a href="billing.php" class="nav-item <?php echo $activePage === 'billing' ? 'active' : ''; ?>">💳 결제 내역</a>
-    <a href="settings.php" class="nav-item <?php echo $activePage === 'settings' ? 'active' : ''; ?>">⚙️ 요금 설정</a>
+    <a href="settings.php" class="nav-item <?php echo $activePage === 'settings' ? 'active' : ''; ?>">⚙️ 서비스 설정</a>
     <a href="admins.php" class="nav-item <?php echo $activePage === 'admins' ? 'active' : ''; ?>">🔑 관리자 계정</a>
   </nav>
   <div class="sidebar-footer">

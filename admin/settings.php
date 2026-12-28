@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/admin_auth.php';
 require_once __DIR__ . '/../api/config/database.php';
-require_once __DIR__ . '/includes/platform_settings.php';
+require_once __DIR__ . '/../includes/social_login.php';
 
 $admin = requireAdminLogin();
 $pdo = getDbConnection();
@@ -61,6 +61,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
         $successMsg = $account === '' ? '계좌이체 결제를 닫았습니다.' : '입금 계좌를 저장했습니다. 매장 결제 화면에 바로 표시됩니다.';
     }
 }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update_social' && isset(SOCIAL_PROVIDERS[$_POST['provider'] ?? ''])) {
+    $provider = $_POST['provider'];
+    $clientId = trim((string)($_POST['client_id'] ?? ''));
+    $clientSecret = trim((string)($_POST['client_secret'] ?? ''));
+    if (!hash_equals($_SESSION['csrf_token'], (string)($_POST['csrf_token'] ?? ''))) {
+        $errorMsg = '화면이 만료되었습니다. 다시 시도해주세요.';
+    } else {
+        // 비밀 키를 비워 두면 전에 저장한 값을 그대로 둔다. ID까지 비우면 모두 지운다.
+        if ($clientId === '' || $clientSecret !== '') setPlatformSetting($pdo, "{$provider}_client_secret", $clientId === '' ? '' : Crypto::encrypt($clientSecret));
+        setPlatformSetting($pdo, "{$provider}_client_id", $clientId);
+        setPlatformSetting($pdo, "{$provider}_last_error", '');
+        header('Location: settings.php?social=' . $provider . '#social');
+        exit;
+    }
+}
+$socialSaved = SOCIAL_PROVIDERS[$_GET['social'] ?? '']['label'] ?? null;
 $bankAccount = getPlatformSetting($pdo, 'bank_account', '');
 
 $monthlyFee = (int) getPlatformSetting($pdo, 'monthly_fee', '5900');
@@ -74,7 +90,7 @@ $companyEmail   = getPlatformSetting($pdo, 'company_email', '');
 $companyAddress = getPlatformSetting($pdo, 'company_address', '');
 
 $activePage = 'settings';
-$pageTitle = '요금 설정';
+$pageTitle = '서비스 설정';
 require_once __DIR__ . '/includes/admin_layout_head.php';
 ?>
 <div class="dashboard-layout">
@@ -82,7 +98,7 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
   <main class="main-content">
     <header class="dashboard-header"><span><?php echo htmlspecialchars($admin['name']); ?>님 (최고관리자)</span></header>
     <div class="page-content">
-      <div class="page-header"><h1 class="page-title">요금 설정</h1></div>
+      <div class="page-header"><h1 class="page-title">서비스 설정</h1></div>
 
       <?php if ($successMsg): ?><div class="alert-success"><?php echo htmlspecialchars($successMsg); ?></div><?php endif; ?>
       <?php if ($errorMsg): ?><div class="alert-error"><?php echo htmlspecialchars($errorMsg); ?></div><?php endif; ?>
@@ -119,6 +135,35 @@ require_once __DIR__ . '/includes/admin_layout_head.php';
           </div>
           <button type="submit" class="btn-primary" style="width:auto;padding:12px 28px;">저장</button>
         </form>
+      </div>
+
+      <div class="settings-section" id="social">
+        <h2>간편 로그인</h2>
+        <p class="section-desc">각 개발자센터에서 받은 키를 저장하면 로그인 화면에 버튼이 바로 나옵니다. 돌아올 주소는 개발자센터에 한 글자도 다르지 않게 등록해야 합니다.</p>
+        <?php if ($socialSaved): ?><div class="alert-success" role="status"><?php echo $socialSaved; ?> 설정을 저장했습니다.</div><?php endif; ?>
+        <?php foreach (SOCIAL_PROVIDERS as $provider => $config): $keys = socialKeys($pdo, $provider); $lastError = getPlatformSetting($pdo, "{$provider}_last_error", ''); ?>
+        <form method="post" action="settings.php#social" class="social-form">
+          <h3><?php echo $config['label']; ?> <span class="status-badge <?php echo isSocialEnabled($pdo, $provider) ? 'active' : 'suspended'; ?>"><?php echo isSocialEnabled($pdo, $provider) ? '키 있음' : '키 없음'; ?></span></h3>
+          <?php if ($lastError): ?><div class="alert-error">마지막 오류: <?php echo htmlspecialchars($lastError); ?></div><?php endif; ?>
+          <input type="hidden" name="action" value="update_social">
+          <input type="hidden" name="provider" value="<?php echo $provider; ?>">
+          <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+          <div class="form-group">
+            <label>돌아올 주소 (Redirect URI)</label>
+            <input type="text" readonly onclick="this.select()" value="<?php echo htmlspecialchars(socialCallbackUrl($provider)); ?>">
+          </div>
+          <div class="form-group">
+            <label><?php echo $provider === 'kakao' ? 'REST API 키' : 'Client ID'; ?></label>
+            <input type="text" name="client_id" autocomplete="off" value="<?php echo htmlspecialchars($keys['id']); ?>">
+          </div>
+          <div class="form-group">
+            <label>Client Secret</label>
+            <input type="password" name="client_secret" autocomplete="new-password" placeholder="<?php echo $keys['secret'] !== '' ? '저장됨. 바꿀 때만 입력' : ''; ?>">
+          </div>
+          <button type="submit" class="btn-primary" style="width:auto;padding:12px 28px;">저장</button>
+          <a href="<?php echo $config['console']; ?>" target="_blank" rel="noopener">개발자센터 열기</a>
+        </form>
+        <?php endforeach; ?>
       </div>
 
       <?php if ($companySuccessMsg): ?><div class="alert-success"><?php echo htmlspecialchars($companySuccessMsg); ?></div><?php endif; ?>

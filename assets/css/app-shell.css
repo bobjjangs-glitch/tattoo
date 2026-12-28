@@ -209,3 +209,48 @@ select { background-color: #fff; }
 
 .page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .badge, .status-badge { white-space: nowrap; }
+
+/* 간편 로그인 */
+.social-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 20px 0;
+  color: #999;
+  font-size: 13px;
+}
+.social-divider::before,
+.social-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #e5e5e5;
+}
+.social-divider span { padding: 0 10px; }
+
+.social-login-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.btn-social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+.btn-social:hover { opacity: 0.88; }
+
+.btn-kakao { background: #FEE500; color: #191600; }
+.btn-naver { background: #03C75A; color: #fff; }
+.btn-google { background: #fff; color: #1f1f1f; box-shadow: inset 0 0 0 1px #747775; }
+.social-terms { margin: 10px 0 0; font-size: 13px; line-height: 1.6; text-align: center; color: var(--text-sub); }
+.social-terms a { text-decoration: underline; }
+.social-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; border-top: 1px solid var(--line); }
+.social-row form { margin: 0; }
