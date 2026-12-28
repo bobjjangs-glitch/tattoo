@@ -208,7 +208,7 @@ function signUpWithSocial(PDO $pdo, string $provider, array $profile): string {
     $stmt = $pdo->prepare('SELECT 1 FROM ss_users WHERE email = ?');
     $stmt->execute([$profile['email']]);
     if ($profile['email'] !== '' && $stmt->fetch()) {
-        leaveSocialLogin("{$profile['email']}은(는) 이미 가입된 이메일입니다. 이메일로 로그인한 뒤 '내 계정'에서 " . SOCIAL_PROVIDERS[$provider]['label'] . '를 연결해주세요.');
+        leaveSocialLogin("{$profile['email']}은(는) 이미 가입된 이메일입니다. 이메일로 로그인한 뒤 '내 계정'에서 " . SOCIAL_PROVIDERS[$provider]['label'] . ' 계정을 연결해주세요.');
     }
     $pdo->beginTransaction();
     try {
