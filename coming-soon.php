@@ -6,6 +6,7 @@ if ($title === '' || mb_strlen($title) > 60) {
 
 $pageTitle       = htmlspecialchars($title) . ' - CareForm';
 $pageDescription = 'CareForm 콘텐츠 준비 중 안내';
+$noIndex = true;
 $activeNav       = '';
 require_once __DIR__ . '/includes/landing_header.php';
 ?>

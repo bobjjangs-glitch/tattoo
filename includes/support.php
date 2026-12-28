@@ -5,3 +5,8 @@ const SUPPORT_PHONE = '';
 
 // 메일 속 링크에 쓰는 사이트 주소. .env의 APP_HOST가 있으면 그 값이 먼저다.
 const SITE_HOST = 'bobjjangs1231.dothome.co.kr';
+
+/** 검색과 공유에 쓰는 공개 주소 */
+function publicUrl(string $path): string {
+    return 'https://' . SITE_HOST . '/tattoo/' . $path;
+}
