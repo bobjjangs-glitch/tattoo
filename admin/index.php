@@ -66,6 +66,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php if ($errorMsg): ?>
       <div class="alert-error"><?php echo htmlspecialchars($errorMsg); ?></div>
     <?php endif; ?>
+    <?php if (!$errorMsg && ($_GET['reset'] ?? '') === 'success'): ?>
+      <div class="alert-success" role="status">비밀번호를 바꿨습니다. 새 비밀번호로 로그인해주세요.</div>
+    <?php endif; ?>
     <form method="POST" action="index.php">
       <div class="form-group">
         <label>이메일</label>
