@@ -9,6 +9,8 @@ $user = requireLogin();
 $pdo = getDbConnection();
 
 $storeError = '';
+// 등록에 실패하면 입력한 값을 다시 채운다.
+$old = fn(string $key): string => htmlspecialchars(is_string($_POST[$key] ?? null) ? $_POST[$key] : '');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim($_POST['name'] ?? '');
@@ -53,7 +55,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         } catch (Throwable $e) {
             error_log('[store create] ' . $e->getMessage());
-            $storeError = '매장 등록 중 오류가 발생했습니다.';
+            $isDuplicate = $e instanceof PDOException && ($e->errorInfo[1] ?? 0) === 1062;
+            $storeError = $isDuplicate ? '이미 등록된 사업자등록번호입니다.' : '매장 등록 중 오류가 발생했습니다.';
         }
     }
 }
@@ -124,27 +127,24 @@ require_once __DIR__ . '/includes/layout_head.php';
   </main>
 </div>
 
-<div class="modal-overlay" id="addStoreModal" style="display:none;">
+<div class="modal-overlay" id="addStoreModal" style="display:<?php echo $storeError ? 'flex' : 'none'; ?>;">
   <div class="modal-box">
     <h2 class="modal-title">새 매장 등록</h2>
-    <?php if ($storeError): ?><div class="alert-error"><?php echo htmlspecialchars($storeError); ?></div><?php endif; ?>
+    <?php if ($storeError): ?><div class="alert-error" role="alert"><?php echo htmlspecialchars($storeError); ?></div><?php endif; ?>
     <form method="POST" action="dashboard.php">
-      <div class="form-group"><label>매장명</label><input type="text" name="name" required></div>
+      <div class="form-group"><label>매장명</label><input type="text" name="name" value="<?php echo $old('name'); ?>" required></div>
       <div class="form-group">
         <label>업종</label>
         <select name="industry" required>
-          <option value="hair">헤어</option>
-          <option value="skin">피부</option>
-          <option value="nail">네일</option>
-          <option value="waxing">왁싱</option>
-          <option value="lash">속눈썹</option>
-          <option value="tattoo">타투</option>
+          <?php foreach (['hair' => '헤어', 'skin' => '피부', 'nail' => '네일', 'waxing' => '왁싱', 'lash' => '속눈썹', 'tattoo' => '타투'] as $value => $label): ?>
+            <option value="<?php echo $value; ?>"<?php echo $old('industry') === $value ? ' selected' : ''; ?>><?php echo $label; ?></option>
+          <?php endforeach; ?>
         </select>
       </div>
-      <div class="form-group"><label>사업자등록번호 (10자리)</label><input type="text" name="business_number" maxlength="10" required></div>
-      <div class="form-group"><label>매장 전화번호</label><input type="tel" name="phone"></div>
-      <div class="form-group"><label>대표자명</label><input type="text" name="owner_name"></div>
-      <div class="form-group"><label>연락처 담당자</label><input type="text" name="manager_name"></div>
+      <div class="form-group"><label>사업자등록번호 (10자리)</label><input type="text" name="business_number" value="<?php echo $old('business_number'); ?>" maxlength="10" required></div>
+      <div class="form-group"><label>매장 전화번호</label><input type="tel" name="phone" value="<?php echo $old('phone'); ?>"></div>
+      <div class="form-group"><label>대표자명</label><input type="text" name="owner_name" value="<?php echo $old('owner_name'); ?>"></div>
+      <div class="form-group"><label>연락처 담당자</label><input type="text" name="manager_name" value="<?php echo $old('manager_name'); ?>"></div>
       <div class="form-group"><label>매장 관리 비밀번호</label><input type="password" name="admin_password" required minlength="4"></div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" onclick="document.getElementById('addStoreModal').style.display='none'">취소</button>
