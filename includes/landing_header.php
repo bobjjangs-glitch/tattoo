@@ -11,6 +11,7 @@
 $pageTitle       = $pageTitle ?? 'CareForm';
 $pageDescription = $pageDescription ?? '뷰티·타투 매장을 위한 전자동의서 서비스';
 $activeNav       = $activeNav ?? '';
+require_once __DIR__ . '/support.php';
 ?>
 <!DOCTYPE html>
 <html lang="ko">
@@ -19,6 +20,15 @@ $activeNav       = $activeNav ?? '';
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title><?php echo htmlspecialchars($pageTitle); ?></title>
 <meta name="description" content="<?php echo htmlspecialchars($pageDescription); ?>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CareForm">
+<meta property="og:title" content="<?php echo htmlspecialchars($pageTitle); ?>">
+<meta property="og:description" content="<?php echo htmlspecialchars($pageDescription); ?>">
+<meta property="og:url" content="<?php echo 'https://' . SITE_HOST . '/tattoo/' . basename($_SERVER['SCRIPT_NAME']); ?>">
+<meta property="og:image" content="<?php echo 'https://' . SITE_HOST . '/tattoo/assets/images/share.jpg?v=' . filemtime(__DIR__ . '/../assets/images/share.jpg'); ?>">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/tattoo/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="/tattoo/assets/images/icons/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/tattoo/assets/images/icons/apple-touch-icon.png">
