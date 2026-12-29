@@ -118,3 +118,6 @@
 /* 모듈 앞면: 실제처럼 렌더한 사진 */
 .viewer-face.front{border:0;background:url(media/module-v2.webp) center/100% 100%}
 .viewer-face.front::after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,#fff0 38%,#ffffff30 47%,#ffffff12 55%,#fff0 60%)}
+
+/* 확대되는 사진이 화면 옆으로 밀려나지 않게 */
+html,body{overflow-x:clip}
