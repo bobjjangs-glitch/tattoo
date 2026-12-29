@@ -5,8 +5,10 @@ from mathutils import Vector, noise
 HERE = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(HERE, 'assets')
 ARG = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
 
+TALL = 'tall' in ARG   # 휴대폰용 세로 화면
 def setup(w, h, spp, hdr=None, power=1, turn=0, look='Medium High Contrast', view='Khronos PBR Neutral', exposure=0, bounces=10):
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles
+    if TALL: w, h = 780, 1560
     k = float(ARG.get('scale', 1)); s.render.resolution_x = int(w * k) // 2 * 2; s.render.resolution_y = int(h * k) // 2 * 2
     c.samples = int(ARG.get('spp', spp)); c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
     c.max_bounces = bounces; c.transmission_bounces = bounces; c.transparent_max_bounces = 16; c.sample_clamp_indirect = 6; c.caustics_refractive = False; c.caustics_reflective = False; s.render.use_persistent_data = True
@@ -120,7 +122,8 @@ def area(loc, target, size, power, color=(1, 1, 1), shape=None, spread=math.pi):
     o = bpy.data.objects.new('a', d); bpy.context.collection.objects.link(o); o.location = loc; o.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
 def sun(direction, power, angle=.01, color=(1, .95, .88)):
     d = bpy.data.lights.new('s', 'SUN'); d.energy = power; d.angle = angle; d.color = color; o = bpy.data.objects.new('s', d); bpy.context.collection.objects.link(o); o.rotation_euler = Vector(direction).to_track_quat('-Z', 'Y').to_euler(); return o
-def camera(loc, target, lens=70, fstop=None, focus=None, shift=(0, 0)):
+def camera(loc, target, lens=70, fstop=None, focus=None, shift=(0, 0), tall=(1, 0, 0)):
+    if TALL: lens *= tall[0]; shift = tall[1:]
     c = bpy.context.scene.camera
     if not c: c = bpy.data.objects.new('c', bpy.data.cameras.new('c')); bpy.context.collection.objects.link(c); bpy.context.scene.camera = c
     c.location = loc; c.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); d = c.data; d.lens = lens; d.shift_x, d.shift_y = shift; d.clip_end = 5000; d.clip_start = .01
@@ -128,9 +131,9 @@ def camera(loc, target, lens=70, fstop=None, focus=None, shift=(0, 0)):
     return c
 def frames(name, total, pose):
     """pose(k, 0~1)을 부르며 그린다. 인자: at=0,.5 로 골라 보기 / part=0/2 로 나누기 / step=2"""
-    out = os.path.join(HERE, 'out', name + ARG.get('tag', '')); os.makedirs(out, exist_ok=True)
+    out = os.path.join(HERE, 'out', name + ('-tall' if TALL else '') + ARG.get('tag', '')); os.makedirs(out, exist_ok=True)
     if 'at' in ARG: ks = [round(float(x) * (total - 1)) for x in ARG['at'].split(',')]
-    else: ks = range(0, total, int(ARG.get('step', 1)))
+    else: ks = range(0, total, int(ARG.get('step', 2 if TALL else 1)))
     for k in ks:
         p = f'{out}/{k:03d}.png'
         if 'at' not in ARG and os.path.exists(p): continue

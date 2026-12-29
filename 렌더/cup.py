@@ -1,6 +1,6 @@
 from kit import *
 
-KIND = ARG.get('drink', 'latte'); s = setup(1600, 1000, 100, 'photo_studio_loft_hall', .35, 2.4, exposure=.1, bounces=8); random.seed(5)
+KIND = ARG.get('drink', 'latte'); s = setup(1600, 1000, 100, 'photo_studio_loft_hall', .35, .4, exposure=.1, bounces=8); random.seed(5)
 wood = scan('wood_table_001', .42, value=.62, sat=1.05, nor=.8); plane('table', 26, 26, wood)
 glaze = mat('glaze', (.8, .77, .7), .12, Coat_Weight=1, Coat_Roughness=.04, Subsurface_Weight=.08); bump(glaze, .06, 9, 3, .02)
 # 손으로 빚은 듯한 도자기 잔
@@ -41,7 +41,7 @@ den = mul(mul(mul(cr.outputs[0], fr.outputs[0]), fz.outputs[0]), 5.); link(sm, d
 area((-4.2, 2.6, 2.7), (0, 0, .4), (2.6, 2), 460, (1, .9, .76), shape=1); area((3.4, -2.5, 2.4), (0, 0, .4), 2.5, 26, (.8, .88, 1)); area((1, 4.4, 2.6), (0, 0, .8), 1.2, 120, (1, .86, .7))
 def pose(k, t):
     e = smooth(t, .08, .8); pitch = mix(.17, 1.45, e); r = mix(4.3, 4.9, e); yaw = mix(-.35, .12, smooth(t)); x = r * math.cos(pitch) * math.sin(yaw); y = -r * math.cos(pitch) * math.cos(yaw)
-    tgt = Vector((mix(0, .0, e), 0, mix(.5, .35, e))); camera(Vector((x, y, r * math.sin(pitch))) + tgt, tgt, 56, mix(2.6, 5, e), (0, -.3, .6), (float(np.interp(t, [0, .2, .32, .5, .62, .76, .88, 1], [-.17, -.17, .17, .17, -.15, -.15, .18, .18])), 0)); smp.inputs['Location'].default_value = (0, 0, -k * .035); tn.inputs['W'].default_value = k * .02
+    tgt = Vector((mix(0, .0, e), 0, mix(.5, .35, e))); camera(Vector((x, y, r * math.sin(pitch))) + tgt, tgt, 56, mix(2.6, 5, e), (0, -.3, .6), (float(np.interp(t, [0, .2, .32, .5, .62, .76, .88, 1], [-.17, -.17, .17, .17, -.15, -.15, .18, .18])), 0), tall=(.92, .03, float(np.interp(t, [0, .2, .32, 1], [.1, .1, -.14, -.16])))); smp.inputs['Location'].default_value = (0, 0, -k * .035); tn.inputs['W'].default_value = k * .02
     vol.inputs['Density'].default_value = 0
     for q in list(den.node.inputs): pass
     den.node.inputs[1].default_value = mix(8., .8, e)

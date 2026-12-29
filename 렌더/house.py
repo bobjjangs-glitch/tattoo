@@ -73,11 +73,12 @@ tr = [('island_tree_01', -12.6, -4.5, 1.25, 1), ('island_tree_02', 12.4, -13.5, 
 for name, x, y, k, a in tr:
     loc = (x, y, ground(x, y) - .1); roots[name] = copy(roots[name], loc, (0, 0, a), k) if name in roots else model(name, loc, k, (0, 0, a))
 def pose(k, t):
-    d = smooth(t, .18, .92); el = mix(38, -1.5, d); sky.sun_elevation = math.radians(el); sky.sun_rotation = math.radians(mix(205, 302, d)); W.nodes['Background'].inputs[1].default_value = mix(.085, .55, smooth(d, .55, 1)) if sky.sky_type != 'NISHITA' else mix(.16, .9, smooth(d, .55, 1))
-    on = smooth(d, .62, .95)
+    # 앞 80장: 하늘에서 내려온다 / 뒤 40장: 자리를 잡고 오후 2시부터 밤 9시까지
+    fly = min(1, k / 79); hour = 0 if k < 80 else (k - 79) / 40; d = smooth(hour, 0, 1) * .6 + hour * .4; el = mix(mix(27, 17, fly), -2.4, d); sky.sun_elevation = math.radians(el); sky.sun_rotation = math.radians(mix(mix(205, 232, fly), 300, d)); W.nodes['Background'].inputs[1].default_value = mix(.085, .6, smooth(d, .6, 1))
+    on = smooth(d, .66, .97)
     for o in lamps: o.data.energy = o.data['w'] * on
     bsdf(glow).inputs['Emission Strength'].default_value = 14 * on
     for w in (w1, w2): w.inputs['W'].default_value = k * .045
-    e = smooth(t); yaw = mix(-.92, -.30, e); r = mix(39, 23.5, smooth(t, 0, .8)); z = mix(13, 2.7, smooth(t, .02, .8)); tgt = Vector((mix(-1, .6, e), mix(-4, -3.6, e), mix(1.4, 2.75, e)))
-    camera((tgt.x + math.sin(yaw) * r, tgt.y - math.cos(yaw) * r, z), tgt, mix(30, 31, e)); s.view_settings.exposure = mix(0, .75, on)
+    e = smooth(fly); yaw = mix(-1.05, -.30, e); r = mix(46, 23.5, smooth(fly, 0, .95)); z = mix(17, 2.7, smooth(fly, .02, .95)); tgt = Vector((mix(-1, .6, e), mix(-4, -3.6, e), mix(1.4, 2.75, e)))
+    camera((tgt.x + math.sin(yaw) * r, tgt.y - math.cos(yaw) * r, z), tgt, 30, shift=(mix(0, -.06, e), .03), tall=(.56, mix(0, -.03, e), -.03)); s.view_settings.exposure = mix(0, .75, on)
 frames('house', 120, pose)

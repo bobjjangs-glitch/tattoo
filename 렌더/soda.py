@@ -81,5 +81,5 @@ mesh('pud', np.concatenate(V), np.concatenate(F).tolist(), pud)
 
 area((-3.4, 2.4, 3.6), (0, 0, .6), 1.1, 420, (1, .97, .92)); area((3, -1.2, 2.2), (0, 0, .6), (1, 2.6), 90, shape=1); area((0, 2.6, 4.4), (0, 1, 0), 2.2, 130)
 def pose(k, t):
-    turn.rotation_euler.z = -math.pi + math.pi / 2 * 0 + t * 0 + 2 * math.pi * k / 60 + float(ARG.get('yaw', 0)); camera((0, -5.4, 1.35), (0, 0, .66), 72, 5.6, (0, -.33, .7))
+    turn.rotation_euler.z = -math.pi + math.pi / 2 * 0 + t * 0 + 2 * math.pi * k / 60 + float(ARG.get('yaw', 0)); camera((0, -5.4, 1.35), (0, 0, .66), 72, 5.6, (0, -.33, .7), tall=(.94, 0, -.07))
 frames('soda-' + KEY, 60, pose)
