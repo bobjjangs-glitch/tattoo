@@ -151,7 +151,10 @@ def rigid(o, kind, shape, **k):
     bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.rigidbody.object_add(type=kind); o.rigid_body.collision_shape = shape
     for a, b in k.items(): setattr(o.rigid_body, a, b)
 def settle(objs, n=110):
-    s = bpy.context.scene; rw = s.rigidbody_world; rw.point_cache.frame_end = n; rw.substeps_per_frame = 20
+    s = bpy.context.scene; rw = s.rigidbody_world; rw.point_cache.frame_end = n; rw.substeps_per_frame = 8
     for f in range(1, n + 1): s.frame_set(f)
     dg = bpy.context.evaluated_depsgraph_get(); M = [o.evaluated_get(dg).matrix_world.copy() for o in objs]; bpy.ops.rigidbody.world_remove()
     for o, m in zip(objs, M): o.matrix_world = m
+def clear(m, tint=(1, 1, 1)):
+    """유리·물·얼음: 그림자 광선은 통과시켜 속이 까맣게 보이지 않게 한다"""
+    n = m.node_tree.nodes; out = next(x for x in n if x.type == 'OUTPUT_MATERIAL'); lp = node(m, 'LightPath'); t = node(m, 'BsdfTransparent'); t.inputs[0].default_value = (*tint, 1); mx = node(m, 'MixShader'); link(m, lp.outputs['Is Shadow Ray'], mx.inputs[0]); link(m, bsdf(m).outputs[0], mx.inputs[1]); link(m, t.outputs[0], mx.inputs[2]); link(m, mx.outputs[0], out.inputs[0]); return m

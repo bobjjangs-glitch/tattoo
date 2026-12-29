@@ -5,10 +5,10 @@ W, H = 4096, 2260
 F = lambda n, s: ImageFont.truetype(f'fonts/{n}', s)
 def label(key, ko, en, ink, deep):
     im = Image.new('RGBA', (W, H), (*ink, 255)); d = ImageDraw.Draw(im)
-    d.rectangle((0, H - 250, W, H), fill=(*deep, 255))
+    d.rectangle((0, H - 250, W, H), fill=(*deep, 255)); d.rectangle((0, H - 268, W, H - 250), fill=(255, 255, 255, 0)); d.rectangle((0, 150, W, 162), fill=(255, 255, 255, 0))
     for side in (0, 1):
         x = W // 4 + side * W // 2
-        for i, ch in enumerate('톡탄'): d.text((x, 640 + i * 720), ch, font=F('black.ttf', 800), fill=(255, 255, 255, 0), anchor='mm')
+        for i, ch in enumerate('톡탄'): d.text((x, 640 + i * 720), ch, font=F('black.ttf', 800), fill=(255, 255, 255, 255), anchor='mm')
         d.text((x, 1790), ko, font=F('bold.ttf', 128), fill=(255, 255, 255, 255), anchor='mm')
         d.text((x, 1908), '탄산음료 355 mL', font=F('bold.ttf', 58), fill=(255, 255, 255, 255), anchor='mm')
         x2 = side * W // 2 + 40; d.text((x2 + 40, 520), f'원재료  정제수, {ko.split()[0]}과즙농축액 3%,\n이산화탄소, 구연산, 천연향료\n\n직사광선을 피해 서늘한 곳에 두고\n개봉 후에는 바로 드세요.\n\n얼리거나 가열하지 마세요.', font=F('bold.ttf', 34), fill=(255, 255, 255, 235), spacing=16)

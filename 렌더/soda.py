@@ -22,7 +22,7 @@ el = lambda cx, a, b, z: [(cx + a * math.cos(t), b * math.sin(t), z) for t in np
 top = [tube(el(.02, .13, .075, 1.212), .011, alu), tube(el(-.05, .042, .046, 1.212), .012, alu), tube(el(.13, .085, .1, 1.193), .004, alu)]
 
 # 결로: 크고 작은 물방울을 겹치지 않게 붙인다
-water = mat('water', (1, 1, 1), .0, 0, Transmission_Weight=1, IOR=1.33)
+water = mat('water', (1, 1, 1), .0, 0, Transmission_Weight=1, IOR=1.33); clear(water)
 def prof(z): zs = [b[1] for b in body[7:52]]; rs = [b[0] for b in body[7:52]]; return float(np.interp(z, zs, rs))
 def drops(count, seed):
     rnd = random.Random(seed); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1); ico = bpy.context.object; base = np.array([v.co[:] for v in ico.data.vertices]); fc = np.array([p.vertices[:] for p in ico.data.polygons]); bpy.data.objects.remove(ico)
@@ -40,11 +40,8 @@ for o in (can, dr, *top): o.parent = turn
 turn.location.z = .02
 
 # 얼음: 실제로 떨어뜨려 쌓는다
-ice = mat('ice', (.97, .99, 1), .04, 0, Transmission_Weight=1, IOR=1.31); bump(ice, .35, 5, 5, .03)
+ice = mat('ice', (.97, .99, 1), .04, 0, Transmission_Weight=1, IOR=1.31); bump(ice, .35, 5, 5, .03); clear(ice, (.93, .95, .96))
 bpy.ops.rigidbody.world_add(); rw = s.rigidbody_world; rw.point_cache.frame_end = 110; rw.substeps_per_frame = 20
-def rigid(o, kind, shape, **k):
-    bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.rigidbody.object_add(type=kind); o.rigid_body.collision_shape = shape
-    for a, b in k.items(): setattr(o.rigid_body, a, b)
 gnd = plane('g', 20, 20); gnd.hide_render = True; rigid(gnd, 'PASSIVE', 'MESH'); col = lathe('col', [(0, 0), (.36, 0), (.36, 1.3), (0, 1.3)], None, 48); col.hide_render = True; rigid(col, 'PASSIVE', 'CONVEX_HULL')
 cubes = []
 for i in range(46):
@@ -61,7 +58,7 @@ dg = bpy.context.evaluated_depsgraph_get(); M = [o.evaluated_get(dg).matrix_worl
 bpy.ops.rigidbody.world_remove()
 for o, m in zip(cubes, M): o.matrix_world = m
 # 바닥에 고인 물과 튄 물방울
-pud = mat('pud', (1, 1, 1), 0, 0, Transmission_Weight=1, IOR=1.33); V = []; F = []; n = 0
+pud = mat('pud', (1, 1, 1), 0, 0, Transmission_Weight=1, IOR=1.33); clear(pud); V = []; F = []; n = 0
 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1); ico = bpy.context.object; base = np.array([v.co[:] for v in ico.data.vertices]); fc = np.array([p.vertices[:] for p in ico.data.polygons]); bpy.data.objects.remove(ico)
 for i in range(420):
     a = random.uniform(0, 6.28); d = random.gauss(1.3, .5); r = min(.09, .012 * math.exp(random.gauss(.2, .75))); w = 1 + .3 * np.sin(np.arctan2(base[:, 1], base[:, 0]) * 2 + i) + .15 * np.sin(np.arctan2(base[:, 1], base[:, 0]) * 3 + i * 2); b = base * [r, r, min(.014, r * .45)]; b[:, :2] *= w[:, None]; V.append(b + [d * math.cos(a) * 1.3, d * math.sin(a), 0]); F.append(fc + n); n += len(base)
