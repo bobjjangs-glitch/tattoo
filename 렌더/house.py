@@ -80,5 +80,5 @@ def pose(k, t):
     bsdf(glow).inputs['Emission Strength'].default_value = 14 * on
     for w in (w1, w2): w.inputs['W'].default_value = k * .045
     e = smooth(fly); yaw = mix(-1.05, -.30, e); r = mix(46, 23.5, smooth(fly, 0, .95)); z = mix(17, 2.7, smooth(fly, .02, .95)); tgt = Vector((mix(-1, .6, e), mix(-4, -3.6, e), mix(1.4, 2.75, e)))
-    camera((tgt.x + math.sin(yaw) * r, tgt.y - math.cos(yaw) * r, z), tgt, 30, shift=(mix(0, -.06, e), .03), tall=(.56, mix(0, -.03, e), -.03)); s.view_settings.exposure = mix(0, .75, on)
+    camera((tgt.x + math.sin(yaw) * r, tgt.y - math.cos(yaw) * r, z), tgt, 30, shift=(mix(-.17, -.06, e), .03), tall=(.56, mix(0, -.03, e), -.03)); s.view_settings.exposure = mix(0, .75, on)
 frames('house', 120, pose)
