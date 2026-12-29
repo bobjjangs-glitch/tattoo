@@ -64,3 +64,22 @@ if N == 'valley':   # 궤도: 붉은 협곡에 선 돌 고리
         x, y = random.uniform(-18, 20), random.uniform(3, 34); r = random.expovariate(3.2) + .08; bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=r, location=(x, y, base(x, y) + r * .2)); o = bpy.context.object
         P = np.array([v.co[:] for v in o.data.vertices]); P = P * np.array([1 + .55 * noise.noise(Vector(p) / r * .9 + Vector((x, y, 0))) + .16 * noise.noise(Vector(p) / r * 3 + Vector((x, y, 0))) for p in P])[:, None] * (1, .8, .62); o.data.vertices.foreach_set('co', P.astype(np.float32).ravel()); o.data.update(); o.data.materials.append(st)
     frames('valley', 1, lambda k, t: camera((-1.5, -7, 2.6), (1.6, 20, 4.9), 34, 8, (4, 20, 4)))
+if N == 'panel':   # 해온에너지: 태양광 모듈 정면. 셀·은선·유리·알루미늄 틀
+    s = setup(1000, 1500, 120, 'studio_small_09', .35, 1.2, bounces=6); cell = mat('cell', (.008, .018, .055), .22, Coat_Weight=1, Coat_Roughness=.02); nz = node(cell, 'TexNoise'); nz.inputs['Scale'].default_value = 1.7; nz.inputs['Detail'].default_value = 3; rp = node(cell, 'ValToRGB'); rp.color_ramp.elements[0].color = (.005, .012, .04, 1); rp.color_ramp.elements[1].color = (.014, .035, .10, 1); link(cell, nz.outputs[0], rp.inputs[0]); link(cell, rp.outputs[0], bsdf(cell).inputs['Base Color'])
+    back = mat('back', (.55, .57, .58), .5, Coat_Weight=1, Coat_Roughness=.03); silver = mat('silver', (.75, .75, .76), .3, 1); alu = mat('alu', (.6, .61, .62), .28, 1); W, H = 2.0, 3.0; plane('b', W, H, back)
+    for i in range(6):
+        for j in range(18):
+            cw, ch = 1.9 / 6, 2.88 / 18; x, y = -.95 + cw * (i + .5), -1.44 + ch * (j + .5) + (.012 if j > 8 else -.012); box('c', (cw - .008, ch - .006, .004), (x, y, .003), cell, 0)
+    for i in range(6):
+        for k in range(9): x = -.95 + 1.9 / 6 * (i + (k + .5) / 9); box('w', (.0022, 2.88, .002), (x, 0, .0062), silver, 0)
+    for x in (-1, 1): box('f', (.045, 3.04, .06), (x, 0, .02), alu, .006, 3)
+    for y in (-1.5, 1.5): box('f', (2.04, .045, .06), (0, y, .02), alu, .006, 3)
+    area((-2.6, 2.4, 4.6), (0, 0, 0), (1.2, 4), 130, (1, .96, .9), shape=1); area((3, -3, 4), (0, 0, 0), 2, 50)
+    def pose(k, t): c = camera((0, 0, 9), (0, 0, 0), 50); c.data.type = 'ORTHO'; c.data.ortho_scale = 3.06
+    frames('panel', 1, pose)
+if N == 'silk':   # 파동 디자인: 소리처럼 밀려오는 붉은 비단
+    s = setup(1280, 960, 80, None, .02, bounces=6); L = 96; silk = mat('silk', (.42, .010, .018), .47, Sheen_Weight=.35, Anisotropic=.85, Specular_IOR_Level=.55); bump(silk, .3, 420, 2, .0022); o = plane('silk', 13, 12, silk, cuts=640); P = np.array([v.co[:] for v in o.data.vertices]); x, y = P[:, 0], P[:, 1]
+    area((-4.5, 3, 2.6), (0, 0, 0), (1, 6), 520, (1, .93, .86), shape=1); area((4, -3.4, 3.4), (0, 0, 0), 1.6, 90, (1, .8, .7)); w2 = np.array([noise.noise(Vector((a * .5, b * .35, 2))) for a, b in zip(x, y)]); w3 = np.array([noise.noise(Vector((a * 1.1 + 5, b * .8, 6))) for a, b in zip(x, y)])
+    def pose(k, t):
+        q = 2 * math.pi * k / L; u = x * .8 + y * .55 + w2 * 1.7; h = .34 * np.sin(u * 2.2 - q) + .15 * np.sin(u * 4.6 - 2 * q + w3 * 2.4) + .055 * np.sin(u * 9.5 - 3 * q + w2 * 7) + .02 * np.sin(u * 21 - 4 * q + w3 * 11) * (.5 + .5 * np.sin(y * 1.7 + w2 * 5)); h *= .55 + .45 * np.sin(y * .7 - x * .3 + 1 + .4 * np.sin(q)); R = P.copy(); R[:, 2] = h; R[:, 0] += .08 * np.cos(u * 2.2 - q); o.data.vertices.foreach_set('co', R.astype(np.float32).ravel()); o.data.update(); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); camera((.4, -3.6, 3.4), (0, .1, 0), 50, 4, (0, -.2, .2))
+    frames('silk', L, pose)
