@@ -11,7 +11,7 @@ def one(job):
     src, dst, name = job
     if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src): im = grade(Image.open(src).convert('RGB'), name); w = min(im.width, 720 if 'tall' in name else 1440 if name.split('-')[0] in ('soda', 'cup', 'letter', 'house') else 1600); im.resize((w, im.height * w // im.width), Image.LANCZOS).save(dst, quality=74, method=5)
 for name in sys.argv[1:] if __name__ == "__main__" else []:
-    work, _, part = name.partition('-'); src = os.path.join(H, 'out', name); dst = os.path.join(DST, {'crate': 'soda', 'ribbon': 'more', 'coast': 'more', 'coast2': 'letter', 'valley': 'more', 'panel': 'more'}.get(work, work), 'f', name if work in ('crate', 'ribbon', 'coast', 'coast2', 'valley', 'panel') else part or 'wide'); os.makedirs(dst, exist_ok=True)
+    work, _, part = name.partition('-'); src = os.path.join(H, 'out', name); dst = os.path.join(DST, {'crate': 'soda', 'ribbon': 'more', 'coast': 'more', 'coast2': 'letter', 'valley': 'more', 'panel': 'more', **dict.fromkeys(('note', 'draft', 'archive', 'radio', 'block'), 'more')}.get(work, work), 'f', name if work in ('crate', 'ribbon', 'coast', 'coast2', 'valley', 'panel', 'note', 'draft', 'archive', 'radio', 'block') else part or 'wide'); os.makedirs(dst, exist_ok=True)
     F = sorted(f for f in os.listdir(src) if f.endswith('.png'))
     with ThreadPoolExecutor(4) as p: list(p.map(one, [(os.path.join(src, f), os.path.join(dst, f[:-3] + 'webp'), name) for f in F]))
     print(name, len(F), sum(os.path.getsize(os.path.join(dst, f)) for f in os.listdir(dst)) // 1024, 'KB')
