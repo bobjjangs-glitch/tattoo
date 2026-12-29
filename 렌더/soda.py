@@ -40,8 +40,8 @@ turn = bpy.data.objects.new('turn', None); bpy.context.collection.objects.link(t
 for o in (can, dr, *top): o.parent = turn
 turn.location.z = .02
 if ARG.get('mode') == 'crate':   # 골라 담기 상자: 여섯 칸을 같은 맛으로 채운 사진 (flavor=none 은 빈 상자)
-    wd = scan('wood_table_001', .9, coord='Object', box=True, value=1.5, sat=.7); PX, PY = .76, .76; X0, Y0 = PX * 1.5, PY
-    floor = bump(mat('floor', (.012, .055, .025), .6), .05, 300, 3); plane('f', 40, 40, floor)
+    wd = scan('oak_veneer_01', .9, coord='Object', box=True, value=1.0, sat=.9); PX, PY = .76, .76; X0, Y0 = PX * 1.5, PY
+    floor = bump(mat('floor', (.03, .14, .06), .6), .05, 300, 3); plane('f', 40, 40, floor)
     box('b', (PX * 3, PY * 2, .04), (0, 0, .02), wd)
     for y in (-Y0, Y0): box('w', (PX * 3 + .16, .07, 1.0), (0, y, .5), wd, .012)
     for x in (-X0, X0): box('w', (.07, PY * 2, 1.0), (x, 0, .5), wd, .012)
@@ -50,8 +50,8 @@ if ARG.get('mode') == 'crate':   # 골라 담기 상자: 여섯 칸을 같은 �
     for i in range(6):
         for o in parts: c = o.copy(); bpy.context.collection.objects.link(c); c.parent = None; c.location = ((i % 3 - 1) * PX, (.5 - i // 3) * PY, .06); c.rotation_euler.z = -1.2 + i * .9; c.hide_render = ARG.get('empty') == '1'
     for o in parts: o.hide_render = True
-    area((-4, 3, 6), (0, 0, .8), 1.6, 620, (1, .95, .88)); area((4, -3, 5), (0, 0, .8), 3, 120)
-    s.render.resolution_y = s.render.resolution_x * 3 // 4 // 2 * 2; frames('crate-' + ('empty' if ARG.get('empty') else KEY), 1, lambda k, t: camera((0, -1.2, 11), (0, 0, .6), 100)); sys.exit()
+    area((-3, 3.4, 7), (0, 0, .5), 1.4, 1500, (1, .95, .88)); area((3, -4, 7), (0, 0, .5), 5, 700); s.world.node_tree.nodes['Background'].inputs[1].default_value = 1
+    s.render.resolution_y = s.render.resolution_x * 3 // 4 // 2 * 2; frames('crate-' + ('empty' if ARG.get('empty') else KEY), 1, lambda k, t: camera((0, -1.2, 11), (0, 0, .6), 128)); sys.exit()
 
 # 얼음: 실제로 떨어뜨려 쌓는다
 ice = mat('ice', (.97, .99, 1), .04, 0, Transmission_Weight=1, IOR=1.31); bump(ice, .35, 5, 5, .03); clear(ice, (.93, .95, .96))

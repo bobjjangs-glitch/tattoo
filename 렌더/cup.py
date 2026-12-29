@@ -1,4 +1,5 @@
 from kit import *
+
 KIND = ARG.get('drink', 'latte'); s = setup(1600, 1000, 100, 'photo_studio_loft_hall', .35, 2.4, exposure=.1, bounces=8); random.seed(5)
 wood = scan('wood_table_001', .42, value=.62, sat=1.05, nor=.8); plane('table', 26, 26, wood)
 glaze = mat('glaze', (.8, .77, .7), .12, Coat_Weight=1, Coat_Roughness=.04, Subsurface_Weight=.08); bump(glaze, .06, 9, 3, .02)
@@ -17,7 +18,7 @@ n0 = len(V); V += [tuple(hp[0]), tuple(hp[-1])]; e = (len(hp) - 1) * U; F += [(n
 hd = mesh('handle', V, F, glaze); hd.location.z = 0; bpy.ops.object.select_all(action='DESELECT'); cup.parent = None; hd.select_set(True); cup.select_set(True); bpy.context.view_layer.objects.active = cup; bpy.ops.object.join()
 rm = cup.modifiers.new('r', 'REMESH'); rm.mode = 'VOXEL'; rm.voxel_size = .0055; rm.use_smooth_shade = True; sq = cup.modifiers.new('s', 'SMOOTH'); sq.factor = .5; sq.iterations = 9; cup.parent = root; root.rotation_euler.z = -.5
 sau = [(x[0], x[1]) for x in spline([(0, .03, 0), (.2, .03, 0), (.28, .0, 0), (.33, .0, 0), (.36, .03, 0), (.55, .065, 0), (.8, .14, 0), (.812, .152, 0), (.795, .158, 0), (.56, .092, 0), (.32, .062, 0), (.26, .075, 0), (0, .075, 0)], 10)]; lathe('saucer', [(max(0, a), b) for a, b in sau], glaze, 200)
-lv = .52; cof = mat('coffee', (.2, .1, .04), .16, Coat_Weight=.35, Coat_Roughness=.05); co = node(cof, 'TexCoord'); mp = node(cof, 'Mapping'); mp.inputs['Scale'].default_value = (1 / .875,) * 3; mp.inputs['Location'].default_value = (.5, .5, 0); link(cof, co.outputs['Object'], mp.inputs[0]); im = tex(cof, f"{A}/{'latte' if KIND == 'latte' else 'crema'}.png", vector=mp.outputs[0]); im.extension = 'EXTEND'; link(cof, im.outputs[0], bsdf(cof).inputs['Base Color'])
+lv = .52; cof = mat('coffee', (.2, .1, .04), .16, Coat_Weight=.35, Coat_Roughness=.05); co = node(cof, 'TexCoord'); mp = node(cof, 'Mapping'); mp.inputs['Scale'].default_value = (1 / .875,) * 3; mp.inputs['Location'].default_value = (.5, .5, 0); link(cof, co.outputs['Object'], mp.inputs[0]); im = tex(cof, f"{A}/{'latte' if KIND == 'latte' else 'crema'}.png", vector=mp.outputs[0]); im.extension = 'EXTEND'; dk = node(cof, 'HueSaturation'); dk.inputs['Value'].default_value = .32 if KIND == 'black' else 1; link(cof, im.outputs[0], dk.inputs['Color']); link(cof, dk.outputs[0], bsdf(cof).inputs['Base Color'])
 lq = lathe('liquid', [(0, lv), (.36, lv), (.415, lv + .001), (.428, lv + .006), (.4385, lv + .022)], cof, 160); lq.parent = root; lq.rotation_euler.z = .5 + math.pi
 # 원두
 bm = mat('bean', (.075, .026, .010), .46, Coat_Weight=.12, Coat_Roughness=.3); nz = node(bm, 'TexNoise'); nz.inputs['Scale'].default_value = 22; nz.inputs['Detail'].default_value = 6; rp = node(bm, 'ValToRGB'); rp.color_ramp.elements[0].color = (.028, .009, .004, 1); rp.color_ramp.elements[1].color = (.13, .05, .02, 1); oi = node(bm, 'ObjectInfo'); link(bm, nz.outputs[0], rp.inputs[0]); hs = node(bm, 'HueSaturation'); mr = node(bm, 'MapRange'); mr.inputs[3].default_value = .6; mr.inputs[4].default_value = 1.35; link(bm, oi.outputs['Random'], mr.inputs[0]); link(bm, mr.outputs[0], hs.inputs['Value']); link(bm, rp.outputs[0], hs.inputs['Color']); link(bm, hs.outputs[0], bsdf(bm).inputs['Base Color']); bp = node(bm, 'Bump'); bp.inputs['Strength'].default_value = .25; bp.inputs['Distance'].default_value = .004; link(bm, nz.outputs[0], bp.inputs['Height']); link(bm, bp.outputs[0], bsdf(bm).inputs['Normal'])
@@ -40,7 +41,7 @@ den = mul(mul(mul(cr.outputs[0], fr.outputs[0]), fz.outputs[0]), 5.); link(sm, d
 area((-4.2, 2.6, 2.7), (0, 0, .4), (2.6, 2), 460, (1, .9, .76), shape=1); area((3.4, -2.5, 2.4), (0, 0, .4), 2.5, 26, (.8, .88, 1)); area((1, 4.4, 2.6), (0, 0, .8), 1.2, 120, (1, .86, .7))
 def pose(k, t):
     e = smooth(t, .08, .8); pitch = mix(.17, 1.45, e); r = mix(4.3, 4.9, e); yaw = mix(-.35, .12, smooth(t)); x = r * math.cos(pitch) * math.sin(yaw); y = -r * math.cos(pitch) * math.cos(yaw)
-    tgt = Vector((mix(0, .0, e), 0, mix(.5, .35, e))); camera(Vector((x, y, r * math.sin(pitch))) + tgt, tgt, 62, mix(2.6, 5, e), (0, -.3, .6)); smp.inputs['Location'].default_value = (0, 0, -k * .035); tn.inputs['W'].default_value = k * .02
+    tgt = Vector((mix(0, .0, e), 0, mix(.5, .35, e))); camera(Vector((x, y, r * math.sin(pitch))) + tgt, tgt, 56, mix(2.6, 5, e), (0, -.3, .6), (float(np.interp(t, [0, .2, .32, .5, .62, .76, .88, 1], [-.17, -.17, .17, .17, -.15, -.15, .18, .18])), 0)); smp.inputs['Location'].default_value = (0, 0, -k * .035); tn.inputs['W'].default_value = k * .02
     vol.inputs['Density'].default_value = 0
     for q in list(den.node.inputs): pass
     den.node.inputs[1].default_value = mix(8., .8, e)
