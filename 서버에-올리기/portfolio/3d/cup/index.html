@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모루커피 | 한 잔을 위에서 볼 때까지</title>
+<meta name="description" content="스크롤을 따라 커피잔을 옆에서 위까지 돌아보고, 음료를 바꿔 따르는 3D 카페 시안">
+<meta property="og:title" content="모루커피 | 한 잔을 위에서 볼 때까지">
+<meta property="og:description" content="스크롤을 따라 커피잔을 옆에서 위까지 돌아보고, 음료를 바꿔 따르는 3D 카페 시안">
+<meta property="og:image" content="https://bobjjangs123.dothome.co.kr/portfolio/3d/cup/poster.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&display=swap">
+<link rel="stylesheet" href="../lib/work.css">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="../lib/three.js">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+<section class="pin scroll" id="scroll">
+  <div class="view">
+    <canvas class="stage" id="stage" tabindex="0" role="img" aria-label="커피잔 3D 모형. 스크롤하면 시점이 바뀌고, 끌면 돌아갑니다."></canvas>
+    <p class="no-3d-message">이 브라우저에서는 3D를 표시할 수 없습니다.</p>
+    <header><a class="brand" href="#scroll">모루커피</a><a href="#order">한 잔 고르기</a></header>
+    <div class="line first" data-from="-1" data-to=".2"><h1>모루 위에서 두드리듯<br>천천히 볶습니다</h1><p>한 번에 4kg씩, 아침마다 볶아 그날 내립니다.</p></div>
+    <div class="line right" data-from=".27" data-to=".47"><h2>크레마가<br>가라앉기 전에</h2><p>잔은 60도로 데워 냅니다. 첫 모금의 향이 가장 오래 남는 온도입니다.</p></div>
+    <div class="line low" data-from=".56" data-to=".74"><h2>콩은 두 가지만 씁니다</h2><p>고소한 브라질, 산뜻한 에티오피아. 7 대 3으로 섞습니다.</p></div>
+    <form class="line order" id="order" data-from=".84" data-to="2">
+      <h2>오늘은 어떤 잔으로 드릴까요</h2>
+      <fieldset id="drinks"><legend>음료</legend></fieldset>
+      <p id="about" aria-live="polite"></p>
+      <div class="pay"><strong id="price"></strong><button>이 잔으로 주문</button></div>
+    </form>
+  </div>
+</section>
+</main>
+<footer class="made"><p>프리웹이 만든 가상의 브랜드 시안입니다. 실제로 판매하거나 접수하지 않습니다.</p><a href="/index.html#portfolio">포트폴리오로 돌아가기</a></footer>
+</body>
+</html>

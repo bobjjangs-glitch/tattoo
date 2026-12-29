@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서윤과 도현의 청첩장</title>
+<meta name="description" content="리본을 풀면 봉투가 열리고 편지가 나오는 3D 모바일 청첩장 시안">
+<meta property="og:title" content="서윤과 도현의 청첩장">
+<meta property="og:description" content="리본을 풀면 봉투가 열리고 편지가 나오는 3D 모바일 청첩장 시안">
+<meta property="og:image" content="https://bobjjangs123.dothome.co.kr/portfolio/3d/letter/poster.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="../lib/work.css">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="../lib/three.js">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+<section class="cover view" id="cover" aria-label="봉투">
+  <canvas class="stage" id="stage" tabindex="0" role="img" aria-label="리본으로 묶인 청첩장 봉투 3D 모형"></canvas>
+  <p class="no-3d-message">서윤과 도현이 결혼합니다. 2027년 5월 15일 토요일 오후 1시</p>
+  <button class="open" id="open">리본 풀기</button>
+  <a class="down" id="down" href="#hello">편지 읽기</a>
+</section>
+<div class="body" id="body">
+<section class="hello" id="hello">
+  <canvas data-art="branch"></canvas>
+  <h1>서윤과 도현이<br>결혼합니다</h1>
+  <p>귤꽃이 피는 오월,<br>저희가 처음 만난 바다 앞에서<br>작은 잔치를 엽니다.<br>오셔서 함께 웃어 주세요.</p>
+  <p class="family">윤재호, 이선영의 딸 서윤<br>한상민, 박미경의 아들 도현</p>
+</section>
+<section class="when" aria-labelledby="when-title">
+  <canvas data-art="sea"></canvas>
+  <div><h2 id="when-title">2027년 5월 15일<br>토요일 오후 1시</h2>
+  <table id="calendar" aria-label="2027년 5월 달력"></table>
+  <p class="dday" id="dday"></p></div>
+</section>
+<section class="day" aria-labelledby="day-title">
+  <h2 id="day-title">그날의 순서</h2>
+  <ol><li><time>12:30</time><p>귤밭 입구에서 웰컴 주스</p></li><li><time>13:00</time><p>바다를 보며 예식</p></li><li><time>13:40</time><p>마당에서 점심 식사</p></li><li><time>15:30</time><p>함께 사진 찍고 귤 따기</p></li></ol>
+</section>
+<section class="reply" aria-labelledby="reply-title">
+  <h2 id="reply-title">오실 수 있나요</h2>
+  <form id="reply">
+    <div class="choice" role="radiogroup" aria-label="참석 여부"><label><input type="radio" name="come" value="1" checked><span>갈게요</span></label><label><input type="radio" name="come" value="0"><span>마음만 보낼게요</span></label></div>
+    <div class="people" id="people"><span>함께 오는 분</span><button type="button" aria-label="한 명 줄이기">−</button><output>1명</output><button type="button" aria-label="한 명 늘리기">+</button></div>
+    <button class="send">답장 보내기</button><p id="sent" role="status"></p>
+  </form>
+</section>
+<footer class="made"><p>프리웹이 만든 가상의 브랜드 시안입니다. 실제로 판매하거나 접수하지 않습니다.</p><a href="/index.html#portfolio">포트폴리오로 돌아가기</a></footer>
+</div>
+</main>
+</body>
+</html>

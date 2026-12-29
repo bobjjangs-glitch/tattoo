@@ -1,0 +1,7 @@
+// 각 작품을 일정한 간격으로 그려 무음 미리보기 영상을 만든다
+const S={soda:[96,(k,n)=>{const s=k/n;if(k===30)document.querySelectorAll('#flavors button')[1].click();if(k===62)document.querySelectorAll('#flavors button')[2].click();}],
+cup:[96,(k,n)=>{const t=Math.min(1,k/(n-14));scrollTo({top:t*(document.querySelector('.pin').offsetHeight-innerHeight),behavior:'instant'});}],
+house:[108,(k,n)=>{const t=Math.min(1,k/66);scrollTo({top:t*.97*(document.querySelector('.pin').offsetHeight-innerHeight),behavior:'instant'});if(k>70)stage.setHour(14+Math.min(1,(k-70)/28)*7);}],
+letter:[90,(k,n)=>{if(k===8)document.getElementById('open').click();}]};
+(async()=>{const n=process.argv[2],[count,fn]=S[n],{b,p}=await require('./lib').open({viewport:{width:1280,height:800}});await p.goto('http://localhost:8200/portfolio/3d/'+n+'/',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.stage&&document.querySelector('canvas.ready'),{timeout:40000});await p.addStyleTag({content:'.view>*:not(canvas):not(.sky):not([data-keep]),header,.line,.open,.down{visibility:hidden!important}'});await p.evaluate(()=>stage.renderer.setAnimationLoop(null));require('fs').mkdirSync('fr/'+n,{recursive:true});
+for(let k=0;k<count;k++){await p.evaluate(({k,count,f})=>{stage.renderer.setAnimationLoop(null);eval('('+f+')')(k,count);for(let i=0;i<4;i++){stage.time+=1/60;stage.onFrame(1/60,stage.time)}stage.renderer.render(stage.scene,stage.camera)},{k,count,f:fn.toString()});await p.screenshot({path:`fr/${n}/${String(k).padStart(3,'0')}.jpg`,type:'jpeg',quality:92,animations:'allow'})}await b.close()})()

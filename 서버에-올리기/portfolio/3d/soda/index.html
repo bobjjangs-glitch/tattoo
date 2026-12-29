@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>톡탄 | 흔들면 터지는 과일 탄산수</title>
+<meta name="description" content="캔을 돌리고, 흔들고, 여섯 캔을 골라 담는 3D 음료 브랜드 시안">
+<meta property="og:title" content="톡탄 | 흔들면 터지는 과일 탄산수">
+<meta property="og:description" content="캔을 돌리고, 흔들고, 여섯 캔을 골라 담는 3D 음료 브랜드 시안">
+<meta property="og:image" content="https://bobjjangs123.dothome.co.kr/portfolio/3d/soda/poster.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
+<link rel="stylesheet" href="../lib/work.css">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="../lib/three.js">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+<section class="hero view" aria-labelledby="flavor">
+  <p class="word" aria-hidden="true"><span id="word">유자</span></p>
+  <canvas class="stage" id="stage" tabindex="0" role="img" aria-label="탄산수 캔 3D 모형. 좌우로 끌거나 방향키로 돌릴 수 있습니다."></canvas>
+  <p class="no-3d-message">이 브라우저에서는 3D를 표시할 수 없습니다.</p>
+  <header><a class="brand" href="#flavor">톡탄</a><a class="bag" href="#pack">골라 담기 <b id="bag">0</b>/6</a></header>
+  <div class="copy"><h1 id="flavor" aria-live="polite">유자 탄산수</h1><p id="taste"></p></div>
+  <div class="play">
+    <button class="shake" id="shake"><i></i><span>꾹 눌러 흔들기</span></button>
+  </div>
+  <div class="flavors" role="group" aria-label="맛 고르기" id="flavors"></div>
+</section>
+<section class="pack" id="pack" aria-labelledby="pack-title">
+  <div class="crate" id="crate" aria-hidden="true"></div>
+  <div class="order">
+    <h2 id="pack-title">좋아하는 맛으로<br>여섯 캔을 채우세요</h2>
+    <ul id="counts"></ul>
+    <p class="sum" aria-live="polite"><span id="left"></span><strong id="price"></strong></p>
+    <button class="buy" id="buy">상자 닫기</button>
+  </div>
+</section>
+</main>
+<footer class="made"><p>프리웹이 만든 가상의 브랜드 시안입니다. 실제로 판매하거나 접수하지 않습니다.</p><a href="/index.html#portfolio">포트폴리오로 돌아가기</a></footer>
+</body>
+</html>
