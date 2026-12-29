@@ -11,7 +11,7 @@ JOBS = {
 }
 for job in sys.argv[1:] or JOBS:
     sets, fps, between, hold, w, crf, cover = JOBS[job]; files = [(os.path.join(H, 'out', n, f), n) for n in sets for f in sorted(os.listdir(os.path.join(H, 'out', n))) if f.endswith('.png')]
-    read = lambda f: (lambda im: im.resize((w, round(im.height * w / im.width / 2) * 2), Image.LANCZOS))(grade(Image.open(f[0]).convert('RGB'), f[1])); first = read(files[0]); out = os.path.join(DST, *job.split('/')); os.makedirs(os.path.dirname(out), exist_ok=True); read(files[cover]).save(out + '.jpg', quality=84, optimize=True, progressive=True)
+    read = lambda f: (lambda im: im.resize((w, round(im.height * w / im.width / 2) * 2), Image.LANCZOS))(grade(Image.open(f[0]).convert('RGB'), f[1])); first = read(files[0]); out = os.path.join(DST, *job.split('/')); os.makedirs(os.path.dirname(out), exist_ok=True); read(files[cover]).save(out.replace('preview', 'poster') + '.jpg', quality=84, optimize=True, progressive=True)
     p = subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{first.width}x{first.height}', '-r', str(fps), '-i', '-', '-vf', ','.join(x for x in (between, 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p') if x), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', str(crf), '-preset', 'slow', '-movflags', '+faststart', out + '.mp4'], stdin=subprocess.PIPE)
     for f in files: last = read(f).tobytes(); p.stdin.write(last)
     for _ in range(hold): p.stdin.write(last)

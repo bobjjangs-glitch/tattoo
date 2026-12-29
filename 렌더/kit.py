@@ -153,7 +153,7 @@ def variants(name):
 def place(me, loc, rot=(0, 0, 0), scale=1):
     o = bpy.data.objects.new('i', me); bpy.context.collection.objects.link(o); o.location = loc; o.rotation_euler = rot; o.scale = (scale,) * 3; return o
 def rigid(o, kind, shape, **k):
-    bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.rigidbody.object_add(type=kind); o.rigid_body.collision_shape = shape
+    bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.rigidbody.object_add(type=kind); o.rigid_body.collision_shape = shape; o.rigid_body.use_margin = True; o.rigid_body.collision_margin = .001   # 기본 여백(4mm)이면 바닥에서 떠 보인다
     for a, b in k.items(): setattr(o.rigid_body, a, b)
 def settle(objs, n=110):
     s = bpy.context.scene; rw = s.rigidbody_world; rw.point_cache.frame_end = n; rw.substeps_per_frame = 8

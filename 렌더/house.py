@@ -5,7 +5,7 @@ for k in ('MULTIPLE_SCATTERING', 'NISHITA'):
     try: sky.sky_type = k; break
     except TypeError: pass
 W.links.new(sky.outputs[0], W.nodes['Background'].inputs[0]); sky.sun_size = math.radians(1.2)
-conc = scan('concrete_wall_006', .22, box=True, coord='Object', value=1.7, sat=.25, nor=.7); plas = scan('white_plaster_02', .3, box=True, coord='Object', value=1.3, sat=.15, nor=.5); oak = scan('oak_veneer_01', .5, box=True, coord='Object', value=.8); deck = scan('wood_floor_deck', .32, coord='Object', value=1.15, sat=.42); pav = scan('concrete_floor_02', .2, coord='Object', value=1.15, sat=.5); black = mat('black', (.018, .018, .02), .38, .6); lin = mat('linen', (.72, .67, .58), .9, Sheen_Weight=.3)
+conc = scan('concrete_wall_006', .22, box=True, coord='Object', value=1.7, sat=.25, nor=.7); plas = scan('white_plaster_02', .3, box=True, coord='Object', value=1.3, sat=.15, nor=.5); oak = scan('oak_veneer_01', .5, box=True, coord='Object', value=.8); deck = scan('wood_floor_deck', .32, box=True, coord='Object', value=1.15, sat=.42); pav = scan('concrete_floor_02', .2, box=True, coord='Object', value=1.15, sat=.5); black = mat('black', (.018, .018, .02), .38, .6); lin = mat('linen', (.72, .67, .58), .9, Sheen_Weight=.3)
 glass = mat('glass', (.93, .97, .96), .0, 0, Transmission_Weight=1, IOR=1.45); clear(glass, (.9, .94, .93)); rug = mat('rug', (.42, .36, .3), .95)
 B = lambda n, x0, x1, y0, y1, z0, z1, m, bv=.012: box(n, (x1 - x0, y1 - y0, z1 - z0), ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), m, bv, 2)
 # 1층: 바다(+y)와 마당(-y) 양쪽이 유리. 2층은 앞으로 2m 나온다

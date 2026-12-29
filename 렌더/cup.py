@@ -29,7 +29,7 @@ kinds = [bean(i) for i in range(5)]; beans = []; bpy.ops.mesh.primitive_uv_spher
 for i in range(150):
     a = random.gauss(2.5, .55) if i < 110 else random.uniform(0, 6.28); d = 1.05 + abs(random.gauss(0, .5)) + (.25 if i >= 110 else 0); o = place(low.data, (d * math.cos(a), d * math.sin(a), .1 + .035 * (i % 30)), [random.uniform(0, 6) for _ in range(3)]); rigid(o, 'ACTIVE', 'CONVEX_HULL', friction=.8, mass=.05, linear_damping=.4, angular_damping=.7); beans.append(o)
 settle(beans, 150)
-for o in beans: o.data = random.choice(kinds).data
+for o in beans: o.data = random.choice(kinds).data; o.hide_render = math.dist(o.location.xy, (1.75, .8)) < 1.12   # 접시 자리는 비운다
 for k in kinds: k.hide_render = True
 model('croissant', (1.75, .75, .0), 9, (0, 0, .5)); pl = lathe('plate', [(0, .02), (.6, .02), (.95, .07), (1.02, .11), (1.0, .118), (.6, .05), (0, .045)], mat('plate', (.12, .15, .13), .35, Coat_Weight=.6, Coat_Roughness=.15), 160); pl.location = (1.75, .8, 0)
 bpy.data.objects['croissant_root'].location.z = .05

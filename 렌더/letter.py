@@ -3,7 +3,7 @@ s = setup(1600, 1000, 90, None, .5, bounces=6); random.seed(8); s.world.node_tre
 # 구김이 있는 리넨 천
 lin = scan('rough_linen', .34, tint=(1, .93, .82), value=1.25, sat=.55, nor=1); cl = plane('cloth', 16, 16, lin, cuts=360); P = np.array([v.co[:] for v in cl.data.vertices])
 def folds(x, y):
-    a = noise.noise(Vector((x * .35 + y * .22, y * .12 - x * .1, 3))) ; b = noise.noise(Vector((x * .9 - y * .3, y * .5, 9))); flat = min(1, max(0, (max(abs(x) / 1.5, abs(y) / 1.15) - .75) * 1.1)); return (abs(a) ** .8 * .42 + b * .07) * flat
+    a = noise.noise(Vector((x * .35 + y * .22, y * .12 - x * .1, 3))) ; b = noise.noise(Vector((x * .9 - y * .3, y * .5, 9))); flat = min(1, max(0, (max(abs(x) / 1.5, -y / 1.15, y / 2.9) - .75) * 1.1)); return (abs(a) ** .8 * .42 + b * .07) * flat
 P[:, 2] = [folds(x, y) - .012 for x, y, _ in P]; cl.data.vertices.foreach_set('co', P.astype(np.float32).ravel()); cl.data.update()
 W, H = 1.02, .72   # 반너비, 반높이 (1 = 10cm)
 def paper(name, col, r=.82): m = mat(name, col, r, Sheen_Weight=.15); return bump(m, .22, 34, 8, .006)
@@ -19,18 +19,18 @@ def sheet(name, poly, z, m, th=.006, n=60, warp=.006):
     be = o.modifiers.new('b', 'BEVEL'); be.width = .0015; be.segments = 2; be.limit_method = 'ANGLE'; me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); return o
 rnd = lambda c, a, b2, r=.03: c
 sheet('back', [(-W, -H), (W, -H), (W, H), (-W, H)], .012, env); sheet('lining', [(-W + .02, -H + .02), (W - .02, -H + .02), (W - .02, H - .005), (-W + .02, H - .005)], .02, inn, .003)
-sheet('left', [(-W, -H), (-.12, .06), (-.12, .11), (-W, H)], .062, env); sheet('right', [(W, -H), (W, H), (.12, .11), (.12, .06)], .064, env); sheet('front', [(-W, -H), (W, -H), (.07, .10), (-.07, .10)], .074, env)
+sheet('left', [(-W, -H), (-.12, .06), (-.12, .11), (-W, H)], .066, env); sheet('right', [(W, -H), (W, H), (.12, .11), (.12, .06)], .068, env); sheet('front', [(-W, -H), (W, -H), (.07, .10), (-.07, .10)], .078, env)
 cw, ch = .955, .665; card = mesh('card', [(-cw, -ch, 0), (cw, -ch, 0), (cw, ch, 0), (-cw, ch, 0)], [(0, 1, 2, 3)], cardm, uv=[(0, 0), (1, 0), (1, 1), (0, 1)]); so = card.modifiers.new('t', 'SOLIDIFY'); so.thickness = .016; so.offset = 0; be = card.modifiers.new('b', 'BEVEL'); be.width = .003; be.segments = 2
 # 뚜껑: 접힌 자리에서 종이가 휘며 열린다
 FL = .86; flap = sheet('flap', [(-W, 0), (-.06, -FL + .035), (0, -FL), (.06, -FL + .035), (W, 0)], 0, env); fin = sheet('flapin', [(-W + .05, -.008), (-.05, -FL + .07), (.05, -FL + .07), (W - .05, -.008)], 0, inn, .002)
 base = {o: np.array([v.co[:] for v in o.data.vertices]) for o in (flap, fin)}
 def fold(t):
-    a = mix(0, math.pi * .985, t); lift = math.sin(t * math.pi) * .55
+    a = mix(0, math.pi, t); lift = math.sin(t * math.pi) * .55
     for o, off in ((flap, 0), (fin, -.0065)):
         B = base[o]; d = -B[:, 1]; ang = a - lift * d / FL   # 끝으로 갈수록 덜 따라온다
         n = 24; y = np.zeros(len(d)); z = np.zeros(len(d))
         for i in range(n): r = d * (i + .5) / n; q = a - lift * r / FL; y -= np.cos(q) * d / n; z += np.sin(q) * d / n
-        nz = off + B[:, 2] * 1; Y = H + y + np.sin(ang) * nz; Z = mix(.086, .036, t) + z + np.cos(ang) * nz; o.location = (0, 0, 0); o.data.vertices.foreach_set('co', np.stack([B[:, 0], Y, Z], 1).astype(np.float32).ravel()); o.data.update()
+        nz = off + B[:, 2] * 1; Y = H + y + np.sin(ang) * nz; Z = mix(.09, .014, t) + z + np.cos(ang) * nz; o.location = (0, 0, 0); o.data.vertices.foreach_set('co', np.stack([B[:, 0], Y, Z], 1).astype(np.float32).ravel()); o.data.update()
 # 봉랍
 wax = mat('wax', (.36, .05, .035), .3, Subsurface_Weight=.25, Coat_Weight=.35, Coat_Roughness=.2); wax.node_tree.nodes['Principled BSDF'].inputs['Subsurface Radius'].default_value = (.03, .008, .005); bpy.ops.mesh.primitive_grid_add(x_subdivisions=260, y_subdivisions=260, size=.46); sl = bpy.context.object; img = np.asarray(__import__('PIL.Image', fromlist=['x']).open(f'{A}/seal.png'), float) / 255; Q = np.array([v.co[:] for v in sl.data.vertices]); r = np.hypot(Q[:, 0], Q[:, 1]); th = np.arctan2(Q[:, 1], Q[:, 0]); edge = .188 + .012 * np.sin(th * 3 + 1) + .008 * np.sin(th * 5 + 2) + .006 * np.sin(th * 8); q = np.clip(r / edge, 0, 1); hh = .05 * np.sqrt(np.clip(1 - q ** 6, 0, 1)); px = np.clip(((Q[:, 0] / .36 + .5) * 1023).astype(int), 0, 1023); py = np.clip(((.5 - Q[:, 1] / .36) * 1023).astype(int), 0, 1023); hh += (img[py, px] - .5) * .035 * (r < .175); sc = np.where(r > edge, edge / np.maximum(r, 1e-6), 1); Q[:, 0] *= sc; Q[:, 1] *= sc; Q[:, 2] = np.where(r > edge, 0, hh); sl.data.vertices.foreach_set('co', Q.astype(np.float32).ravel()); sl.data.update(); sl.data.polygons.foreach_set('use_smooth', [True] * len(sl.data.polygons)); sl.data.materials.append(wax)
 # 비단 리본: 세로로 감기고, 풀리면 옆으로 미끄러진다
@@ -55,7 +55,8 @@ sun((.62, .5, -.72), 5.2, .012, (1, .91, .77)); tree = model('island_tree_02', (
 for o in tree.children_recursive: o.visible_camera = False
 def pose(k, t):
     tree.rotation_euler = (math.sin(t * 9) * .012, .5 + math.sin(t * 6.3) * .014, .4)
-    a = smooth(t, .04, .2); sl.location = (mix(0, 1.3, a), mix(-.14, -.93, a), .094 + math.sin(a * math.pi) * .75 - .05 * a); sl.rotation_euler = (math.sin(a * math.pi) * .9, math.sin(a * math.pi) * .5, a * 1.3); sl.location.z = mix(sl.location.z, .035, smooth(a, .8, 1))
-    fold(smooth(t, .16, .46)); u = smooth(t, .42, .72); v = smooth(t, .66, .95); card.location = (0, mix(-.02, 1.42, u) - v * 1.36, mix(.04, .075, smooth(t, .42, .5)) + smooth(t, .58, .78) * .6 - smooth(t, .8, 1) * .47); card.rotation_euler = (-math.sin(smooth(t, .5, .98) * math.pi) * .22, 0, mix(0, .035, v))
+    a = smooth(t, .04, .2); sl.location = (mix(0, 1.3, a), mix(-.14, -.93, a), .098 + math.sin(a * math.pi) * .75 - .05 * a); sl.rotation_euler = (math.sin(a * math.pi) * .9, math.sin(a * math.pi) * .5, a * 1.3); sl.location.z = mix(sl.location.z, .035, smooth(a, .8, 1))
+    fold(smooth(t, .16, .46)); u = smooth(t, .42, .69); v = smooth(t, .74, .97); card.location = (0, mix(-.02, 1.42, u) - v * 1.36, .042 + smooth(t, .68, .8) * .6 - smooth(t, .82, 1) * .53)   # 주머니를 다 빠져나온 뒤에 들어 올린다
+    card.rotation_euler = (-math.sin(smooth(t, .69, .98) * math.pi) * .22, 0, mix(0, .035, v))
     e = smooth(t, .4, 1); camera((mix(.35, .0, e), mix(-1.9, -1.0, e), mix(5.6, 5.0, e)), (0, mix(.1, .12, e), .05), 50, 4.5, (0, .0, mix(.1, .24, v)), tall=(.8, 0, -.03), hero=(.84, -.2, .03 + v * .1))
 frames('letter', 110, pose)
