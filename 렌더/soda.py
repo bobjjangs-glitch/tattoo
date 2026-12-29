@@ -1,5 +1,5 @@
 from kit import *
-KEY = ARG.get('flavor', 'lemon'); FR = {'lemon': ('lemon', (.93, .56, .02)), 'pome': ('food_pomegranate_01', (.52, .015, .035)), 'lime': ('food_lime_01', (.16, .36, .035))}[KEY]
+KEY = ARG.get('flavor', 'lemon'); FR = {'lemon': ('lemon', (.93, .56, .02)), 'pome': ('food_pomegranate_01', (.50, .012, .03)), 'lime': ('food_lime_01', (.10, .27, .02))}[KEY]
 s = setup(1600, 1000, 160, 'studio_small_09', .3, 1.2, bounces=14); random.seed(4)
 bg = bump(mat('paper', FR[1], .62), .05, 400, 3); sweep(m=bg, y=4.4, bend=2.4)
 
@@ -48,11 +48,12 @@ for i in range(46):
     q = random.uniform(.2, .3); o = box('ice', (q, q * random.uniform(.8, 1), q * random.uniform(.75, 1)), m=ice, bevel=q * .16, seg=5); sb = o.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 2
     tx = bpy.data.textures.new('n', 'CLOUDS'); tx.noise_scale = .12; dm = o.modifiers.new('d', 'DISPLACE'); dm.texture = tx; dm.strength = .045; dm.texture_coords = 'GLOBAL' if False else 'LOCAL'
     a = random.uniform(0, 6.28); d = random.uniform(.55, 1.05); o.location = (d * math.cos(a) * 1.35, d * math.sin(a) * .9 + .1, .3 + i * .1); o.rotation_euler = [random.uniform(0, 6) for _ in range(3)]; rigid(o, 'ACTIVE', 'CONVEX_HULL', friction=.35, mass=.1, linear_damping=.3, angular_damping=.4); cubes.append(o)
-fruit = model(FR[0], scale=7.6); fr_pos = [((-1.02, .12, .34), (.4, .5, .3)), ((1.12, -.12, .3), (1.3, .2, 2.4)), ((.86, .95, .36), (.2, 1.1, 4)), ((-.8, 1.05, .36), (2, .3, 1))]
-fr_all = [fruit] + [copy(fruit, (0, 0, 0), scale=7.6) for _ in fr_pos[1:]]
+FS = {'lemon': 7.6, 'pome': 5.6, 'lime': 8.4}[KEY]; fruit = model(FR[0], scale=FS); fr_pos = [((-1.02, .12, .34), (.4, .5, .3)), ((1.12, -.12, .3), (1.3, .2, 2.4)), ((.86, .95, .36), (.2, 1.1, 4)), ((-.8, 1.05, .36), (2, .3, 1))]
+fr_all = [fruit] + [copy(fruit, (0, 0, 0), scale=FS) for _ in fr_pos[1:]]
 hulls = []
 for (p, r), o in zip(fr_pos, fr_all):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=.28, location=(p[0], p[1], p[2])); h = bpy.context.object; h.hide_render = True; rigid(h, 'PASSIVE', 'SPHERE'); o.location = p; o.rotation_euler = r; hulls.append(h)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=.28, location=(p[0], p[1], p[2])); h = bpy.context.object; h.hide_render = True; rigid(h, 'PASSIVE', 'SPHERE'); o.location = p; o.rotation_euler = r; hulls.append(h); bpy.context.view_layer.update()
+    low = min((c.matrix_world @ v.co).z for c in o.children_recursive if c.type == 'MESH' for v in c.data.vertices); o.location.z -= low; h.location.z = o.location.z
 for f in range(1, 111): s.frame_set(f)
 dg = bpy.context.evaluated_depsgraph_get(); M = [o.evaluated_get(dg).matrix_world.copy() for o in cubes]
 bpy.ops.rigidbody.world_remove()
