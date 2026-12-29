@@ -8,6 +8,9 @@ def sheet(w, h, loc, turn, m, curl=.0, seed=0):   # 끝이 살짝 들린 종이 
     o = plane('p', w, h, m, (0, 0, 0), cuts=40); P = np.array([v.co[:] for v in o.data.vertices])
     for p in P: u, v = p[0] / w + .5, p[1] / h + .5; p[2] = curl * max(0, u + v * .7 - 1.05) ** 2 + .006 * noise.noise(Vector((u * 2, v * 2, seed)))
     o.data.vertices.foreach_set('co', P.astype(np.float32).ravel()); o.data.update(); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); o.location = loc; o.rotation_euler[2] = turn; return o
+def fit(o):   # 사진 한 장이 면 전체에 한 번만 차도록 좌표를 맞춘다
+    P = [o.data.vertices[l.vertex_index].co for l in o.data.loops]; x = [p.x for p in P]; y = [p.y for p in P]; W, H = max(x) - min(x), max(y) - min(y)
+    for l, p in zip((o.data.uv_layers.active or o.data.uv_layers.new()).data, P): l.uv = ((p.x - min(x)) / W, (p.y - min(y)) / H)
 def rod(name, r, L, m, loc, turn, seg=48, tip=None):
     o = lathe(name, [(0, 0), (r, 0), (r, L), (0, L)] if not tip else [(0, 0), (tip * .12, .02), (r, .34), (r, L), (0, L)], m, seg); o.rotation_euler = (math.pi / 2, 0, turn); o.location = loc; return o
 s = setup(1600, 1000, 110, 'photo_studio_loft_hall' if N == 'radio' else 'white_home_studio', .22, 1.1, bounces=8)
@@ -21,7 +24,7 @@ if N == 'note':   # 겹겹이 쌓은 색지
     camera((.5, -5.2, 4.5), (.1, .0, .25), 52, 5, (.2, -.6, .5))
 if N == 'draft':   # 제도지와 연필
     table('dark_wood', .3, value=.5); window(560)
-    line = mat('line', (.06, .10, .22), .8); sheet(5, 3.4, (.1, .1, .01), .12, paper, .22, 3)
+    line = mat('line', (.06, .10, .22), .8); sheet(5, 3.4, (.1, .1, .01), .12, paper, .02, 3)
     L = bpy.data.objects.new('g', None); bpy.context.collection.objects.link(L); L.location = (.1, .1, .024); L.rotation_euler[2] = .12
     def stroke(x, y, w, h, a=0): o = box('l', (w, h, .0012), (x, y, 0), line); o.rotation_euler[2] = a; o.parent = L
     for x, y, w, h in ((-.6, .3, 2.2, 1.5), (-.6, .3, 2.05, 1.35), (1.2, .55, .9, 1.0), (1.2, -.45, .9, .6)):
@@ -40,7 +43,7 @@ if N == 'archive':   # 라이트 박스 위의 슬라이드 필름
         for i in range(5):
             g = bpy.data.objects.new('g', None); bpy.context.collection.objects.link(g); g.location = (-2.3 + i * 1.15 + R(-.05, .05), -1.05 + j * 1.22 + R(-.05, .05), .29); g.rotation_euler = (0, 0, R(-.09, .09)); W = .5; I = .33; H = .23
             for a, b, c, d in ((-(W + I) / 2, 0, W - I, 1.0), ((W + I) / 2, 0, W - I, 1.0), (0, (W + H) / 2, I * 2, W - H), (0, -(W + H) / 2, I * 2, W - H)): o = box('m', (c, d, .035), (a, b, 0), card, .004); o.parent = g
-            m = mat('film', (.5, .5, .5), .12); t = node(m, 'TexImage'); t.image = bpy.data.images.load(pics[k % len(pics)], check_existing=True); hs = node(m, 'HueSaturation'); hs.inputs['Hue'].default_value = .5; hs.inputs['Saturation'].default_value = 1.1 if mine else 1.7; hs.inputs['Value'].default_value = 1.1; link(m, t.outputs[0], hs.inputs['Color']); link(m, hs.outputs[0], bsdf(m).inputs['Emission Color']); bsdf(m).inputs['Emission Strength'].default_value = .9; f = plane('f', .66, .46, m, (0, 0, .004)); f.parent = g; k += 1
+            m = mat('film', (.5, .5, .5), .12); t = node(m, 'TexImage'); t.image = bpy.data.images.load(pics[k % len(pics)], check_existing=True); hs = node(m, 'HueSaturation'); hs.inputs['Hue'].default_value = .5; hs.inputs['Saturation'].default_value = 1.1 if mine else 1.7; hs.inputs['Value'].default_value = 1.1; link(m, t.outputs[0], hs.inputs['Color']); link(m, hs.outputs[0], bsdf(m).inputs['Emission Color']); bsdf(m).inputs['Emission Strength'].default_value = .9; f = plane('f', .66, .46, m, (0, 0, .004)); fit(f); f.parent = g; k += 1
     glass = mat('gl', (1, 1, 1), 0, 0, Transmission_Weight=1, IOR=1.5); blk = mat('blk', (.012, .012, .014), .3, Coat_Weight=1); lathe('loupe', [(.44, 0), (.5, 0), (.5, .62), (.62, .7), (.62, 1.0), (.5, 1.04), (.46, 1.0), (.46, .1), (.44, 0)], blk).location = (1.25, -.35, .31); lathe('len', [(0, .82), (.3, .8), (.455, .72), (.455, .7), (.3, .62), (0, .6)], glass).location = (1.25, -.35, .31)
     area((-5, 3, 4), (0, 0, 0), 2, 110, (.85, .92, 1)); camera((.9, -5.2, 4.6), (.25, 0, .2), 54, 4.5, (.9, -.5, .4))
 if N == 'radio':   # 돌아가는 음반과 바늘
