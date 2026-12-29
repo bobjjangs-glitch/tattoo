@@ -19,7 +19,8 @@ def tube(pts, r, m, cyc=True):
     for q, p in zip(sp.points, pts): q.co = (*p, 1)
     o = bpy.data.objects.new('t', c); bpy.context.collection.objects.link(o); c.materials.append(m); return o
 el = lambda cx, a, b, z: [(cx + a * math.cos(t), b * math.sin(t), z) for t in np.linspace(0, 2 * math.pi, 48, False)]
-top = [tube(el(.02, .13, .075, 1.212), .011, alu), tube(el(-.05, .042, .046, 1.212), .012, alu), tube(el(.13, .085, .1, 1.193), .004, alu)]
+top = [tube(el(.02, .13, .075, 1.212), .011, alu), tube(el(-.05, .042, .046, 1.212), .012, alu), tube(el(.13, .085, .1, 1.193), .004, alu), lathe('rivet', [(0, 1.225), (.02, 1.224), (.03, 1.215), (.032, 1.19)], alu, 32)]
+plate = mesh('tab', [(x, y, 1.213) for x, y, _ in el(.06, .085, .062, 0)], [tuple(range(48))], alu, False); top.append(plate)
 
 # 결로: 크고 작은 물방울을 겹치지 않게 붙인다
 water = mat('water', (1, 1, 1), .0, 0, Transmission_Weight=1, IOR=1.33); clear(water)
@@ -38,6 +39,19 @@ dr = drops(int(ARG.get('drops', 6500)), 3)
 turn = bpy.data.objects.new('turn', None); bpy.context.collection.objects.link(turn)
 for o in (can, dr, *top): o.parent = turn
 turn.location.z = .02
+if ARG.get('mode') == 'crate':   # 골라 담기 상자: 여섯 칸을 같은 맛으로 채운 사진 (flavor=none 은 빈 상자)
+    wd = scan('wood_table_001', .9, coord='Object', box=True, value=1.5, sat=.7); PX, PY = .76, .76; X0, Y0 = PX * 1.5, PY
+    floor = bump(mat('floor', (.012, .055, .025), .6), .05, 300, 3); plane('f', 40, 40, floor)
+    box('b', (PX * 3, PY * 2, .04), (0, 0, .02), wd)
+    for y in (-Y0, Y0): box('w', (PX * 3 + .16, .07, 1.0), (0, y, .5), wd, .012)
+    for x in (-X0, X0): box('w', (.07, PY * 2, 1.0), (x, 0, .5), wd, .012)
+    for x in (-PX / 2, PX / 2): box('d', (.025, PY * 2, .7), (x, 0, .35), wd, .004)
+    box('d', (PX * 3, .025, .7), (0, 0, .35), wd, .004); parts = [can, dr, *top]
+    for i in range(6):
+        for o in parts: c = o.copy(); bpy.context.collection.objects.link(c); c.parent = None; c.location = ((i % 3 - 1) * PX, (.5 - i // 3) * PY, .06); c.rotation_euler.z = -1.2 + i * .9; c.hide_render = ARG.get('empty') == '1'
+    for o in parts: o.hide_render = True
+    area((-4, 3, 6), (0, 0, .8), 1.6, 620, (1, .95, .88)); area((4, -3, 5), (0, 0, .8), 3, 120)
+    s.render.resolution_y = s.render.resolution_x * 3 // 4 // 2 * 2; frames('crate-' + ('empty' if ARG.get('empty') else KEY), 1, lambda k, t: camera((0, -1.2, 11), (0, 0, .6), 100)); sys.exit()
 
 # 얼음: 실제로 떨어뜨려 쌓는다
 ice = mat('ice', (.97, .99, 1), .04, 0, Transmission_Weight=1, IOR=1.31); bump(ice, .35, 5, 5, .03); clear(ice, (.93, .95, .96))

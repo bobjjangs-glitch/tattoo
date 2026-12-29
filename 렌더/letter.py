@@ -43,20 +43,19 @@ def ribbon(path, w, m, tw=None):
     for i in range(len(P) - 1):
         for j in range(8): F.append((i * 9 + j, i * 9 + j + 1, i * 9 + j + 10, i * 9 + j + 9))
     o = mesh('ribbon', V, F, m); x = o.modifiers.new('t', 'SOLIDIFY'); x.thickness = .003; return o
-r1 = ribbon(spline([(-3.4, .7, .12), (-2.5, .25, .1), (-1.95, .6, .26), (-1.45, .15, .1), (-1.6, -.45, .08), (-2.2, -.6, .18), (-2.0, -1.05, .1), (-1.3, -1.12, .06), (-.6, -.98, .1), (.2, -1.2, .05), (1.1, -1.12, .14), (2.0, -1.7, .1)], 22), .15, silk, lambda k: .5 * math.sin(k * 19))
 # 꽃과 귤
 def scatter(name, spots, sc, tilt=1.25):
     vs = variants(name)
     for i, (x, y, a) in enumerate(spots): place(vs[i % len(vs)], (x, y, .1), (tilt, 0, a), sc)
-scatter('flower_empodium', [(1.3, .62, 2.2), (1.42, .2, 1.8), (1.15, 1.0, 2.6), (1.6, .75, 2.0), (-1.3, 1.0, 4.2)], 4.6); scatter('periwinkle_plant', [(1.4, -.2, 1.4), (1.7, .35, 1.8), (-1.2, 1.15, 4.0), (1.0, 1.2, 2.9), (1.9, 1.0, 2.2), (-1.6, .85, 4.4)], 3.3)
-for x, y, z, r in ((1.95, -.85, .24, (1.2, .3, 0)), (2.35, -.35, .26, (.2, 1.4, 2)), (-2.0, 1.35, .26, (1, 1, 1))):
+scatter('periwinkle_plant', [(1.32, .7, 2.0), (1.5, .2, 1.5), (1.05, 1.15, 2.7), (1.75, .95, 2.2), (1.7, -.3, 1.2), (-1.35, 1.0, 4.0), (-1.7, .65, 4.5), (-1.05, 1.3, 3.6), (2.0, .3, 1.7)], 3.6, 1.35)
+for x, y, z, r in ((-1.62, -.78, .2, (1.35, .3, .6)), (-2.05, -.35, .2, (1.5, .2, 2.4)), (1.72, 1.45, .2, (1.4, 1, 1))):
     o = model('lemon', (x, y, z), 5.6, r)
 # 나뭇잎 사이로 드는 햇살
 sun((.62, .5, -.72), 5.2, .012, (1, .91, .77)); tree = model('island_tree_02', (-9.5, -7.2, 6.2), 2.1, (0, .5, .4))
 for o in tree.children_recursive: o.visible_camera = False
 def pose(k, t):
     tree.rotation_euler = (math.sin(t * 9) * .012, .5 + math.sin(t * 6.3) * .014, .4)
-    a = smooth(t, .04, .2); sl.location = (mix(0, 1.62, a), mix(-.14, -1.02, a), .094 + math.sin(a * math.pi) * .75 - .05 * a); sl.rotation_euler = (math.sin(a * math.pi) * .9, math.sin(a * math.pi) * .5, a * 1.3); sl.location.z = mix(sl.location.z, .035, smooth(a, .8, 1))
+    a = smooth(t, .04, .2); sl.location = (mix(0, 1.3, a), mix(-.14, -.93, a), .094 + math.sin(a * math.pi) * .75 - .05 * a); sl.rotation_euler = (math.sin(a * math.pi) * .9, math.sin(a * math.pi) * .5, a * 1.3); sl.location.z = mix(sl.location.z, .035, smooth(a, .8, 1))
     fold(smooth(t, .16, .46)); u = smooth(t, .42, .72); v = smooth(t, .66, .95); card.location = (0, mix(-.02, 1.42, u) - v * 1.36, mix(.04, .075, smooth(t, .42, .5)) + smooth(t, .58, .78) * .6 - smooth(t, .8, 1) * .47); card.rotation_euler = (-math.sin(smooth(t, .5, .98) * math.pi) * .22, 0, mix(0, .035, v))
     e = smooth(t, .4, 1); camera((mix(.35, .0, e), mix(-1.9, -1.0, e), mix(5.6, 5.0, e)), (0, mix(.1, .12, e), .05), 50, 4.5, (0, .0, mix(.1, .24, v)))
 frames('letter', 110, pose)
