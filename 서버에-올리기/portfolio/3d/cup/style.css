@@ -1,6 +1,8 @@
-body{background:#34422b;color:#f3e6bf}
+body{background:#140a05;color:#fdf1d6}
 .scroll{height:560vh}
-.view{background:var(--bg,#34422b);color:var(--fg,#f3e6bf)}
+.view{background:#140a05;--bg:#1d0f08}
+.view::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0d0603b8,#0d060300 46%,#0d060300 58%,#0d060399)}
+.line,.view header{z-index:2}
 .view .stage{position:absolute;inset:0}
 .view header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:26px clamp(20px,4vw,56px);pointer-events:none}
 header a{pointer-events:auto;text-decoration:none;font-weight:700}
@@ -24,8 +26,9 @@ fieldset input:checked{box-shadow:inset 0 0 0 5px var(--bg),inset 0 0 0 12px cur
 .order #about{min-height:3.4em;font-size:17px}
 .pay{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
 .pay strong{font-size:30px;font-variant-numeric:tabular-nums}
-.pay button{height:58px;padding:0 28px;border-radius:12px;background:#34422b;color:#fbf1cf;font-weight:700;font-size:17px}
+.pay button{height:58px;padding:0 28px;border-radius:12px;background:#fdf1d6;color:#24130a;font-weight:700;font-size:17px}
 @media (max-width:820px){
+  .view::after{background:linear-gradient(#0d0603a6,#0d060300 34%,#0d060300 46%,#0d0603d9)}
   .line{max-width:none}.line p{font-size:16px;margin-top:12px}
   .first{top:96px;translate:none;right:20px}.right{left:20px;right:20px;top:auto;bottom:56px;translate:none}
   .low{right:20px;bottom:48px}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html data-v18="index" lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>밤결 · 을지로 공연과 바</title><meta name="description" content="공연장, 청음실, 루프 바를 층별로 둘러보고 공연을 찾아보는 한국어 공연장 시안"><link rel="stylesheet" href="reading.css"><link rel="stylesheet" href="venue.css"><script src="venue.js?r=19" defer></script>  <link rel="stylesheet" href="motion.css">
+  <script src="motion.js" defer></script>
+  <link rel="stylesheet" href="composition.css">
+<link rel="stylesheet" href="stage-curtain.css?r=18">
+<script src="stage-curtain.js?r=18" defer></script>
+<link rel="stylesheet" href="venue-opening.css?r=24">
+</head>
+<body><a class="skip" href="#main">본문으로</a><header class="mast venue-dock"><details><summary aria-label="주요 메뉴 열기"><i aria-hidden="true"></i></summary><nav aria-label="주요 메뉴"><a href="#program">공연 일정</a><a href="#floors">층별 안내</a><a href="#visit">방문 안내</a></nav></details><a class="wordmark" href="index.html" aria-label="밤결 홈">밤결<span>.</span><small>을지로</small></a><a class="tickets" href="#program" aria-label="티켓 보기">↗</a></header>
+<main id="main">
+  <section class="hero venue-call" aria-labelledby="hero-title">
+    <video class="venue-live" autoplay muted loop playsinline poster="media/stage.jpg" src="media/stage.mp4" aria-hidden="true"></video>
+    <div class="venue-words">
+      <p>서울 을지로 · 공연과 바</p><h1 id="hero-title"><span>오늘 밤</span><span>밤결에서</span><span>만나요.</span></h1>
+      
+    </div>
+    <nav class="venue-doors" aria-label="밤결 바로 가기"><a href="#program">공연 일정</a><a href="#floors">바와 공연장</a><a href="program.html?id=forward" class="hero-event">티켓 보기</a></nav>
+  </section>
+  <section class="venue-ticker" aria-label="다음 공연">
+    <div class="venue-ticker-crop"><div class="venue-ticker-track">
+      <p>12.11 앞으로 듣기 <span>·</span> 12.12 저역의 시간 <span>·</span> 12.19 레코드의 B면</p>
+      <p aria-hidden="true">12.11 앞으로 듣기 <span>·</span> 12.12 저역의 시간 <span>·</span> 12.19 레코드의 B면</p>
+    </div></div><button type="button" data-ticker-control aria-pressed="false" aria-label="공연 안내 움직임 멈추기">멈춤</button>
+  </section>
+  <section id="program" class="agenda wrap"><div class="section-title"><div><p class="kicker">PROGRAM / WINTER</p><h2>지금 밤결</h2></div></div>
+    <div class="agenda-tools"><label>공연 날짜 <select data-show-month><option value="all">모든 달</option></select></label><div class="filters" role="group" aria-label="공연 종류"><button type="button" data-show="all" aria-pressed="true">전체</button><button type="button" data-show="live" aria-pressed="false">라이브</button><button type="button" data-show="dj" aria-pressed="false">디제이</button><button type="button" data-show="listening" aria-pressed="false">청음</button></div><p data-show-count role="status">공연 4개</p></div>
+    <div class="agenda-list" tabindex="0" role="region" aria-label="가로로 볼 수 있는 공연 일정">
+      <article data-genre="live"><a href="program.html?id=forward"><time datetime="2026-12-11"><b>12.11</b><span>금 · 20:00</span></time><img src="media/live.jpg" alt="푸른 조명의 라이브 무대" loading="lazy"><div><p>다락 홀 · 라이브</p><h3>앞으로 듣기</h3><span>기타와 신시사이저가 만나며 흔들리는 밤</span></div><span class="row-link" aria-hidden="true">↗</span></a></article>
+      <article data-genre="dj"><a href="program.html?id=deep"><time datetime="2026-12-12"><b>12.12</b><span>토 · 22:00</span></time><img src="media/stage.jpg" alt="공연장 조명 아래 빼곡한 관객" loading="lazy"><div><p>지하실 · 디제이</p><h3>저역의 시간</h3><span>하우스와 브레이크를 이어가는 심야 세트</span></div><span class="row-link" aria-hidden="true">↗</span></a></article>
+      <article data-genre="listening"><a href="program.html?id=side"><time datetime="2026-12-19"><b>12.19</b><span>토 · 19:30</span></time><img src="media/session.jpg" alt="청음 프로그램을 소개하는 사진" loading="lazy"><div><p>지하실 · 청음</p><h3>레코드의 B면</h3><span>바이닐 한 장의 양면을 처음부터 끝까지</span></div><span class="row-link" aria-hidden="true">↗</span></a></article>
+      <article data-genre="live"><a href="program.html?id=gift"><time datetime="2027-01-09"><b>01.09</b><span>토 · 20:00</span></time><img src="media/stage.jpg" alt="밤결 공연 소개 이미지" loading="lazy"><div><p>다락 홀 · 라이브</p><h3>새해의 첫 파장</h3><span>겨울을 깨우는 밴드 두 팀의 합동 공연</span></div><span class="row-link" aria-hidden="true">↗</span></a></article>
+    </div>
+    <div class="agenda-empty" data-show-empty hidden><p>선택한 날짜에 이 종류의 공연이 없습니다.</p><button type="button" data-show-reset>전체 공연 보기</button></div>
+  </section>
+  <section class="venue-film" aria-label="밤결의 공간">
+    <div class="stage-frame"><video muted loop playsinline preload="none" data-venue-video data-auto="off" poster="media/rooftop-v19.webp" src="media/stage.mp4" aria-label="조명이 움직이는 라이브 공연장"></video><button class="video-control" type="button" data-film>영상 재생</button></div>
+  </section>
+  <section class="floors" id="floors"><div class="wrap"><div class="section-title"><div><p class="kicker">FLOOR GUIDE</p><h2>층마다 다른 밤</h2></div></div><div class="floor-grid"><div class="floor-list" role="group" aria-label="공간 선택"><button type="button" aria-pressed="true" data-floor="roof"><b>RF</b> 루프 바 <span>↗</span></button><button type="button" aria-pressed="false" data-floor="hall"><b>2F</b> 다락 홀 <span>↗</span></button><button type="button" aria-pressed="false" data-floor="basement"><b>B1</b> 지하실 <span>↗</span></button></div><figure class="floor-photo"><img src="media/bar.jpg" alt="따뜻한 조명이 켜진 바" data-floor-image loading="lazy"><figcaption aria-live="polite"><strong data-floor-name>루프 바</strong><span data-floor-copy>공연 전후로 들를 수 있는 바. 낮은 조명 아래 간단한 식사와 음료를 나눕니다.</span></figcaption></figure></div></div></section>
+  <section id="visit" class="visit wrap"><div><p class="kicker">YOUR VISIT</p><h2>오기 전에</h2></div><div><details open><summary>입장 시간</summary><p>공연 시작 30분 전부터 입장하는 흐름을 기준으로 구성했습니다. 행사별 시간은 상세 페이지에서 확인할 수 있습니다.</p></details><details><summary>층별 이동</summary><p>루프 바, 다락 홀, 지하실로 나누어 구성했습니다. 현장에서 이동이 어려운 관객을 안내하는 정보를 제공하는 영역입니다.</p></details><details><summary>티켓 체험</summary><p>공연과 인원을 고르면 예상 금액을 확인하고 방문 계획을 저장할 수 있습니다.</p></details></div></section>
+</main><footer class="foot"><div class="wrap"><a class="wordmark" href="index.html" aria-label="밤결 홈">밤결<span>.</span></a><p>프리웹 제작 포트폴리오 · 가상 공간과 공연 일정</p><a href="../index.html">대표 프로젝트 ↗</a></div></footer></body></html>

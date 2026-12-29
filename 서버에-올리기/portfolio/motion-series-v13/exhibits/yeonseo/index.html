@@ -1,0 +1,124 @@
+<!doctype html>
+<html data-v18="index" lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="제주 바닷가에서 열리는 하늘과 서준의 결혼식 모바일 초대장">
+  <meta name="theme-color" content="#f5eedc">
+  <title>연서 · 하늘과 서준의 결혼식</title>
+  <link rel="stylesheet" href="reading.css"><link rel="stylesheet" href="site.css">
+  <script src="invitation.js?r=19" defer></script>
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="painted-invitation.css?r=24">
+  <script src="motion.js" defer></script>
+<link rel="stylesheet" href="letterfold.css?r=18">
+<script src="letterfold.js?r=18" defer></script>
+<link rel="stylesheet" href="sealed-letter.css?r=24">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로</a>
+  <header class="mast shell">
+    <a class="wordmark" href="#top" aria-label="연서 처음으로">연서 <span aria-hidden="true">戀書</span></a>
+    <nav aria-label="초대장 메뉴">
+      <a href="#plan" data-invite-nav>예식 안내</a>
+      <a href="#rsvp" data-invite-nav>참석 회신 ↗</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="intro" id="top" aria-labelledby="cover-title">
+      <div class="cover">
+        <p class="eyebrow">2027년 5월 22일 · 제주</p>
+        <h1 id="cover-title">제주에서 온 초대</h1>
+      </div>
+      <div class="stationery" data-stationery>
+        <button type="button" class="open-envelope" data-open aria-expanded="false" aria-controls="invitation">
+          <span class="pack" aria-hidden="true">
+            <img class="cover-art" src="media/coast.webp" alt="" fetchpriority="high" width="1200" height="1800">
+            <span class="back"></span>
+            <span class="paper" data-paper><em>2027. 05. 22.</em><b>하늘과 서준</b><small>제주에서 만나요</small></span>
+            <span class="pocket"></span><span class="fold-left"></span><span class="fold-right"></span>
+            <span class="flap"></span>
+            <span class="band"></span>
+            <span class="bow"></span>
+          </span>
+          <span class="open-label" data-open-label>리본을 눌러 초대장 열기</span>
+        </button>
+        <a class="read-letter" href="#letter" data-read-letter hidden>초대장 읽기 <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <div id="invitation" data-invitation hidden>
+      <section class="letter" id="letter" aria-labelledby="letter-title">
+        <div class="shell letter-layout">
+          <div class="letter-photo">
+            <img src="media/together.webp" width="760" height="1140" alt="제주 바다를 따라 나란히 걷는 두 사람" decoding="async" loading="lazy">
+          </div>
+          <div class="letter-copy">
+            <p class="eyebrow">초대합니다</p>
+            <h2 id="letter-title" tabindex="-1">정하늘<span>과</span> 윤서준</h2>
+            <p>몇 번의 봄을 함께 걷다 보니, 다음 계절도 같은 길에서 만나고 싶어졌습니다.</p>
+            <p>우리의 첫날을 다정하게 지켜봐 주세요.</p>
+            <p class="letter-date">2027년 5월 22일 토요일 오후 3시</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="plan shell" id="plan" aria-labelledby="plan-title">
+        <div class="plan-copy">
+          <p class="eyebrow">애월 바다정원</p>
+          <h2 id="plan-title" tabindex="-1">5월의<br>토요일.</h2>
+          <address>제주특별자치도 제주시 애월읍<br>한담해안산책로 인근</address>
+          <div class="plan-actions">
+            <a href="https://map.naver.com/p/search/%EC%95%A0%EC%9B%94%20%ED%95%9C%EB%8B%B4%ED%95%B4%EC%95%88%EC%82%B0%EC%B1%85%EB%A1%9C" target="_blank" rel="noopener">오시는 길 ↗</a>
+            <button type="button" data-calendar>캘린더에 담기 ↓</button>
+          </div>
+          <p class="plan-note">가상의 예식장입니다. 지도는 주변 산책로를 표시합니다.</p>
+        </div>
+        <div class="plan-details">
+          <div class="countdown" aria-label="예식까지 남은 시간">
+            <p class="eyebrow">예식까지</p>
+            <div><p><strong data-time="days">—</strong><small>일</small></p><p><strong data-time="hours">—</strong><small>시간</small></p><p><strong data-time="minutes">—</strong><small>분</small></p><p><strong data-time="seconds">—</strong><small>초</small></p></div>
+            <p class="countdown-message" data-countdown-message hidden>예식 시간이 되었습니다.</p>
+          </div>
+          <dl class="timetable">
+            <div><dt>14:20</dt><dd>하객 맞이 <small>정원에서 인사를 나눕니다.</small></dd></div>
+            <div><dt>15:00</dt><dd>결혼식 <small>바다를 바라보는 잔디에서 열립니다.</small></dd></div>
+            <div><dt>16:10</dt><dd>피로연 <small>식사와 대화를 함께합니다.</small></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="rsvp" id="rsvp" aria-labelledby="rsvp-title">
+        <div class="shell rsvp-layout">
+          <div><p class="eyebrow">참석 회신</p><h2 id="rsvp-title" tabindex="-1">그날,<br>만날 수 있을까요?</h2><p>참석 여부와 동반 인원을 선택해 주세요. 예시 응답은 지금 쓰는 브라우저에 저장됩니다.</p></div>
+          <div class="rsvp-surface">
+            <form data-rsvp>
+              <label>성함 <input type="text" name="guest" required maxlength="32" autocomplete="name"></label>
+              <fieldset><legend>참석 여부</legend><div>
+                <label><input type="radio" name="attendance" value="yes" checked> 참석해요</label>
+                <label><input type="radio" name="attendance" value="no"> 마음을 보낼게요</label>
+              </div></fieldset>
+              <label data-guests>동반 인원 <select name="guests"><option value="0">없음</option><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option></select></label>
+              <button type="submit">회신 저장하기 ↗</button>
+            </form>
+            <div class="rsvp-result" data-response hidden>
+              <h3 tabindex="-1">회신을 저장했어요.</h3>
+              <p data-response-copy></p>
+              <div><button type="button" data-edit>응답 수정</button><button type="button" data-clear>응답 지우기</button></div>
+            </div>
+            <p class="sr-only" role="status" data-status></p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <noscript><p class="shell nojs">정하늘과 윤서준의 결혼식 · 2027년 5월 22일 토요일 오후 3시 · 제주 애월 바다정원</p></noscript>
+  </main>
+
+  <footer class="footer shell">
+    <a class="wordmark" href="#top">연서 <span aria-hidden="true">戀書</span></a>
+    <p>프리웹 포트폴리오 · 가상 청첩장</p>
+    <a href="../index.html">대표 프로젝트 ↗</a>
+  </footer>
+</body>
+</html>

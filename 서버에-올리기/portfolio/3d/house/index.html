@@ -4,36 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>해무재 | 바다를 앞에 둔 집</title>
-<meta name="description" content="스크롤하면 빈 땅에 집이 지어지고, 시간을 움직여 해 질 녘 모습까지 확인하는 3D 분양 시안">
+<meta name="description" content="하늘에서 내려와 집 앞에 서고, 시간을 옮겨 저녁 풍경까지 보는 주택 분양 시안">
 <meta property="og:title" content="해무재 | 바다를 앞에 둔 집">
-<meta property="og:description" content="스크롤하면 빈 땅에 집이 지어지고, 시간을 움직여 해 질 녘 모습까지 확인하는 3D 분양 시안">
+<meta property="og:description" content="하늘에서 내려와 집 앞에 서고, 시간을 옮겨 저녁 풍경까지 보는 주택 분양 시안">
 <meta property="og:image" content="https://bobjjangs123.dothome.co.kr/portfolio/3d/house/poster.jpg">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@300;500;800&display=swap">
 <link rel="stylesheet" href="../lib/work.css">
-<link rel="stylesheet" href="style.css">
-<link rel="modulepreload" href="../lib/three.js">
-<script type="module" src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script type="module" src="app.js?v=2"></script>
 </head>
 <body>
 <main>
 <section class="pin scroll" id="scroll">
   <div class="view">
-    <div class="sky night" id="night"></div>
-    <div class="sky sunset" id="sunset"></div>
-    <canvas class="stage" id="stage" tabindex="0" role="img" aria-label="바닷가 주택 3D 모형. 스크롤하면 집이 지어지고, 끌면 돌려볼 수 있습니다."></canvas>
-    <p class="no-3d-message">이 브라우저에서는 3D를 표시할 수 없습니다.</p>
+    <canvas class="stage" id="stage" tabindex="0" role="img" aria-label="바닷가 언덕 위의 이층집. 스크롤하면 하늘에서 집 앞까지 내려갑니다."></canvas>
     <header><a class="brand" href="#scroll">해무재</a><a href="#info">세대 정보</a></header>
-    <div class="line title" data-from="-1" data-to=".06"><h1>빈 땅에서<br>바다까지</h1><p>아래로 내리면 집이 지어집니다.</p></div>
-    <div class="line" data-from=".13" data-to=".24"><h2>기둥은 여섯 개</h2><p>거실에 벽을 세우지 않으려고 뼈대를 바깥으로 뺐습니다.</p></div>
-    <div class="line" data-from=".31" data-to=".42"><h2>2층은 앞으로 1.2m</h2><p>처마가 되어 한여름 볕은 막고 겨울 볕은 들입니다.</p></div>
-    <div class="line" data-from=".49" data-to=".6"><h2>바다 쪽은 모두 유리</h2><p>거실에서 수영장까지 문턱 없이 이어집니다.</p></div>
-    <form class="line clock" data-from=".76" data-to="2">
-      <h2 id="moment">오후 2시</h2><p id="light"></p>
-      <label><span>시간 바꾸기</span><input type="range" id="hour" min="14" max="21" step=".05" value="14" aria-describedby="light"></label>
-      <p class="hint">집을 끌면 돌아갑니다.</p>
+    <div class="line title" data-from="-1" data-to=".08"><h1>언덕 끝에<br>바다가 걸린 집</h1><p>아래로 내리면 집 앞까지 내려갑니다.</p></div>
+    <div class="line" data-from=".17" data-to=".29"><h2>이웃과 60m</h2><p>세 채가 서로 보이지 않도록 언덕의 높낮이를 그대로 두고 앉혔습니다.</p></div>
+    <div class="line" data-from=".38" data-to=".5"><h2>2층은 앞으로 2m</h2><p>처마가 되어 한여름 볕은 막고 겨울 볕은 들입니다.</p></div>
+    <form class="line clock" data-from=".66" data-to="2">
+      <h2 id="moment">오후 4시</h2><p id="light"></p>
+      <label><span>시간 바꾸기</span><input type="range" id="hour" min="16" max="20.5" step=".05" value="16" aria-describedby="light"></label>
     </form>
   </div>
 </section>

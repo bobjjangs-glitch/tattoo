@@ -1,11 +1,9 @@
 body{background:#efe9dd;color:#26302f}
-.scroll{height:680vh}
-.view{background:linear-gradient(#a9cdd9,#d9e6e2 62%,#efe9dd);color:var(--fg,#26302f)}
-.sky{position:absolute;inset:0;opacity:0}
-.sunset{background:linear-gradient(#54688f,#c98a86 48%,#f3b46f 74%,#e9c191)}
-.night{background:linear-gradient(#0e1a30,#1f3350 60%,#33465a);z-index:1}
-.view .stage{position:absolute;inset:0;z-index:2}
-.view header,.line{z-index:3}
+.scroll{height:620vh}
+.view{background:#8fb2cf;color:#fff}
+.view::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0a1a2699,#0a1a2600 52%),linear-gradient(#0a1a2666,#0a1a2600 26%)}
+.view .stage{position:absolute;inset:0}
+.view header,.line{z-index:2}
 .view header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:26px clamp(20px,4vw,56px);pointer-events:none}
 header a{pointer-events:auto;text-decoration:none;font-weight:700}
 .brand{font:800 25px 'Gothic A1',sans-serif;letter-spacing:.12em}
@@ -14,7 +12,7 @@ h1,h2{font-family:'Gothic A1',sans-serif;letter-spacing:-.05em}
 .line h2{font-size:clamp(30px,3.6vw,54px);font-weight:800;line-height:1.2}
 .line p{margin-top:12px;font-size:18px;font-weight:500}
 .title{max-width:none}
-.title h1{font-size:clamp(56px,9.4vw,150px);font-weight:800;line-height:1.02}
+.title h1{font-size:clamp(52px,6.4vw,104px);font-weight:800;line-height:1.02}
 .clock{pointer-events:auto;width:400px}
 .clock h2{font-variant-numeric:tabular-nums}
 .clock label{display:block;margin-top:24px}
@@ -24,7 +22,6 @@ h1,h2{font-family:'Gothic A1',sans-serif;letter-spacing:-.05em}
 .clock input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#7fb9cc,#f0b56e 50%,#1d3252)}
 .clock input::-webkit-slider-thumb{appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;border:7px solid #e0803f;box-shadow:0 3px 10px #0005}
 .clock input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:7px solid #e0803f}
-.clock .hint{margin-top:2px;font-size:15px}
 .info{padding:clamp(72px,11vw,160px) clamp(20px,6vw,96px)}
 .info>h2{font-size:clamp(36px,5vw,76px);font-weight:800;line-height:1.1}
 .homes{display:flex;gap:clamp(18px,3vw,44px);margin:40px 0 0;border-bottom:1px solid #26302f55}
@@ -38,8 +35,9 @@ h1,h2{font-family:'Gothic A1',sans-serif;letter-spacing:-.05em}
 dl div{display:flex;justify-content:space-between;gap:20px;padding:17px 0;border-bottom:1px solid #26302f33;font-size:18px}
 dt{color:#54605e}dd{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:820px){
+  .view::after{background:linear-gradient(#0a1a2680,#0a1a2600 34%,#0a1a2600 52%,#0a1a26d0)}
   .line{right:20px;max-width:none;top:auto;bottom:40px}.line p{font-size:16px}
-  .title{top:96px;bottom:auto}.title h1{font-size:17vw}
+  .title{top:96px;bottom:auto}.title h1{font-size:13.4vw}
   .clock{bottom:20px;width:auto}.clock label{margin-top:12px}
   .sheet{grid-template-columns:1fr}
 }

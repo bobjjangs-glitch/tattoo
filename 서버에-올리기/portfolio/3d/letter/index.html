@@ -4,36 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>서윤과 도현의 청첩장</title>
-<meta name="description" content="리본을 풀면 봉투가 열리고 편지가 나오는 3D 모바일 청첩장 시안">
+<meta name="description" content="봉랍을 떼면 봉투가 열리고 카드가 올라오는 모바일 청첩장 시안">
 <meta property="og:title" content="서윤과 도현의 청첩장">
-<meta property="og:description" content="리본을 풀면 봉투가 열리고 편지가 나오는 3D 모바일 청첩장 시안">
+<meta property="og:description" content="봉랍을 떼면 봉투가 열리고 카드가 올라오는 모바일 청첩장 시안">
 <meta property="og:image" content="https://bobjjangs123.dothome.co.kr/portfolio/3d/letter/poster.jpg">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
 <link rel="stylesheet" href="../lib/work.css">
-<link rel="stylesheet" href="style.css">
-<link rel="modulepreload" href="../lib/three.js">
-<script type="module" src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script type="module" src="app.js?v=2"></script>
 </head>
 <body>
 <main>
 <section class="cover view" id="cover" aria-label="봉투">
-  <canvas class="stage" id="stage" tabindex="0" role="img" aria-label="리본으로 묶인 청첩장 봉투 3D 모형"></canvas>
-  <p class="no-3d-message">서윤과 도현이 결혼합니다. 2027년 5월 15일 토요일 오후 1시</p>
-  <button class="open" id="open">리본 풀기</button>
+  <canvas class="stage" id="stage" tabindex="0" role="img" aria-label="리넨 위에 놓인, 붉은 봉랍을 찍은 초록 봉투"></canvas>
+  <button class="open" id="open">봉투 열기</button>
   <a class="down" id="down" href="#hello">편지 읽기</a>
 </section>
 <div class="body" id="body">
 <section class="hello" id="hello">
-  <canvas data-art="branch"></canvas>
   <h1>서윤과 도현이<br>결혼합니다</h1>
   <p>귤꽃이 피는 오월,<br>저희가 처음 만난 바다 앞에서<br>작은 잔치를 엽니다.<br>오셔서 함께 웃어 주세요.</p>
   <p class="family">윤재호, 이선영의 딸 서윤<br>한상민, 박미경의 아들 도현</p>
 </section>
 <section class="when" aria-labelledby="when-title">
-  <canvas data-art="sea"></canvas>
+  <img src="f/coast2/000.webp" alt="바위 해안에서 바라본 바다" loading="lazy">
   <div><h2 id="when-title">2027년 5월 15일<br>토요일 오후 1시</h2>
   <table id="calendar" aria-label="2027년 5월 달력"></table>
   <p class="dday" id="dday"></p></div>
