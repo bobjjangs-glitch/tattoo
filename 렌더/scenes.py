@@ -32,18 +32,19 @@ if N == 'ribbon':   # 커브웍스: 어두운 스튜디오에서 천천히 도�
     area((-4, -1.5, 3.5), (0, 0, 0), (.7, 5), 420, (1, .95, .9), shape=1); area((4.5, 1, 2), (0, 0, 0), (.5, 5), 330, (1, .62, .36), shape=1); area((0, 4, 3.5), (0, 0, 0), (5, .6), 420, (.75, .85, 1), shape=1); area((0, -4, -1), (0, 0, 0), (4, .4), 60, shape=1)
     def pose(k, t): o.rotation_euler = (.15 * math.sin(2 * math.pi * k / 90), 0, 2 * math.pi * k / 90); camera((0, -8.4, .7), (0, 0, -.12), 46, 4, (0, -.7, 0))
     frames('ribbon', 90, pose)
+V2 = ARG.get('v') == '2'   # 서윤과 도현 본문에 쓰는 다른 각도의 바다
 if N == 'coast':   # 연서: 해 질 무렵 제주 바다. 세로 한 장
-    s = setup(1200, 1800, 200, None, 1, bounces=6, exposure=.25); sky(8, -34, .26); s.cycles.use_denoising = True
+    s = setup(1200, 1800, 200, None, 1, bounces=6, exposure=.25); sky(*((15, -62, .2) if V2 else (8, -34, .26))); s.cycles.use_denoising = True
     sea = mat('sea', (.012, .075, .085), .08); t = node(sea, 'TexCoord'); nz = node(sea, 'TexNoise'); nz.inputs['Scale'].default_value = .35; nz.inputs['Detail'].default_value = 7; b = node(sea, 'Bump'); b.inputs['Strength'].default_value = .85; b.inputs['Distance'].default_value = .8; link(sea, t.outputs['Object'], nz.inputs['Vector']); link(sea, nz.outputs[0], b.inputs['Height']); link(sea, b.outputs[0], bsdf(sea).inputs['Normal']); plane('sea', 20000, 20000, sea, (0, 0, 0))
-    isle = mat('isle', (.05, .075, .06), .95); terrain('isle', (900, 700), isle, 200, lambda x, y: max(-5, 88 * math.exp(-((x + 40) / 95) ** 2 - ((y - 1500) / 120) ** 2) - 10 * math.exp(-((x + 40) / 26) ** 2 - ((y - 1490) / 60) ** 2) + 26 * math.exp(-((x - 20) / 250) ** 2 - ((y - 1500) / 170) ** 2) + fbm(x * .02, y * .02) * 6 - 6), (0, 1500, 0))
+    isle = mat('isle', (.05, .075, .06), .95); V2 or terrain('isle', (900, 700), isle, 200, lambda x, y: max(-5, 88 * math.exp(-((x + 40) / 95) ** 2 - ((y - 1500) / 120) ** 2) - 10 * math.exp(-((x + 40) / 26) ** 2 - ((y - 1490) / 60) ** 2) + 26 * math.exp(-((x - 20) / 250) ** 2 - ((y - 1500) / 170) ** 2) + fbm(x * .02, y * .02) * 6 - 6), (0, 1500, 0))
     rk = rock('rk', .3, value=.42, sat=.25)
-    def cliff(x, y): return 5.4 - .32 * max(0, y - 6) - .26 * max(0, x + 9) - .9 + ridge(x * .16, y * .16, 3) * 1.9 - 1.6 + fbm(x * .9, y * .9, 8, 4) * .35
+    def cliff(x, y): return 5.4 - .32 * max(0, y - 6) - .26 * (max(0, 3 - x) if V2 else max(0, x + 9)) - .9 + ridge(x * .16, y * .16, 21 if V2 else 3) * 1.9 - 1.6 + fbm(x * .9, y * .9, 8, 4) * .35
     terrain('cliff', (44, 60), rk, 420, cliff, (-6, 22, 0))
     gr = variants('grass_medium_01'); c0 = Vector((0, -3, 8.2))
     for _ in range(1500):
         x, y = random.uniform(-16, 6), random.uniform(3, 22); z = cliff(x, y)
         if z > 2.4: place(random.choice(gr), (x, y, z - .05), (0, 0, random.uniform(0, 6)), random.uniform(.8, 1.7))
-    frames('coast', 1, lambda k, t: camera(tuple(c0), (0, 60, 5.2), 40, 9, (0, 14, 5)))
+    frames('coast2' if V2 else 'coast', 1, lambda k, t: camera(tuple(c0), (0, 60, 5.2), 40, 9, (0, 14, 5)))
 if N == 'valley':   # 궤도: 붉은 협곡에 선 돌 고리
     s = setup(1600, 1000, 160, None, 1, bounces=6, exposure=.15); sky(11, 222, .17)
     sand = rock('sand', .09, value=.62, sat=.55, tint=(1, .52, .3)); far = rock('far', .02, value=.6, sat=.5, tint=(1, .5, .3))

@@ -57,5 +57,5 @@ def pose(k, t):
     tree.rotation_euler = (math.sin(t * 9) * .012, .5 + math.sin(t * 6.3) * .014, .4)
     a = smooth(t, .04, .2); sl.location = (mix(0, 1.3, a), mix(-.14, -.93, a), .094 + math.sin(a * math.pi) * .75 - .05 * a); sl.rotation_euler = (math.sin(a * math.pi) * .9, math.sin(a * math.pi) * .5, a * 1.3); sl.location.z = mix(sl.location.z, .035, smooth(a, .8, 1))
     fold(smooth(t, .16, .46)); u = smooth(t, .42, .72); v = smooth(t, .66, .95); card.location = (0, mix(-.02, 1.42, u) - v * 1.36, mix(.04, .075, smooth(t, .42, .5)) + smooth(t, .58, .78) * .6 - smooth(t, .8, 1) * .47); card.rotation_euler = (-math.sin(smooth(t, .5, .98) * math.pi) * .22, 0, mix(0, .035, v))
-    e = smooth(t, .4, 1); camera((mix(.35, .0, e), mix(-1.9, -1.0, e), mix(5.6, 5.0, e)), (0, mix(.1, .12, e), .05), 50, 4.5, (0, .0, mix(.1, .24, v)), tall=(.8, 0, -.03))
+    e = smooth(t, .4, 1); camera((mix(.35, .0, e), mix(-1.9, -1.0, e), mix(5.6, 5.0, e)), (0, mix(.1, .12, e), .05), 50, 4.5, (0, .0, mix(.1, .24, v)), tall=(.8, 0, -.03), hero=(.84, -.2, .03 + v * .1))
 frames('letter', 110, pose)

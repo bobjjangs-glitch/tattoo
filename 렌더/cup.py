@@ -40,9 +40,10 @@ def mul(a, b): m = n.new('ShaderNodeMath'); m.operation = 'MULTIPLY'; link(sm, a
 den = mul(mul(mul(cr.outputs[0], fr.outputs[0]), fz.outputs[0]), 5.); link(sm, den, vol.inputs['Density']); st = lathe('steam', [(0, 0), (.41, 0), (.41, 1.5), (0, 1.5)], sm, 32); st.location.z = lv + .11; s.cycles.volume_max_steps = 128
 area((-4.2, 2.6, 2.7), (0, 0, .4), (2.6, 2), 460, (1, .9, .76), shape=1); area((3.4, -2.5, 2.4), (0, 0, .4), 2.5, 26, (.8, .88, 1)); area((1, 4.4, 2.6), (0, 0, .8), 1.2, 120, (1, .86, .7))
 def pose(k, t):
+    if HERO: t = t * .3 + .02   # 첫 화면에서는 옆모습을 천천히 다가가며 본다
     e = smooth(t, .08, .8); pitch = mix(.17, 1.45, e); r = mix(4.3, 4.9, e); yaw = mix(-.35, .12, smooth(t)); x = r * math.cos(pitch) * math.sin(yaw); y = -r * math.cos(pitch) * math.cos(yaw)
-    tgt = Vector((mix(0, .0, e), 0, mix(.5, .35, e))); camera(Vector((x, y, r * math.sin(pitch))) + tgt, tgt, 56, mix(2.6, 5, e), (0, -.3, .6), (float(np.interp(t, [0, .2, .32, .5, .62, .76, .88, 1], [-.17, -.17, .17, .17, -.15, -.15, .18, .18])), 0), tall=(.92, .03, float(np.interp(t, [0, .2, .32, 1], [.1, .1, -.14, -.16])))); smp.inputs['Location'].default_value = (0, 0, -k * .035); tn.inputs['W'].default_value = k * .02
+    tgt = Vector((mix(0, .0, e), 0, mix(.5, .35, e))); camera(Vector((x, y, r * math.sin(pitch))) + tgt, tgt, 56, mix(2.6, 5, e), (0, -.3, .6), (float(np.interp(t, [0, .2, .32, .5, .62, .76, .88, 1], [-.17, -.17, .17, .17, -.15, -.15, .18, .18])), 0), tall=(.92, .03, float(np.interp(t, [0, .2, .32, 1], [.1, .1, -.14, -.16]))), hero=(.92, -.17, .02)); smp.inputs['Location'].default_value = (0, 0, -k * .035); tn.inputs['W'].default_value = k * .02
     vol.inputs['Density'].default_value = 0
     for q in list(den.node.inputs): pass
     den.node.inputs[1].default_value = mix(8., .8, e)
-frames('cup-' + KIND, 120, pose)
+frames('cup-' + KIND, 80 if HERO else 120, pose)
