@@ -1,0 +1,40 @@
+body:has(.venue-call){background:#11110f}
+.venue-dock{position:fixed;z-index:10;top:15px;left:50%;transform:translateX(-50%);width:min(515px,calc(100% - 28px));height:53px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:0;padding:7px 15px;background:#060606;color:#fff;box-shadow:none;border:1px solid #f3ecd122;font-family:inherit}
+.venue-dock details{justify-self:start;margin:0}
+.venue-dock summary{list-style:none;cursor:pointer;padding:7px 9px}
+.venue-dock summary::-webkit-details-marker{display:none}
+.venue-dock summary i{display:block;width:22px;height:9px;border-block:2px solid #fff}
+.venue-dock details nav{position:absolute;inset:100% 0 auto;display:grid;gap:0;background:#0c0c0a;padding:10px 14px}
+.venue-dock details:not([open]) nav{display:none}
+.venue-dock details nav a{padding:10px 0;border-bottom:1px solid #fff2}
+.venue-dock .wordmark{justify-self:center;color:#fff;font-family:"Batang",Georgia,serif;font-size:1.55rem;letter-spacing:-.03em}
+.venue-dock .wordmark span{color:#f6df68}
+.venue-dock .wordmark small{margin-left:.65em;color:#ded8cc;font:600 .56rem/1 sans-serif}
+.venue-dock .tickets{justify-self:end;background:none;border:0;color:#fff;padding:4px;font-size:1.1rem}
+.hero.venue-call{position:relative;min-height:100svh;display:grid;grid-template-rows:1fr auto;align-items:center;justify-items:center;padding:clamp(94px,16svh,155px) 12px 18px;background:#11110f;color:#fdfcf6;isolation:isolate;overflow:hidden}
+.venue-words{position:relative;text-align:center;margin:auto;max-width:min(900px,100%)}
+.venue-words p{font-size:.72rem;color:#d7d2c7;letter-spacing:.13em;margin:0 0 12px}
+.venue-words h1{font-size:clamp(3.88rem,10vw,10.2rem);letter-spacing:-.093em;line-height:.94;font-weight:950;margin:0;padding:.05em .12em .13em 0}
+.venue-words h1 span{display:block;color:inherit}
+.venue-shape{position:absolute;width:clamp(37px,9vw,108px);height:clamp(37px,9vw,108px);z-index:1;pointer-events:none}
+.venue-disc{left:1%;top:29%;border-radius:50%;background:repeating-radial-gradient(circle,#211031 0 2px,#9f5af4 4px 5px);transform:rotate(-18deg) scaleY(.76);box-shadow:3px 6px 0 #fff6}
+.venue-disc::after{content:"";position:absolute;inset:39%;background:#e0ccff;border-radius:50%}
+.venue-pass{right:-3%;top:49%;height:clamp(28px,5.25vw,64px);background:radial-gradient(circle at 0 50%,#11110f 6%,transparent 7%),radial-gradient(circle at 100% 50%,#11110f 6%,transparent 7%),#f6be45;transform:rotate(-16deg);border-block:4px double #221423}
+.venue-pass::after{content:"";position:absolute;inset:20% 18%;background:repeating-linear-gradient(90deg,#2c1b27 0 2px,transparent 3px 5px)}
+.venue-ray{right:10%;top:1%;background:#91e4d5;clip-path:polygon(50% 0,58% 36%,89% 13%,67% 48%,100% 55%,64% 63%,78% 94%,52% 75%,30% 100%,38% 66%,0 57%,32% 46%,11% 18%,44% 37%);transform:rotate(10deg)}
+.venue-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(515px,100%);gap:2px}
+.venue-doors a,.venue-doors .hero-event{position:static;display:grid;min-height:48px;padding:0 4px;place-items:center;color:#111;background:#f9f6ed;border:0;border-radius:1px;white-space:nowrap;font-size:clamp(.72rem,1.2vw,.91rem);font-weight:850;text-decoration:none}
+.venue-doors a:hover,.venue-doors a:focus-visible{background:#ead949}
+.venue-film{padding-top:clamp(25px,7vw,105px);overflow:hidden;background:#11110f}
+.venue-film .stage-frame{position:relative;inset:auto;width:100%;height:min(81svh,800px);clip-path:ellipse(85% 100% at 50% 100%);opacity:1}
+.venue-film .stage-frame video{width:100%;height:100%;object-fit:cover;object-position:center 53%;filter:none;transform:none}
+.venue-film .video-control{z-index:2;right:max(12px,4vw);bottom:max(15px,4vw)}
+.venue-ticker{background:#dacc31;color:#11110f}
+@media (max-width:640px){.venue-film .stage-frame{height:60svh;clip-path:ellipse(118% 100% at 50% 100%)}.venue-dock .wordmark small{display:none}}
+
+.hero.venue-call{min-height:88svh;padding-bottom:clamp(16px,3svh,34px)}
+.agenda.wrap{padding-block:clamp(50px,8vw,113px);scroll-margin-top:55px}
+.agenda .agenda-tools{border-bottom:1px solid #a79a7775;padding-bottom:17px}
+.venue-film .stage-frame{width:min(100%,1600px);margin-inline:auto}
+.venue-film{padding-top:0}
+@media(max-width:640px){.hero.venue-call{min-height:84svh}}

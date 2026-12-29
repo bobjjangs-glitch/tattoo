@@ -1,0 +1,60 @@
+<!doctype html>
+<html data-v18="index" lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="재생에너지 설비와 구축 사례를 소개하는 해온에너지 기업 홈페이지 시안">
+  <title>해온에너지 · 현장에 맞는 태양광</title>
+  <link rel="stylesheet" href="reading.css"><link rel="stylesheet" href="site.css"><script src="site.js?r=22" defer></script>
+  <link rel="stylesheet" href="motion.css">
+  <script src="motion.js" defer></script>
+  <link rel="stylesheet" href="composition.css">
+<link rel="stylesheet" href="field-output.css?r=23">
+<script src="field-output.js?r=23" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문 바로가기</a>
+  <header class="head wrap"><a class="brand" href="index.html"><i aria-hidden="true">◒</i>해온에너지</a><nav aria-label="주요 메뉴"><a href="catalog.html">제품</a><a href="#works">구축 사례</a><a href="#estimate">발전량 계산</a></nav><a class="head-cta" href="#estimate">설비 검토 ↗</a></header>
+  <main id="main">
+    <section class="solar-cover" aria-labelledby="solar-title">
+      <img src="media/roof.jpg" alt="건물 지붕에 설치된 태양광 패널" fetchpriority="high">
+      <span class="roof-light" aria-hidden="true"></span>
+      <div><p class="eyebrow">해온에너지 · 태양광 솔루션</p><h1 id="solar-title">지붕에서 시작하는<br>태양광 발전</h1><p>건물의 구조와 부지의 일조 조건에 맞춰 모듈을 선택합니다.</p><a href="#module-intro">태양광 모듈 살펴보기 ↓</a></div>
+    </section>
+    <section id="module-intro" class="module-intro wrap" aria-labelledby="module-intro-title"><p class="eyebrow">태양광 모듈</p><h2 id="module-intro-title">설치 환경에 따라 달라지는 선택</h2></section>
+    <section class="hero" id="modules" aria-labelledby="modules-title">
+      <div class="hero-content"><p class="eyebrow">HAEON ENERGY</p><h2 id="modules-title">현장에 맞는<br>태양광 설비</h2><p class="lede">지붕과 부지 조건에 맞는 제품을 비교하고, 설치 전 예상 발전량을 확인하세요.</p><div class="hero-actions"><a class="primary" href="catalog.html">제품 규격 비교 <span aria-hidden="true">↗</span></a><a class="hero-calc" href="#estimate" data-use-model>이 모듈로 계산 ↓</a></div></div>
+      <div class="module-viewer" id="module-viewer" data-model="hx550" aria-labelledby="viewer-title">
+        <div class="viewer-meta"><p>모듈 앞뒷면</p><span data-view-label>HX 550 · 범용</span></div>
+        <h2 id="viewer-title" class="visually-hidden">태양광 모듈 조작</h2>
+        <div class="viewer-scene" tabindex="0" aria-label="태양광 모듈. 가로로 드래그하거나 방향키로 앞뒷면을 회전합니다.">
+          <div class="viewer-board" aria-hidden="true"><div class="viewer-face front"><span>HAEON</span></div><div class="viewer-face back"><b>HAEON MODULE</b></div></div>
+        </div>
+        <div class="viewer-actions"><div role="group" aria-label="모듈 선택"><button type="button" data-module="hr455" aria-pressed="false">455</button><button type="button" data-module="hx550" aria-pressed="true">550</button><button type="button" data-module="hc620" aria-pressed="false">620</button></div><button type="button" data-flip aria-pressed="false">뒷면 보기</button><a data-model-link href="catalog.html?model=hx550">사양 ↗</a></div>
+      </div>
+    </section>
+    <section class="section wrap" id="works">
+      <div class="section-heading"><div><p class="eyebrow">PROJECTS</p><h2>부지에 따라 달라지는 설계</h2></div><p>공장 지붕과 지상 부지는 설치 면적, 구조, 일조 조건이 달라집니다. 같은 모듈을 적용해도 배치와 검토 항목은 달라집니다.</p></div>
+      <div class="cases">
+        <article class="case reveal"><img src="media/field.jpg" alt="지상형 태양광 발전소 전체 배치" loading="lazy"><div><small>지상형 발전소</small><h3>경남 구릉지</h3><p>경사와 작업 차량 동선을 고려해 모듈 열 사이 간격을 확보한 배치 시안입니다.</p><a href="catalog.html?model=hc620">고출력 모듈 보기 ↗</a></div></article>
+        <article class="case reveal"><img src="media/roof.jpg" alt="물류 시설 지붕에 설치된 태양광 모듈" loading="lazy"><div><small>지붕형 자가용 설비</small><h3>충청권 물류 시설</h3><p>작업 통로와 지붕 구조를 우선 확인하고 설치 구간을 나눈 설계 시안입니다.</p><a href="catalog.html?model=hr455">지붕용 모듈 보기 ↗</a></div></article>
+      </div>
+    </section>
+    <section class="calc-band" id="estimate"><div class="wrap estimate">
+      <div><p class="eyebrow">GENERATION ESTIMATE</p><h2>예상 발전량 계산</h2><p>패널 수량, 일조 시간, 시스템 효율을 조정해 여러 설치 조건을 비교하세요.</p><p class="fine">입력값에 따른 예시 계산입니다. 실제 발전량은 설치 각도, 그늘, 날씨에 따라 달라집니다.</p></div>
+      <form id="energy-form" class="form">
+        <label>모듈 종류 <select name="power"><option value="455">지붕형 · 455 W</option><option value="550" selected>범용 · 550 W</option><option value="620">지상형 · 620 W</option></select></label>
+        <div class="pair"><label>설치 수량 <input name="units" type="number" min="1" max="10000" value="80" required></label><label>하루 일조 시간 <input name="sun" type="number" min=".5" max="12" step=".1" value="3.6" required></label></div>
+        <label class="range-label">시스템 효율 <output id="efficiency" for="eff">82%</output><input name="eff" id="eff" type="range" min="55" max="95" value="82"></label>
+        <button class="primary" type="submit">발전량 계산하기 ↗</button><div id="energy-result" role="status" class="energy-result"></div>
+        <figure class="energy-season"><figcaption>월별 예상 발전량 <small>계절 가중치를 적용한 시연 값</small></figcaption><ol id="monthly-output" aria-label="월별 예상 발전량"></ol></figure>
+      </form>
+    </div></section>
+    <section class="energy-faq wrap" aria-labelledby="energy-faq-title">
+      <h2 id="energy-faq-title">제품 선택과 발전량</h2>
+      <details name="energy-faq"><summary>지붕형과 지상형은 어떻게 비교하나요?</summary><p>제품 규격 비교에서 설치 환경을 선택한 다음, 검토할 모델을 나란히 표시해 출력과 크기를 비교하세요.</p></details>
+      <details name="energy-faq"><summary>발전량 계산에는 무엇이 들어가나요?</summary><p>선택한 모듈의 용량, 설치 수량, 일조 시간과 손실률이 반영됩니다. 계산 결과는 입력 조건에 따른 예시입니다.</p></details>
+    </section>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="index.html"><i aria-hidden="true">◒</i>해온에너지</a><p>프리웹 자체 제작 포트폴리오 · 가상 기업 시안</p><a href="../index.html">프로젝트 목록 ↗</a></footer>
+</body>
+</html>
