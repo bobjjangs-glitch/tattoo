@@ -2,42 +2,40 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>해무재 | 바다를 앞에 둔 집</title>
-<meta name="description" content="하늘에서 내려와 집 앞에 서고, 시간을 옮겨 저녁 풍경까지 보는 주택 분양 시안">
-<meta property="og:title" content="해무재 | 바다를 앞에 둔 집">
-<meta property="og:description" content="하늘에서 내려와 집 앞에 서고, 시간을 옮겨 저녁 풍경까지 보는 주택 분양 시안">
-<meta property="og:image" content="https://bobjjangs123.dothome.co.kr/portfolio/3d/house/poster.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>해무재</title>
+<meta name="description" content="바다 안개가 걷히면 언덕 위 집이 드러나고, 마당을 지나 거실 안까지 들어가는 주택 분양 사이트">
+<meta name="theme-color" content="#dfe4e6">
+<meta property="og:title" content="해무재">
+<meta property="og:description" content="바다 안개가 걷히면 언덕 위 집이 드러나고, 마당을 지나 거실 안까지 들어가는 주택 분양 사이트">
+<meta property="og:image" content="https://bobjjangs123.dothome.co.kr/portfolio/3d/house/poster.jpg?v=4">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@300;500;800&display=swap">
-<link rel="stylesheet" href="../lib/work.css">
-<link rel="stylesheet" href="style.css?v=2">
-<script type="module" src="app.js?v=2"></script>
+<link rel="stylesheet" href="../lib/work.css?v=4">
+<link rel="stylesheet" href="style.css?v=4">
+<script type="module" src="app.js?v=4"></script>
 </head>
 <body>
 <main>
 <section class="pin scroll" id="scroll">
   <div class="view">
-    <canvas class="stage" id="stage" tabindex="0" role="img" aria-label="바닷가 언덕 위의 이층집. 스크롤하면 하늘에서 집 앞까지 내려갑니다."></canvas>
-    <header><a class="brand" href="#scroll">해무재</a><a href="#info">세대 정보</a></header>
-    <div class="line title" data-from="-1" data-to=".08"><h1>언덕 끝에<br>바다가 걸린 집</h1><p>아래로 내리면 집 앞까지 내려갑니다.</p></div>
-    <div class="line" data-from=".17" data-to=".29"><h2>이웃과 60m</h2><p>세 채가 서로 보이지 않도록 언덕의 높낮이를 그대로 두고 앉혔습니다.</p></div>
-    <div class="line" data-from=".38" data-to=".5"><h2>2층은 앞으로 2m</h2><p>처마가 되어 한여름 볕은 막고 겨울 볕은 들입니다.</p></div>
-    <form class="line clock" data-from=".66" data-to="2">
-      <h2 id="moment">오후 4시</h2><p id="light"></p>
-      <label><span>시간 바꾸기</span><input type="range" id="hour" min="16" max="20.5" step=".05" value="16" aria-describedby="light"></label>
-    </form>
+    <canvas class="stage" id="stage" role="img" aria-label="바다 안개가 걷히며 언덕 위의 이층집이 드러나고, 마당을 지나 거실 안으로 들어가는 장면"></canvas>
+    <header><a class="brand" href="#scroll">해무재</a><a href="#homes">세 채 보기</a></header>
+    <div class="line mist" data-from="-1" data-to=".09"><h1>안개가 걷히면</h1><p>강원 고성, 바다 쪽으로 열린 언덕</p></div>
+    <div class="line" data-from=".24" data-to=".38"><h2>바다가 걸리는 집</h2><p>1층은 이 언덕에서 나온 돌로 쌓고<br>2층은 그을린 나무로 감쌌습니다.</p></div>
+    <div class="line low" data-from=".53" data-to=".64"><h2>처마는 2m</h2><p>한여름 볕은 막고 겨울 볕은 거실 끝까지 들입니다.</p></div>
+    <form class="line clock" data-from=".86" data-to="2"><h2 id="moment"></h2><p id="light" aria-live="polite"></p><label><span>시간을 옮겨 보세요</span><input type="range" id="hour" min="16" max="20.5" step=".05" value="16" aria-describedby="light"></label></form>
   </div>
 </section>
-<section class="info" id="info" aria-labelledby="info-title">
-  <h2 id="info-title">세 채만 짓습니다</h2>
-  <div class="homes" role="tablist" aria-label="세대 고르기" id="homes"></div>
-  <div class="sheet" id="sheet" role="tabpanel" aria-live="polite">
-    <svg viewBox="0 0 640 380" id="plan" role="img" aria-label="1층 평면도"></svg>
-    <dl id="facts"></dl>
-  </div>
+<section class="wide site" id="homes" aria-labelledby="site-title"><picture><source media="(max-aspect-ratio:4/5)" srcset="a/h-site-tall.webp"><img src="a/h-site.webp" alt="바다를 따라 난 언덕 위에 서로 떨어져 앉은 집 세 채" loading="lazy"></picture>
+  <div><h2 id="site-title">세 채만 짓습니다</h2><p>언덕의 높낮이를 그대로 두고 60m씩 띄워<br>창에서 이웃집이 보이지 않습니다.</p></div>
+  <nav aria-label="집 고르기" id="pins"></nav>
+</section>
+<section class="wide home" id="home" aria-live="polite">
+  <div class="photos" id="photos"></div>
+  <div class="facts"><h2 id="name"></h2><p id="say"></p><dl id="facts"></dl><div class="turn"><button id="prev">이전 집</button><button id="next">다음 집</button></div></div>
 </section>
 </main>
 <footer class="made"><p>프리웹이 만든 가상의 브랜드 시안입니다. 실제로 판매하거나 접수하지 않습니다.</p><a href="/index.html#portfolio">포트폴리오로 돌아가기</a></footer>

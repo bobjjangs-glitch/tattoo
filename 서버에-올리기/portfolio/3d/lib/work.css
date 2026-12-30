@@ -16,3 +16,6 @@ canvas.stage.held{cursor:grabbing}
 .no-3d-message{display:none}
 .no-3d .no-3d-message{display:block;position:absolute;inset:auto 0 45%;text-align:center;font-weight:700}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+.line{opacity:var(--on,0);visibility:var(--vis,hidden)}
+.wide{position:relative;overflow:hidden}
+.wide>picture,.wide>picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

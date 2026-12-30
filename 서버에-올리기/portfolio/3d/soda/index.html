@@ -2,32 +2,35 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>톡탄 | 흔들면 터지는 과일 탄산수</title>
-<meta name="description" content="캔을 돌려 보고 여섯 캔을 골라 담는 과일 탄산수 브랜드 시안">
-<meta property="og:title" content="톡탄 | 흔들면 터지는 과일 탄산수">
-<meta property="og:description" content="캔을 돌려 보고 여섯 캔을 골라 담는 과일 탄산수 브랜드 시안">
-<meta property="og:image" content="https://bobjjangs123.dothome.co.kr/portfolio/3d/soda/poster.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>톡탄</title>
+<meta name="description" content="맛을 고르면 캔이 탄산수 속으로 첨벙 빠지는 과일 탄산수 사이트">
+<meta name="theme-color" content="#dcc75c">
+<meta property="og:title" content="톡탄">
+<meta property="og:description" content="맛을 고르면 캔이 탄산수 속으로 첨벙 빠지는 과일 탄산수 사이트">
+<meta property="og:image" content="https://bobjjangs123.dothome.co.kr/portfolio/3d/soda/poster.jpg?v=4">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
-<link rel="stylesheet" href="../lib/work.css">
-<link rel="stylesheet" href="style.css?v=2">
-<script type="module" src="app.js?v=2"></script>
+<link rel="stylesheet" href="../lib/work.css?v=4">
+<link rel="stylesheet" href="style.css?v=4">
+<script type="module" src="app.js?v=4"></script>
 </head>
 <body>
 <main>
-<section class="hero view" aria-labelledby="flavor">
-  <canvas class="stage" id="stage" tabindex="0" role="img" aria-label="얼음과 과일 사이에 놓인 탄산수 캔. 좌우로 끌거나 방향키로 돌릴 수 있습니다."></canvas>
-  <header><a class="brand" href="#flavor">톡탄</a><a class="bag" href="#pack">골라 담기 <b id="bag">0</b>/6</a></header>
-  <div class="copy"><h1 id="flavor" aria-live="polite">레몬 탄산수</h1><p id="taste"></p><div class="flavors" role="group" aria-label="맛 고르기" id="flavors"></div></div>
-  <p class="drag">캔을 옆으로 끌어 돌려 보세요</p>
+<section class="hero" id="hero" aria-labelledby="flavor">
+  <div class="tanks" id="tanks" aria-hidden="true"></div>
+  <header><a class="brand" href="#hero">톡탄</a><a class="bag" href="#pack">골라 담기 <b id="bag">0</b>/6</a></header>
+  <div class="copy"><h1 id="flavor" aria-live="polite"></h1><p id="taste"></p><div class="flavors" role="group" aria-label="맛 고르기" id="flavors"></div></div>
+</section>
+<section class="wide open" id="open" aria-labelledby="open-title"><picture><source media="(max-aspect-ratio:4/5)" srcset="a/s-open-tall.webp"><img src="a/s-open.webp" alt="물방울이 맺힌 캔 뚜껑이 열리며 탄산이 뿜어져 나오는 순간" loading="lazy"></picture>
+  <div><h2 id="open-title">톡.</h2><p>따는 소리가 크면 탄산이 센 겁니다.<br>캔을 열고 30분이 지나도 혀끝이 따끔하도록<br>차가운 물에 천천히 녹였습니다.</p></div>
 </section>
 <section class="pack" id="pack" aria-labelledby="pack-title">
   <div class="crate" id="crate" aria-hidden="true"></div>
   <div class="order">
-    <h2 id="pack-title">좋아하는 맛으로<br>여섯 캔을 채우세요</h2>
+    <h2 id="pack-title">여섯 캔을<br>골라 담으세요</h2>
     <ul id="counts"></ul>
     <p class="sum" aria-live="polite"><span id="left"></span><strong id="price"></strong></p>
     <button class="buy" id="buy">상자 닫기</button>

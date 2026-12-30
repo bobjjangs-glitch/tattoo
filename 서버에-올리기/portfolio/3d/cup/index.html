@@ -2,36 +2,44 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>모루커피 | 한 잔을 위에서 볼 때까지</title>
-<meta name="description" content="스크롤을 따라 잔을 옆에서 위까지 돌아보는 로스터리 카페 시안">
-<meta property="og:title" content="모루커피 | 한 잔을 위에서 볼 때까지">
-<meta property="og:description" content="스크롤을 따라 잔을 옆에서 위까지 돌아보는 로스터리 카페 시안">
-<meta property="og:image" content="https://bobjjangs123.dothome.co.kr/portfolio/3d/cup/poster.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>모루커피</title>
+<meta name="description" content="원두가 모루 위로 쏟아져 한 잔의 라떼가 될 때까지, 스크롤로 따라가는 로스터리 카페">
+<meta name="theme-color" content="#0d0f12">
+<meta property="og:title" content="모루커피">
+<meta property="og:description" content="원두가 모루 위로 쏟아져 한 잔의 라떼가 될 때까지, 스크롤로 따라가는 로스터리 카페">
+<meta property="og:image" content="https://bobjjangs123.dothome.co.kr/portfolio/3d/cup/poster.jpg?v=4">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&display=swap">
-<link rel="stylesheet" href="../lib/work.css">
-<link rel="stylesheet" href="style.css?v=2">
-<script type="module" src="app.js?v=2"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../lib/work.css?v=4">
+<link rel="stylesheet" href="style.css?v=4">
+<script type="module" src="app.js?v=4"></script>
 </head>
 <body>
 <main>
 <section class="pin scroll" id="scroll">
   <div class="view">
-    <canvas class="stage" id="stage" tabindex="0" role="img" aria-label="원두 옆에 놓인 커피잔. 스크롤하면 옆에서 위로 시점이 움직입니다."></canvas>
+    <canvas class="stage" id="stage" role="img" aria-label="원두가 모루 위로 쏟아지고, 잔에 에스프레소가 차오르고, 우유가 떨어져 라떼가 완성되는 장면"></canvas>
     <header><a class="brand" href="#scroll">모루커피</a><a href="#order">한 잔 고르기</a></header>
-    <div class="line first" data-from="-1" data-to=".17"><h1>모루 위에서 두드리듯<br>천천히 볶습니다</h1><p>한 번에 4kg씩, 아침마다 볶아 그날 내립니다.</p></div>
-    <div class="line right" data-from=".31" data-to=".49"><h2>크레마가<br>가라앉기 전에</h2><p>잔은 60도로 데워 냅니다. 첫 모금의 향이 가장 오래 남는 온도입니다.</p></div>
-    <div class="line low" data-from=".61" data-to=".75"><h2>콩은 두 가지만 씁니다</h2><p>고소한 브라질, 산뜻한 에티오피아. 7 대 3으로 섞습니다.</p></div>
-    <form class="line order" id="order" data-from=".88" data-to="2">
-      <h2>오늘은 어떤 잔으로 드릴까요</h2>
+    <div class="line" data-from="-1" data-to=".15"><h1>모루 위에서<br>두드리듯<br>볶습니다</h1><p>천천히, 콩이 스스로 터질 때까지.</p></div>
+    <div class="line" data-from=".33" data-to=".5"><h2>스물여덟 초,<br>진하게 한 줄기</h2><p>잔은 60도로 데워 둡니다.<br>첫 모금의 향이 가장 오래 남는 온도입니다.</p></div>
+    <div class="line" data-from=".6" data-to=".74"><h2>크레마가<br>가라앉기 전에</h2><p>우유는 65도까지만 데워 단맛을 살립니다.</p></div>
+    <form class="line order" id="order" data-from=".87" data-to="2">
+      <h2>오늘은 어떤 <br>잔으로 드릴까요</h2>
       <fieldset id="drinks"><legend>음료</legend></fieldset>
       <p id="about" aria-live="polite"></p>
-      <div class="pay"><strong id="price"></strong><button>이 잔으로 주문</button></div>
+      <button></button>
     </form>
   </div>
+</section>
+<section class="wide roast" aria-labelledby="roast-title"><picture><source media="(max-aspect-ratio:4/5)" srcset="a/c-roast-tall.webp"><img src="a/c-roast.webp" alt="로스터에서 김을 내며 쏟아져 나오는 갓 볶은 원두" loading="lazy"></picture>
+  <div><h2 id="roast-title">한 번에 4kg씩</h2><p>아침 일곱 시에 불을 올립니다. 그날 볶은 콩은 그날 내리고, 다 떨어지면 문을 닫습니다.</p></div>
+</section>
+<section class="wide beans" aria-labelledby="beans-title"><picture><source media="(max-aspect-ratio:4/5)" srcset="a/c-beans-tall.webp"><img src="a/c-beans.webp" alt="무쇠 판 위에 나누어 놓은 브라질 원두와 에티오피아 원두" loading="lazy"></picture>
+  <h2 id="beans-title">콩은 두 가지만 씁니다</h2>
+  <dl><div><dt>브라질 일곱</dt><dd>볶은 땅콩처럼 고소하고 묵직합니다.</dd></div><div><dt>에티오피아 셋</dt><dd>살구처럼 산뜻한 끝맛을 남깁니다.</dd></div></dl>
 </section>
 </main>
 <footer class="made"><p>프리웹이 만든 가상의 브랜드 시안입니다. 실제로 판매하거나 접수하지 않습니다.</p><a href="/index.html#portfolio">포트폴리오로 돌아가기</a></footer>

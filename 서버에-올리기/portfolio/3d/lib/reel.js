@@ -56,3 +56,17 @@ export function captions(fade = .04) {
   const lines = [...document.querySelectorAll('.line')].map(el => ({ el, from: +el.dataset.from, to: +el.dataset.to }));
   return p => { for (const { el, from, to } of lines) { const on = smooth(p, from - fade, from) * (1 - smooth(p, to, to + fade)); el.style.setProperty('--on', on.toFixed(3)); el.style.setProperty('--vis', on > .02 ? 'visible' : 'hidden'); } };
 }
+
+/** 스크롤 필름: 두 장을 섞어 부드럽게 넘기고, 끝에서는 고른 그림으로 바뀐다. */
+export function scrollFilm({ section, canvas, frames, hold, stills, picked, onProgress }) {
+  let set, p = progressOf(section); const amount = {}, images = {}, ends = Object.keys(stills);
+  const reel = createReel(canvas, dt => {
+    const goal = progressOf(section); p = reduced || !dt ? goal : ease(p, goal, 8, dt); onProgress(p, goal);
+    const t = clamp(p / hold), at = t * (frames - 1), low = Math.floor(at / step) * step, levels = t > .985 ? picked() : {};
+    for (const key of ends) amount[key] = dt ? ease(amount[key] ?? 0, levels[key] ?? 0, 9, dt) : levels[key] ?? 0;
+    return [[set?.at(low), 1], [set?.at(Math.min(frames - 1, low + step)), (at - low) / step], ...ends.map(key => [images[key], amount[key]])];
+  });
+  const step = reel.tall ? 2 : 1, tail = reel.tall ? '-tall' : '', redraw = () => reel.draw(0);
+  set = loadSet('a/film' + tail, frames, step, redraw);
+  for (const key of ends) { const image = new Image(); image.src = `a/${stills[key]}${tail}.webp`; image.decode().then(() => { images[key] = image; redraw(); }, () => {}); }
+}
