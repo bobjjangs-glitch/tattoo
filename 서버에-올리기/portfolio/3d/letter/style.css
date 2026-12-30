@@ -107,7 +107,7 @@ section{position:relative}
   .date .words{padding-top:clamp(130px,22svh,240px)}
   .story article{clip-path:inset(calc((1 - var(--open,0))*18%) calc((1 - var(--open,0))*34%))}
   .story img{object-position:50% 60%}
-  .story article::after{inset:0 45% 0 0;height:auto;background:linear-gradient(20deg,#11201af2 12%,transparent 62%)}
+  .story article::after{inset:0;height:auto;background:radial-gradient(62% 78% at 0 100%,#11201af5 30%,#11201a80 66%,#11201a00)}
   .letter .words{left:1.5vw}
   .map img{-webkit-mask:linear-gradient(90deg,transparent,#000 14%);mask:linear-gradient(90deg,transparent,#000 14%)}
   .day{padding-top:clamp(300px,24vw,480px);padding-bottom:clamp(120px,14svh,180px)}
