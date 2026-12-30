@@ -50,4 +50,5 @@ function pack() {
   $('buy').disabled = left > 0; $('buy').textContent = '상자 닫기';
 }
 $('buy').onclick = () => { $('buy').textContent = '상자를 닫았습니다 (시안이라 결제는 없습니다)'; $('buy').disabled = true; };
+new IntersectionObserver(([seen], watch) => { if (seen.isIntersecting) { watch.disconnect(); FLAVORS.forEach(({ id }) => { new Image().src = `a/crate-${id}.webp`; }); } }, { rootMargin: '100%' }).observe($('pack'));   // 캔 사진은 상자가 가까워지면 미리 받는다
 pack(); show(FLAVORS[0]);

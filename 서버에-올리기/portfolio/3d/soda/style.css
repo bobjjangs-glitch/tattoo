@@ -3,6 +3,7 @@ body{background:#cfc8bc;color:#26221b}
 h1,h2,.brand{font-family:'Gasoek One',sans-serif;font-weight:400}
 .hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:var(--water);color:var(--deep);transition:background .5s,color .5s}
 .tanks,.tanks>*{position:absolute;inset:0;width:100%;height:100%}
+.tanks{isolation:isolate}
 .tanks>*{object-fit:cover;opacity:0;transition:opacity .45s}
 .tanks .on{opacity:1}
 .hero header{position:absolute;z-index:2;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:22px 5vw}
