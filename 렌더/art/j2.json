@@ -1,0 +1,212 @@
+[
+ {
+  "name": "wrap9.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "9:16",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "wrap-b.png"
+   ]
+  },
+  "prompt": "Same silk-wrapped invitation parcel as the reference, same knot, same sheer ivory and pale celadon organza over the mandarin-painted card. Change: camera exactly overhead, parcel perfectly upright and centred, its edges parallel to the frame, about 82 percent of the frame width; the surface is now deep citrus-leaf green linen with visible weave; the blossom sprig lies at the lower right corner. Soft morning window light from upper left. Photographic macro realism, no lettering."
+ },
+ {
+  "name": "hero16.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "hero-b.png"
+   ]
+  },
+  "prompt": "Repaint this exact place as a wide landscape composition: mandarin branches frame the far left and lower left corner, the stone-walled path and thatched stone house sit right of centre, volcanic cone island on the horizon, the upper half is calm open pale sky. Match the reference painting exactly in style: fine-art oil on canvas, confident visible brushwork, thick paint on blossoms, thin glazes in the distance, botanical precision, natural rich colour, warm low light. No lettering, full bleed."
+ },
+ {
+  "name": "letter9.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "9:16",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "hero-b.png"
+   ]
+  },
+  "prompt": "A sheet of warm ivory handmade hanji paper with soft deckled fibre texture. Oil-painted mandarin branches with ivory blossoms, buds and a few orange fruits hang down from the top edge and grow up from the bottom corners, forming a loose natural frame. The central 60 percent of the sheet is completely empty paper. Soft real shadows under the leaves. Match the reference painting exactly in style: fine-art oil on canvas, confident visible brushwork, thick paint on blossoms, thin glazes in the distance, botanical precision, natural rich colour, warm low light. No lettering, full bleed."
+ },
+ {
+  "name": "letter16.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "hero-b.png"
+   ]
+  },
+  "prompt": "A wide sheet of warm ivory handmade hanji paper with soft fibre texture. Oil-painted mandarin branches with ivory blossoms, buds and a few orange fruits enter from the left edge and the right edge, forming a loose natural frame. The central half is completely empty paper. Soft real shadows under the leaves. Match the reference painting exactly in style: fine-art oil on canvas, confident visible brushwork, thick paint on blossoms, thin glazes in the distance, botanical precision, natural rich colour, warm low light. No lettering, full bleed."
+ },
+ {
+  "name": "sea9.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "9:16",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "hero-b.png"
+   ]
+  },
+  "prompt": "Looking down from a cliff onto a clear turquoise Jeju bay: pale sand glowing through shallow water, white foam lines, black basalt rocks along the bottom edge and lower right corner, a few drifting ivory petals on the water. The upper 65 percent is calm smooth turquoise water with little detail. Match the reference painting exactly in style: fine-art oil on canvas, confident visible brushwork, thick paint on blossoms, thin glazes in the distance, botanical precision, natural rich colour, warm low light. No lettering, full bleed."
+ },
+ {
+  "name": "sea16.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "hero-b.png"
+   ]
+  },
+  "prompt": "Looking down from a cliff onto a clear turquoise Jeju bay: pale sand glowing through shallow water, white foam lines, black basalt rocks along the bottom edge and right corner, a few drifting ivory petals. The left and centre are calm smooth turquoise water with little detail. Match the reference painting exactly in style: fine-art oil on canvas, confident visible brushwork, thick paint on blossoms, thin glazes in the distance, botanical precision, natural rich colour, warm low light. No lettering, full bleed."
+ },
+ {
+  "name": "story1.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "4:5",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "hero-b.png"
+   ]
+  },
+  "prompt": "A rainy spring afternoon seen from inside a small stone cafe by the sea: two coffee cups and one shared umbrella leaning on a wooden window table, raindrops on the glass, blurred turquoise sea outside. Match the reference painting exactly in style: fine-art oil on canvas, confident visible brushwork, thick paint on blossoms, thin glazes in the distance, botanical precision, natural rich colour, warm low light. No lettering, full bleed."
+ },
+ {
+  "name": "story2.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "4:5",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "hero-b.png"
+   ]
+  },
+  "prompt": "Autumn on a volcanic hill in Jeju: golden silver-grass bending in the wind, two very small figures seen from far behind walking up the ridge path side by side, wide evening sky. Match the reference painting exactly in style: fine-art oil on canvas, confident visible brushwork, thick paint on blossoms, thin glazes in the distance, botanical precision, natural rich colour, warm low light. No lettering, full bleed."
+ },
+ {
+  "name": "story3.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "4:5",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "hero-b.png"
+   ]
+  },
+  "prompt": "Winter mandarin orchard at golden hour: a woven basket full of mandarins on a black stone wall, on top a small open ring box with a simple gold ring, soft snow on Hallasan mountain far behind. Match the reference painting exactly in style: fine-art oil on canvas, confident visible brushwork, thick paint on blossoms, thin glazes in the distance, botanical precision, natural rich colour, warm low light. No lettering, full bleed."
+ },
+ {
+  "name": "night9.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "9:16",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "hero-b.png"
+   ]
+  },
+  "prompt": "A deep green mandarin grove at blue dusk: dense dark leaves with ivory blossoms along the top edge and both lower corners, warm paper lanterns glowing on strings near the top. The central 65 percent is very dark calm green shadow with almost no detail. Match the reference painting exactly in style: fine-art oil on canvas, confident visible brushwork, thick paint on blossoms, thin glazes in the distance, botanical precision, natural rich colour, warm low light. No lettering, full bleed."
+ },
+ {
+  "name": "night16.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "hero-b.png"
+   ]
+  },
+  "prompt": "A deep green mandarin grove at blue dusk: dense dark leaves with ivory blossoms along the top edge and at the left and right edges, warm paper lanterns glowing on strings near the top. The centre is very dark calm green shadow with almost no detail. Match the reference painting exactly in style: fine-art oil on canvas, confident visible brushwork, thick paint on blossoms, thin glazes in the distance, botanical precision, natural rich colour, warm low light. No lettering, full bleed."
+ },
+ {
+  "name": "dusk9.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "9:16",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "hero-b.png"
+   ]
+  },
+  "prompt": "Repaint this exact scene with identical composition, camera and objects, at dusk: deep blue and rose sky with the first stars, the thatched stone house has warm light in its window and door, small paper lanterns line the stone-walled path, the sea reflects the last pink light. Match the reference painting exactly in style: fine-art oil on canvas, confident visible brushwork, thick paint on blossoms, thin glazes in the distance, botanical precision, natural rich colour, warm low light. No lettering, full bleed."
+ },
+ {
+  "name": "map9.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "4:5",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "hero-b.png"
+   ]
+  },
+  "prompt": "Bird's-eye painted illustration map of a small Jeju coastal village: a winding pale road comes from the top left past a little airport-side bus stop, a lighthouse, mandarin orchards with stone walls, ending at one thatched stone house beside a turquoise bay at the lower right, volcanic cone in the back. Charming, precise, storybook clarity. Match the reference painting exactly in style: fine-art oil on canvas, confident visible brushwork, thick paint on blossoms, thin glazes in the distance, botanical precision, natural rich colour, warm low light. No lettering, full bleed."
+ },
+ {
+  "name": "dish.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "1:1",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "media": {
+   "image-references": [
+    "hero-b.png"
+   ]
+  },
+  "prompt": "Four separate small oil-painted still-life objects arranged in a two by two grid with generous empty space between them on a plain flat very dark green background: top left a glass of mandarin juice with a blossom; top right a simple wooden wedding arch wrapped in ivory blossoms; bottom left a round dish of Jeju noodles with pork slices; bottom right a woven basket of mandarins with a film camera. Match the reference painting exactly in style: fine-art oil on canvas, confident visible brushwork, thick paint on blossoms, thin glazes in the distance, botanical precision, natural rich colour, warm low light. No lettering, full bleed."
+ }
+]
