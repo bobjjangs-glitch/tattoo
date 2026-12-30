@@ -2,53 +2,88 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>서윤과 도현의 청첩장</title>
-<meta name="description" content="봉랍을 떼면 봉투가 열리고 카드가 올라오는 모바일 청첩장 시안">
+<meta name="description" content="비단 보자기의 매듭을 풀면 제주 바다 그림 속으로 들어가는 모바일 청첩장">
+<meta name="theme-color" content="#1c3127">
 <meta property="og:title" content="서윤과 도현의 청첩장">
-<meta property="og:description" content="봉랍을 떼면 봉투가 열리고 카드가 올라오는 모바일 청첩장 시안">
-<meta property="og:image" content="https://bobjjangs123.dothome.co.kr/portfolio/3d/letter/poster.jpg">
+<meta property="og:description" content="비단 보자기의 매듭을 풀면 제주 바다 그림 속으로 들어가는 모바일 청첩장">
+<meta property="og:image" content="https://bobjjangs123.dothome.co.kr/portfolio/3d/letter/poster.jpg?v=4">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Song+Myung&display=swap">
 <link rel="stylesheet" href="../lib/work.css">
-<link rel="stylesheet" href="style.css?v=2">
-<script type="module" src="app.js?v=2"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script type="module" src="app.js?v=4"></script>
 </head>
 <body>
 <main>
-<section class="cover view" id="cover" aria-label="봉투">
-  <canvas class="stage" id="stage" tabindex="0" role="img" aria-label="리넨 위에 놓인, 붉은 봉랍을 찍은 초록 봉투"></canvas>
-  <button class="open" id="open">봉투 열기</button>
-  <a class="down" id="down" href="#hello">편지 읽기</a>
+<section class="cover" id="cover" aria-label="비단 보자기로 싼 청첩장">
+  <picture class="art"><source media="(max-aspect-ratio:4/5)" srcset="a/wrap9.webp"><img src="a/wrap16.webp" alt="초록 리넨 위에 놓인, 비치는 비단 보자기로 싸서 꽃매듭을 지은 청첩장" fetchpriority="high"></picture>
+  <video class="art" id="film" muted playsinline preload="auto"></video>
+  <video class="art" id="scene" muted playsinline loop preload="none"></video>
+  <button class="untie" id="untie"><span>매듭을 눌러 풀어 주세요</span></button>
+  <div class="names">
+    <h1><span>서윤</span> <i aria-label="그리고"></i> <span>도현</span></h1>
+    <p>2027년 5월 15일 토요일 오후 1시<br>제주 바닷가 돌집</p>
+  </div>
 </section>
 <div class="body" id="body">
-<section class="hello" id="hello">
-  <h1>서윤과 도현이<br>결혼합니다</h1>
-  <p>귤꽃이 피는 오월,<br>저희가 처음 만난 바다 앞에서<br>작은 잔치를 엽니다.<br>오셔서 함께 웃어 주세요.</p>
-  <p class="family">윤재호, 이선영의 딸 서윤<br>한상민, 박미경의 아들 도현</p>
+<section class="letter sheet" id="letter" aria-label="모시는 글">
+  <picture class="art"><source media="(max-aspect-ratio:4/5)" srcset="a/letter9.webp"><img src="a/letter16.webp" alt="" loading="lazy"></picture>
+  <div class="words"><p>귤꽃이 피는 오월,</p><p>저희가 처음 만난 바다 앞에서</p><p>작은 잔치를 엽니다.</p><p>오셔서 함께 웃어 주세요.</p>
+  <p class="family">윤재호, 이선영의 딸 <b>서윤</b><br>한상민, 박미경의 아들 <b>도현</b></p></div>
 </section>
-<section class="when" aria-labelledby="when-title">
-  <img src="f/coast2/000.webp" alt="바위 해안에서 바라본 바다" loading="lazy">
-  <div><h2 id="when-title">2027년 5월 15일<br>토요일 오후 1시</h2>
-  <table id="calendar" aria-label="2027년 5월 달력"></table>
-  <p class="dday" id="dday"></p></div>
+<section class="date sheet" aria-labelledby="date-title">
+  <picture class="art"><source media="(max-aspect-ratio:4/5)" srcset="a/sea9.webp"><img src="a/sea16.webp" alt="" loading="lazy"></picture>
+  <div class="words">
+    <h2 id="date-title">오월 십오일,<br>토요일 오후 한 시</h2>
+    <dl id="left"><div><dd>0</dd><dt>일</dt></div><div><dd>0</dd><dt>시간</dt></div><div><dd>0</dd><dt>분</dt></div><div><dd>0</dd><dt>초</dt></div></dl>
+    <a class="save" id="save" download="서윤-도현-결혼식.ics">내 달력에 적어 두기</a>
+  </div>
+</section>
+<section class="story sheet" id="story" aria-label="우리가 걸어온 계절">
+  <div class="view">
+    <article><picture><source media="(max-aspect-ratio:4/5)" srcset="a/story1.webp"><img src="a/story1w.webp" alt="비 오는 창가에 놓인 커피 두 잔과 우산 하나" loading="lazy"></picture><div><h2>비 오던 봄</h2><p>우산이 하나뿐이라<br>카페에서 세 시간을 이야기했습니다.</p></div></article>
+    <article><picture><source media="(max-aspect-ratio:4/5)" srcset="a/story2.webp"><img src="a/story2w.webp" alt="억새가 물결치는 오름을 나란히 오르는 두 사람" loading="lazy"></picture><div><h2>바람 불던 가을</h2><p>오름 꼭대기에서 처음 손을 잡고<br>내려올 때까지 놓지 않았습니다.</p></div></article>
+    <article><picture><source media="(max-aspect-ratio:4/5)" srcset="a/story3.webp"><img src="a/story3w.webp" alt="귤 바구니 위에 놓인 반지 상자와 눈 덮인 한라산" loading="lazy"></picture><div><h2>귤 따던 겨울</h2><p>바구니 맨 위에 반지를 올려 두었고<br>대답은 듣기도 전에 웃음이었습니다.</p></div></article>
+  </div>
 </section>
 <section class="day" aria-labelledby="day-title">
+  <picture class="art"><source media="(max-aspect-ratio:4/5)" srcset="a/night9.webp"><img src="a/night16.webp" alt="" loading="lazy"></picture>
   <h2 id="day-title">그날의 순서</h2>
-  <ol><li><time>12:30</time><p>귤밭 입구에서 웰컴 주스</p></li><li><time>13:00</time><p>바다를 보며 예식</p></li><li><time>13:40</time><p>마당에서 점심 식사</p></li><li><time>15:30</time><p>함께 사진 찍고 귤 따기</p></li></ol>
+  <ol id="order">
+    <li><img src="a/juice.webp" alt="" loading="lazy"><div><time>12:30</time><p>귤밭 입구에서<br>웰컴 주스 한 잔</p></div></li>
+    <li><img src="a/arch.webp" alt="" loading="lazy"><div><time>13:00</time><p>바다를 보며<br>예식</p></div></li>
+    <li><img src="a/noodle.webp" alt="" loading="lazy"><div><time>13:40</time><p>마당에서 고기국수로<br>점심 식사</p></div></li>
+    <li><img src="a/basket.webp" alt="" loading="lazy"><div><time>15:30</time><p>함께 사진 찍고<br>귤 따기</p></div></li>
+  </ol>
 </section>
-<section class="reply" aria-labelledby="reply-title">
-  <h2 id="reply-title">오실 수 있나요</h2>
+<section class="way sheet" aria-labelledby="way-title">
+  <div class="map"><img src="a/map.webp" alt="공항에서 버스 정류장과 등대를 지나 바닷가 돌집까지 이어지는 그림 지도" loading="lazy"><svg viewBox="0 0 400 500" aria-hidden="true"><path id="route" pathLength="1" d="M103 107C92 116 70 116 67 127C66 139 98 142 114 149C126 155 118 164 104 172C90 180 86 190 94 202C106 220 150 236 184 249C216 262 236 282 246 306C251 326 250 344 262 352C274 358 290 358 298 353C300 346 299 338 308 332"/></svg></div>
+  <div class="words"><h2 id="way-title">오시는 길</h2>
+  <ol><li><b>공항에서</b> 서쪽 해안도로로 40분</li><li><b>버스 정류장에서</b> 등대를 보며 걸어서 7분</li><li><b>돌담길 끝</b> 초가지붕 돌집</li></ol></div>
+</section>
+<section class="reply" id="reply-section" aria-labelledby="reply-title">
+  <picture class="art"><source media="(max-aspect-ratio:4/5)" srcset="a/reply9.webp"><img src="a/reply16.webp" alt="" loading="lazy"></picture>
+  <video class="art" id="wrap" muted playsinline preload="none"></video>
   <form id="reply">
+    <h2 id="reply-title">오실 수 있나요</h2>
     <div class="choice" role="radiogroup" aria-label="참석 여부"><label><input type="radio" name="come" value="1" checked><span>갈게요</span></label><label><input type="radio" name="come" value="0"><span>마음만 보낼게요</span></label></div>
     <div class="people" id="people"><span>함께 오는 분</span><button type="button" aria-label="한 명 줄이기">−</button><output>1명</output><button type="button" aria-label="한 명 늘리기">+</button></div>
-    <button class="send">답장 보내기</button><p id="sent" role="status"></p>
+    <button class="send">답장 싸서 보내기</button>
   </form>
+  <p class="sent" id="sent" role="status"></p>
 </section>
-<footer class="made"><p>프리웹이 만든 가상의 브랜드 시안입니다. 실제로 판매하거나 접수하지 않습니다.</p><a href="/index.html#portfolio">포트폴리오로 돌아가기</a></footer>
+<section class="end" aria-label="맺음">
+  <picture class="art"><source media="(max-aspect-ratio:4/5)" srcset="a/dusk9.webp"><img src="a/dusk16.webp" alt="등불을 밝힌 저녁의 돌집과 바다" loading="lazy"></picture>
+  <video class="art" id="dusk" muted playsinline loop preload="none"></video>
+  <p>불 켜 두고<br>기다리겠습니다</p>
+  <footer class="made"><p>프리웹이 만든 가상의 청첩장입니다. 답장은 전송되지 않습니다.</p><a href="/index.html#portfolio">포트폴리오로 돌아가기</a></footer>
+</section>
 </div>
 </main>
+<audio id="music" src="a/music.mp3" loop preload="none"></audio>
+<button class="sound" id="sound" aria-pressed="false">음악 켜기</button>
 </body>
 </html>

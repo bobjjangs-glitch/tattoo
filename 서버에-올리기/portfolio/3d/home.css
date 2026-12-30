@@ -1,19 +1,19 @@
 /* 첫 화면: 실사 작품 영상. 어두운 장면에서는 글자를 밝게 바꾼다 */
 .show{position:relative;height:100svh;min-height:680px;max-height:1080px;background:#f7cf4b;color:#0d0f14;overflow:hidden;transition:color .7s}
-.show[data-now=cup],.show[data-now=house]{color:#fff}
+.show[data-now=cup],.show[data-now=letter],.show[data-now=house]{color:#fff}
 .show-films,.show-films video{position:absolute;inset:0;width:100%;height:100%}
 .show-films video{object-fit:cover;opacity:0;transition:opacity .9s}
 .show-films video.on{opacity:1}
 .show-films::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity .7s;background:linear-gradient(90deg,#070a10b8,#070a1073 48%,#070a1000 76%),linear-gradient(0deg,#070a1099,#070a1000 26%)}
 .show[data-now=cup] .show-films::after,.show[data-now=house] .show-films::after{opacity:1}
-.show[data-now=letter] .show-films::after{opacity:1;background:linear-gradient(90deg,#f3f6facc 12%,#f3f6fa00 56%),linear-gradient(0deg,#f3f6fad9,#f3f6fa00 22%)}
+.show[data-now=letter] .show-films::after{opacity:1;background:linear-gradient(90deg,#0c1c15e0,#0c1c159e 42%,#0c1c1500 72%),linear-gradient(0deg,#0c1c15b3,#0c1c1500 26%),linear-gradient(180deg,#0c1c1599,#0c1c1500 18%)}
 .show-copy{position:relative;z-index:2;width:100%;max-width:1440px;margin:auto;padding:clamp(108px,15.5vh,160px) clamp(20px,5vw,72px) 0;pointer-events:none}
 .show-copy h1{font-size:clamp(38px,4.9vw,76px);line-height:1.1;font-weight:800;letter-spacing:-.055em;word-break:keep-all}
 .show-copy p{margin-top:20px;max-width:25em;font-size:clamp(16px,1.35vw,19px);font-weight:500;word-break:keep-all}
 .show-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:28px}
 .show-actions a{pointer-events:auto;font-weight:700;font-size:17px}
 .show-primary{padding:17px 28px;border-radius:14px;background:#0d0f14;color:#ffe24b;transition:background .4s,color .4s}
-.show[data-now=cup] .show-primary,.show[data-now=house] .show-primary{background:#ffe24b;color:#0d0f14}
+.show[data-now=cup] .show-primary,.show[data-now=letter] .show-primary,.show[data-now=house] .show-primary{background:#ffe24b;color:#0d0f14}
 .show-primary:hover{background:#30333c}
 .show-second{padding:10px 0;border-bottom:2px solid}
 .show :focus-visible,.works :focus-visible{outline:3px solid currentColor;outline-offset:4px}
@@ -24,15 +24,15 @@
 .show-links a::after{opacity:1;transform:scaleX(var(--at,0));transform-origin:left;transition:transform .3s linear}
 .show-links button{padding:12px 0 4px;font-size:14px;font-weight:700;white-space:nowrap;color:inherit;background:none;border:0;cursor:pointer}
 /* 밝은 장면에서는 메뉴를 검은 글씨로, 어두운 장면에서는 흰 글씨로 */
-body:not([data-show=cup],[data-show=house]) .site-header:not(.scrolled) .call,body:not([data-show=cup],[data-show=house]) .site-header:not(.scrolled) .logo,body:not([data-show=cup],[data-show=house]) .site-header:not(.scrolled) .nav a{color:#0d0f14}
-body:not([data-show=cup],[data-show=house]) .site-header:not(.scrolled) .logo small{color:#4d4510}
-body:not([data-show=cup],[data-show=house]) .site-header:not(.scrolled) .logo-mark{box-shadow:none}
-body:not([data-show=cup],[data-show=house]) .site-header:not(.scrolled) .logo-mark rect{fill:#0d0f14}
-body:not([data-show=cup],[data-show=house]) .site-header:not(.scrolled) .logo-mark path{stroke:#ffe24b}
-body:not([data-show=cup],[data-show=house]) .site-header:not(.scrolled) .nav a:hover{color:#0d0f14;background:#0000001a}
-body:not([data-show=cup],[data-show=house]) .site-header:not(.scrolled) .btn-primary{background:#0d0f14;color:#ffe24b;box-shadow:none}
-body:not([data-show=cup],[data-show=house]) .site-header:not(.scrolled) .burger{border-color:#0d0f14}
-body:not([data-show=cup],[data-show=house]) .site-header:not(.scrolled) .burger span{background:#0d0f14}
+body:not([data-show=cup],[data-show=letter],[data-show=house]) .site-header:not(.scrolled) .call,body:not([data-show=cup],[data-show=letter],[data-show=house]) .site-header:not(.scrolled) .logo,body:not([data-show=cup],[data-show=letter],[data-show=house]) .site-header:not(.scrolled) .nav a{color:#0d0f14}
+body:not([data-show=cup],[data-show=letter],[data-show=house]) .site-header:not(.scrolled) .logo small{color:#4d4510}
+body:not([data-show=cup],[data-show=letter],[data-show=house]) .site-header:not(.scrolled) .logo-mark{box-shadow:none}
+body:not([data-show=cup],[data-show=letter],[data-show=house]) .site-header:not(.scrolled) .logo-mark rect{fill:#0d0f14}
+body:not([data-show=cup],[data-show=letter],[data-show=house]) .site-header:not(.scrolled) .logo-mark path{stroke:#ffe24b}
+body:not([data-show=cup],[data-show=letter],[data-show=house]) .site-header:not(.scrolled) .nav a:hover{color:#0d0f14;background:#0000001a}
+body:not([data-show=cup],[data-show=letter],[data-show=house]) .site-header:not(.scrolled) .btn-primary{background:#0d0f14;color:#ffe24b;box-shadow:none}
+body:not([data-show=cup],[data-show=letter],[data-show=house]) .site-header:not(.scrolled) .burger{border-color:#0d0f14}
+body:not([data-show=cup],[data-show=letter],[data-show=house]) .site-header:not(.scrolled) .burger span{background:#0d0f14}
 .nav-open .site-header .logo{color:#fff}.nav-open .site-header .burger{border-color:#fff}.nav-open .site-header .burger span{background:#fff}
 
 /* 작품 */
@@ -73,9 +73,9 @@ body:not([data-show=cup],[data-show=house]) .site-header:not(.scrolled) .burger 
   .show{min-height:700px}
   .show-copy{padding-top:104px}.show-copy h1{font-size:clamp(33px,9.6vw,60px)}.show-copy p{margin-top:14px}.show-actions{margin-top:20px}
   .show-links{bottom:88px;gap:12px}.show-links a{padding:9px 0 0;font-size:0}.show-links b{font-size:13.5px}.show-links button{position:absolute;right:20px;bottom:44px;font-size:13px}
-  .show{background:#fbc45c;transition:background .7s,color .7s}.show[data-now=cup]{background:#160a05}.show[data-now=letter]{background:#e6ebf1}.show[data-now=house]{background:#2d4a6e}
+  .show{background:#fbc45c;transition:background .7s,color .7s}.show[data-now=cup]{background:#160a05}.show[data-now=letter]{background:#1c3127}.show[data-now=house]{background:#2d4a6e}
   .show-films{top:auto;height:58%;-webkit-mask:linear-gradient(#0000,#000 30%);mask:linear-gradient(#0000,#000 30%)}.show-films video{object-position:88% 50%}.show-films video[data-work=house]{object-position:96% 50%}
-  .show-films::after,.show[data-now=letter] .show-films::after{background:linear-gradient(0deg,#070a1099,#070a1000 40%)}.show[data-now=letter] .show-films::after{opacity:0}
+  .show-films::after,.show[data-now=letter] .show-films::after{background:linear-gradient(0deg,#070a1099,#070a1000 40%)}.show-films video[data-work=letter]{object-position:50% 50%}
   .works-head{grid-template-columns:1fr}
   .piece{grid-column:1/-1}.piece figure{height:auto;aspect-ratio:16/11}
   .library{grid-template-columns:repeat(2,1fr)}.work{grid-column:span 1}
