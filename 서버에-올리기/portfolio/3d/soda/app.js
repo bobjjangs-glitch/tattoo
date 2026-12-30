@@ -29,7 +29,7 @@ $('flavors').append(...FLAVORS.map(flavor => Object.assign(document.createElemen
 if (!reduced) addEventListener('scroll', () => { const { top, height } = $('open').getBoundingClientRect(); $('open').style.setProperty('--zoom', 1 + .2 * clamp((innerHeight - top) / (innerHeight + height))); }, { passive: true });
 
 /* 여섯 캔 담기: 얼음 구멍 [가로, 세로]% */
-const picked = [], SIZE = 16.5, SLOTS = [.265, .4985, .735].flatMap(x => [[x, .352]]).concat([.265, .4985, .735].map(x => [x, .667]));
+const picked = [], SIZE = 17.8, SLOTS = [.265, .4985, .735].flatMap(x => [[x, .352]]).concat([.265, .4985, .735].map(x => [x, .667]));
 $('counts').append(...FLAVORS.map(flavor => {
   const row = document.createElement('li');
   row.innerHTML = `<span>${flavor.name}</span><button aria-label="${flavor.name} 빼기">−</button><output>0</output><button aria-label="${flavor.name} 넣기">+</button>`;

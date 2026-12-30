@@ -18,7 +18,7 @@ WORKS = {
                  stills=['s-lemon', 's-pome', 's-lime', 's0-lemon', 's0-pome', 's0-lime', 's-open', 'crate-empty', 'crate-lemon', 'crate-pome', 'crate-lime'],
                  focus={**dict.fromkeys(['s-lemon', 's-pome', 's-lime'], .61), 's-open': .74}, hero=[('v-lemon', 1)], poster='s-lemon'),
     'house': dict(films=[('v-h1', 'h1', 'h2', .6, .6), ('v-h2', 'h2', 'h3', .6, .5), ('v-h3', 'h3', 'h4', .5, .5)],
-                  stills=['h4', 'h4-sun', 'h4-dusk', 'h4-night', 'h-site', 'h-east', 'h-mid', 'h-west'], focus={**dict.fromkeys(['h4', 'h4-sun', 'h4-dusk', 'h4-night'], .5), 'h-site': .42, 'h-east': .6, 'h-mid': .5, 'h-west': .55}, hero=[('v-h1', 1.2)], poster='h2'),
+                  stills=['h4', 'h4-sun', 'h4-dusk', 'h4-night', 'h-site', 'h-east', 'h-mid', 'h-west'], focus={**dict.fromkeys(['h4', 'h4-sun', 'h4-dusk', 'h4-night'], .5), 'h-site': .42, 'h-east': .68, 'h-mid': .52, 'h-west': .66}, hero=[('v-h1', 1.2)], poster='h2'),
 }
 
 def ff(*args): subprocess.run([FF, '-v', 'error', '-y', *map(str, args)], check=True)

@@ -45,7 +45,8 @@ h1,h2,.brand{font-family:'Nanum Myeongjo',serif;font-weight:700}
   .inside header{color:inherit}.view::before{content:none}
   .line{left:24px;right:24px;width:auto;top:96px}.line h1{font-size:clamp(46px,13.6vw,72px)}
   .low,.clock{bottom:auto;top:88px;color:inherit}.low::before,.clock::before{content:none}.line p{margin-top:10px;font-size:16px}.clock label{margin-top:8px}.clock label span{display:none}
-  .site{height:100svh}.site>div{left:24px;right:24px;top:56px}.site button{font-size:15px}.site button span{padding:9px 12px}
-  .home{height:100svh;min-height:760px}.facts{inset:auto 0 0;width:auto;padding:0 24px 34px}
-  .home::after{background:linear-gradient(transparent 24%,#0d171ce6 62%)}
+  .site{height:calc(133.4vw + 120px);background:linear-gradient(#86a7cb,#9ab7d6 40%)}.site>picture,.site nav{position:absolute;inset:auto 0 0;height:133.4vw}.site>picture{-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}.site>div{left:24px;right:24px;top:56px}.site button{font-size:15px}.site button span{padding:9px 12px}
+  .facts{width:auto;padding:0 24px 34px}
+  .home{height:auto;padding-top:100vw;background:#0d171c}.photos{position:absolute;inset:0 0 auto;height:133.4vw;overflow:hidden}.facts{position:relative;padding-top:24px}
+  .home::after{inset:0 0 auto;height:133.4vw;background:linear-gradient(transparent 52%,#0d171c 92%)}
 }

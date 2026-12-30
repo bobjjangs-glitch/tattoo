@@ -42,6 +42,6 @@ h1,h2,.brand{font-family:'Gasoek One',sans-serif;font-weight:400}
   .hero::after{content:'';position:absolute;inset:44svh 0 0;background:linear-gradient(transparent,var(--water) 48%);transition:background .5s}
   .copy{left:24px;right:24px;width:auto;bottom:max(24px,3.5svh)}.copy h1{font-size:clamp(76px,23vw,120px)}.copy p{margin-top:10px;font-size:16px}
   .flavors{margin-top:16px}.flavors button{flex:1;padding:13px 0}
-  .open{height:100svh}.open div{left:24px;right:20px;top:64px;translate:none}.open h2{font-size:38vw}.open p{margin-top:26px;font-size:16px}
+  .open{height:calc(133.4vw + 110px);background:#e6be19}.open>picture{inset:auto 0 0;height:133.4vw;transform-origin:55% 100%;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}.open div{left:24px;right:20px;top:64px;translate:none}.open h2{font-size:38vw}.open p{margin-top:26px;font-size:16px}
   .pack{grid-template-columns:1fr}.crate{-webkit-mask:none;mask:none}.order{padding:36px 24px 56px}
 }
