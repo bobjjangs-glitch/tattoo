@@ -1,5 +1,5 @@
 /* 첫 화면: 실사 작품 영상. 어두운 장면에서는 글자를 밝게 바꾼다 */
-.show{position:relative;height:100svh;min-height:680px;max-height:1080px;background:#f7cf4b;color:#0d0f14;overflow:hidden;transition:color .7s}
+.show{position:relative;height:100svh;min-height:680px;max-height:1080px;background:#e6d892;color:#0d0f14;overflow:hidden;transition:color .7s}
 .show[data-now=cup],.show[data-now=letter],.show[data-now=house]{color:#fff}
 .show-films,.show-films video{position:absolute;inset:0;width:100%;height:100%}
 .show-films video{object-fit:cover;opacity:0;transition:opacity .9s}
@@ -73,9 +73,10 @@ body:not([data-show=cup],[data-show=letter],[data-show=house]) .site-header:not(
   .show{min-height:700px}
   .show-copy{padding-top:104px}.show-copy h1{font-size:clamp(33px,9.6vw,60px)}.show-copy p{margin-top:14px}.show-actions{margin-top:20px}
   .show-links{bottom:88px;gap:12px}.show-links a{padding:9px 0 0;font-size:0}.show-links b{font-size:13.5px}.show-links button{position:absolute;right:20px;bottom:44px;font-size:13px}
-  .show{background:#fbc45c;transition:background .7s,color .7s}.show[data-now=cup]{background:#160a05}.show[data-now=letter]{background:#1c3127}.show[data-now=house]{background:#2d4a6e}
-  .show-films{top:auto;height:58%;-webkit-mask:linear-gradient(#0000,#000 30%);mask:linear-gradient(#0000,#000 30%)}.show-films video{object-position:88% 50%}.show-films video[data-work=house]{object-position:96% 50%}
+  .show{background:#e6d892;transition:background .7s,color .7s}.show[data-now=cup]{background:#0d0f12}.show[data-now=letter]{background:#1c3127}.show[data-now=house]{background:#5b6d78}
+  .show-films{top:auto;height:58%;-webkit-mask:linear-gradient(#0000,#000 30%);mask:linear-gradient(#0000,#000 30%)}.show-films video{object-position:74% 50%}.show-films video[data-work=cup]{object-position:84% 50%}
   .show-films::after,.show[data-now=letter] .show-films::after{background:linear-gradient(0deg,#070a1099,#070a1000 40%)}.show-films video[data-work=letter]{object-position:50% 50%}
+  .show:not([data-now=cup],[data-now=letter],[data-now=house]) .show-films::after{opacity:1;background:linear-gradient(0deg,#e6d892 14%,#e6d89200 40%)}
   .works-head{grid-template-columns:1fr}
   .piece{grid-column:1/-1}.piece figure{height:auto;aspect-ratio:16/11}
   .library{grid-template-columns:repeat(2,1fr)}.work{grid-column:span 1}
