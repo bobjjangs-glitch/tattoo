@@ -1,0 +1,332 @@
+[
+ {
+  "name": "h4.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "Interior of the same house as the reference: a wide living room looking out through a full-width, full-height glass wall to the calm East Sea and horizon, silver grass at the edge of the terrace outside. Warm timber ceiling, one rough grey local-stone wall at the right, pale stone floor, the same low cream linen sofa with a wool throw, the same round oak table with a small ceramic vase holding one pine twig, a paper floor lamp switched off, a slim black wood stove. Four o'clock in the afternoon, bright natural sunlight falls in long shapes across the floor. Architectural photography, 24mm lens, perfectly straight verticals. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "h3.png"
+   ]
+  }
+ },
+ {
+  "name": "crate-lemon.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "4:3",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "Keep exactly the same place, camera position, framing, objects and materials as the reference, pixel-aligned. Now each of the six hollows holds one drink can standing upright in the ice, seen exactly from above: a silver aluminium lid with pull tab and a thin matte butter-yellow rim of the can body, cold condensation beads. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "crate-empty.png"
+   ]
+  }
+ },
+ {
+  "name": "s0-pome.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "Exactly the same underwater place, camera and light as the reference, but the water is the luminous translucent coral-red pink of pomegranate. Calm clear sparkling water, a smooth rippling surface near the top, sun rays, a few tiny rising bubbles. Nothing else. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "s0-lemon.png"
+   ]
+  }
+ },
+ {
+  "name": "s0-lime.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "Exactly the same underwater place, camera and light as the reference, but the water is luminous translucent fresh lime green. Calm clear sparkling water, a smooth rippling surface near the top, sun rays, a few tiny rising bubbles. Nothing else. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "s0-lemon.png"
+   ]
+  }
+ },
+ {
+  "name": "c-black.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "Keep exactly the same place, camera position, framing, objects and materials as the reference, pixel-aligned. Only the drink in the cup changes: it is now a clear black americano, deep dark brown with a thin ring of small amber bubbles at the rim, reflecting the cool window light. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "c4.png"
+   ]
+  }
+ },
+ {
+  "name": "c-crema.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "Keep exactly the same place, camera position, framing, objects and materials as the reference, pixel-aligned. Only the drink in the cup changes: it is now a lungo, completely covered by a thick dense hazelnut-golden crema with natural tiger stripes and tiny bubbles, no latte art, no milk. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "c4.png"
+   ]
+  }
+ },
+ {
+  "name": "h4-sun.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "Keep exactly the same place, camera position, framing, objects and materials as the reference, pixel-aligned. Only the time changes: half past six in the evening, the sun is just above the horizon, deep orange sunset light streams low through the glass onto the sofa, floor and stone wall, glittering path on the sea. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "h4.png"
+   ]
+  }
+ },
+ {
+  "name": "h4-dusk.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "Keep exactly the same place, camera position, framing, objects and materials as the reference, pixel-aligned. Only the time changes: half past seven in the evening, just after sunset, a band of pink and violet over the dark blue sea, soft dim interior, the paper floor lamp is now glowing warmly and a small fire burns in the wood stove. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "h4.png"
+   ]
+  }
+ },
+ {
+  "name": "h4-night.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "Keep exactly the same place, camera position, framing, objects and materials as the reference, pixel-aligned. Only the time changes: half past eight at night, deep blue-black sky with a few stars and a low moon reflected on the sea, tiny fishing-boat lights on the horizon, the interior lit only by the warm paper floor lamp, a small ceiling light over the oak table and the fire in the stove, gentle reflections in the glass. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "h4.png"
+   ]
+  }
+ },
+ {
+  "name": "h-east.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "The same coastal house design as the reference, east house of three, seen early in the morning from its narrow 12-metre blue lap pool on the stone terrace: low golden sunrise over the sea, light mist above the water, dew on silver grass. The pool leads the eye to the house at the right. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "h2.png"
+   ]
+  }
+ },
+ {
+  "name": "h-mid.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "The same coastal house design as the reference, middle house of three, at clear noon: frontal view across a broader blue swimming pool and a deep timber deck with two linen lounge chairs, bright sky, crisp short shadows, sea at the left. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "h2.png"
+   ]
+  }
+ },
+ {
+  "name": "h-west.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "16:9",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "The same coastal house design as the reference, west house of three, at sunset from the lap pool terrace: burning orange sun touching the sea horizon at the left, warm light on the grey stone, windows glowing, the pool mirroring the sky. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "h2.png"
+   ]
+  }
+ },
+ {
+  "name": "crate-pome.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "4:3",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "Keep exactly the same place, camera position, framing, objects and materials as the reference, pixel-aligned. Only the colour of all six cans changes: the visible rim of each can body is matte pomegranate red. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "crate-lemon.png"
+   ]
+  }
+ },
+ {
+  "name": "crate-lime.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "4:3",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "Keep exactly the same place, camera position, framing, objects and materials as the reference, pixel-aligned. Only the colour of all six cans changes: the visible rim of each can body is matte fresh lime green. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "crate-lemon.png"
+   ]
+  }
+ },
+ {
+  "name": "v-c1.mp4",
+  "tool": "gs",
+  "model": "kling/v3",
+  "args": {
+   "duration": 5,
+   "aspect_ratio": "16:9",
+   "tier": "pro"
+  },
+  "refs": [
+   "c1.png",
+   "c2.png"
+  ],
+  "prompt": "Locked camera, real slow motion. The falling roasted coffee beans drop down under gravity, hit the scratched iron anvil, bounce and roll and come to rest in a loose pile around the ivory cup. A little fine dust drifts away in the light. Natural physics, no cuts, no fades, the cup and anvil never move."
+ },
+ {
+  "name": "v-c2.mp4",
+  "tool": "gs",
+  "model": "kling/v3",
+  "args": {
+   "duration": 5,
+   "aspect_ratio": "16:9",
+   "tier": "pro"
+  },
+  "refs": [
+   "c2.png",
+   "c3.png"
+  ],
+  "prompt": "One continuous shot, very slow push-in and slight rise of the camera. From above, just outside the picture, a thin glossy stream of dark espresso falls straight into the ivory cup and fills it; golden crema swells up to the rim, the stream thins and ends, a wisp of steam rises. Beans and anvil stay still. Natural physics, no cuts, no fades, no machine, no hands."
+ },
+ {
+  "name": "v-c3.mp4",
+  "tool": "gs",
+  "model": "kling/v3",
+  "args": {
+   "duration": 5,
+   "aspect_ratio": "16:9",
+   "tier": "pro"
+  },
+  "refs": [
+   "c3.png",
+   "c4.png"
+  ],
+  "prompt": "One continuous shot: the camera rises smoothly in an arc over the ivory cup until it looks straight down. While it rises, a thin stream of silky steamed milk falls into the crema and draws a layered rosetta that finishes as the camera arrives. Beans and anvil stay still. No cuts, no fades, no hands, no jug."
+ },
+ {
+  "name": "v-h1.mp4",
+  "tool": "gs",
+  "model": "kling/v3",
+  "args": {
+   "duration": 5,
+   "aspect_ratio": "16:9",
+   "tier": "pro"
+  },
+  "refs": [
+   "h1.png",
+   "h2.png"
+  ],
+  "prompt": "Time-lapse feeling, locked camera. Dense sea fog thins, tears open and streams away over the hill to the left and out to sea; first the dark roof line appears, then the timber upper floor, then the stone ground floor, the path and the calm sea, while the light turns from cold grey dawn to warm golden. Grass sways. The building is always solid and never changes shape. No cuts."
+ },
+ {
+  "name": "v-h2.mp4",
+  "tool": "gs",
+  "model": "kling/v3",
+  "args": {
+   "duration": 5,
+   "aspect_ratio": "16:9",
+   "tier": "pro"
+  },
+  "refs": [
+   "h2.png",
+   "h3.png"
+  ],
+  "prompt": "One continuous smooth steadicam shot at walking height: the camera walks forward along the stepping-stone path through the swaying silver grass, up onto the stone terrace, and stops in front of the wide open glass doors under the deep timber eaves, the living room and the sea visible through the house. The solid house never changes shape. Natural warm light, no people, no cuts, no fades."
+ },
+ {
+  "name": "v-lemon.mp4",
+  "tool": "gs",
+  "model": "kling/v3",
+  "args": {
+   "duration": 5,
+   "aspect_ratio": "16:9",
+   "tier": "pro"
+  },
+  "refs": [
+   "s0-lemon.png",
+   "s-lemon.png"
+  ],
+  "prompt": "Locked underwater camera, real high-speed slow motion. A pale yellow drink can plunges down through the water surface with a burst of silver splash and bubbles, sinks to the middle of the frame and slows, gently rocking to its final tilt; lemon halves, slices, leaves and clear ice cubes tumble in after it and drift around it. The large black Korean letters printed on the can stay sharp and unchanged. Natural fluid physics, no cuts, no fades."
+ },
+ {
+  "name": "h-site9.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "3:4",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "The same place, same three houses, same light and same materials as the reference, recomposed as a tall vertical aerial photograph: calm sky in the top quarter, sea along the left, the green coastal hill climbing from the bottom to the upper right, all three houses fully visible one above another, well apart: the nearest in the lower part, the second in the middle, the third small in the upper part, joined by the winding stone path. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "h-site.png"
+   ]
+  }
+ },
+ {
+  "name": "s-open9.png",
+  "model": "nano_banana_3",
+  "args": {
+   "aspect_ratio": "3:4",
+   "resolution": "2k",
+   "thinking_level": "high"
+  },
+  "prompt": "The same drink can, same background colour, same light and same droplets and spray as the reference, recomposed as a tall vertical photograph: the opened can lid is entirely visible and fills the lower half of the picture, the fizzing spray rises from it; the upper half is only the clean plain background colour. Real photograph, not an illustration or 3D render. Full bleed, no lettering, no watermark, no people, no hands.",
+  "media": {
+   "image-references": [
+    "s-open.png"
+   ]
+  }
+ }
+]
